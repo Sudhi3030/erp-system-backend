@@ -1,0 +1,21 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: erp-systems
+  r2dbc:
+    url: r2dbc:postgresql://postgres:postgres@localhost:5432/erp-system
+    username: postgres
+    password: postgres
+  sql:
+    init:
+      mode: always
+
+erp-system:
+  dbConfig: create
+
+messages:
+  basename: messages
+  fallback-to-system-locale: true
+

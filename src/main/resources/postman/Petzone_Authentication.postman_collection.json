@@ -1,0 +1,346 @@
+{
+  "info": {
+    "_postman_id": "petzone-auth-collection",
+    "name": "Petzone Authentication APIs",
+    "description": "Complete authentication flow APIs including sign in, sign up, OTP verification, and token refresh",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Sign In",
+      "item": [
+        {
+          "name": "Send OTP for Sign In",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.result && jsonData.result.sessionToken) {",
+                  "        pm.environment.set(\"session_token\", jsonData.result.sessionToken);",
+                  "        pm.environment.set(\"user_id\", jsonData.result.userId);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"phoneNumber\": \"+1234567890\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/onboarding/signin/send-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "onboarding", "signin", "send-otp"]
+            },
+            "description": "Sends OTP to user's phone number for sign in. Returns session token."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP for Sign In",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.result && jsonData.result.accessToken) {",
+                  "        pm.environment.set(\"access_token\", jsonData.result.accessToken);",
+                  "        pm.environment.set(\"refresh_token\", jsonData.result.refreshToken);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sessionToken\": \"{{session_token}}\",\n    \"otp\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/onboarding/signin/verify-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "onboarding", "signin", "verify-otp"]
+            },
+            "description": "Verifies OTP using session token. Returns access token and refresh token."
+          },
+          "response": []
+        }
+      ],
+      "description": "Sign in flow with OTP authentication"
+    },
+    {
+      "name": "Sign Up",
+      "item": [
+        {
+          "name": "Send OTP for Sign Up",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.result && jsonData.result.sessionToken) {",
+                  "        pm.environment.set(\"session_token\", jsonData.result.sessionToken);",
+                  "        pm.environment.set(\"user_id\", jsonData.result.userId);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"phoneNumber\": \"+1234567890\",\n    \"userName\": \"John Doe\",\n    \"email\": \"john.doe@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/onboarding/signup/send-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "onboarding", "signup", "send-otp"]
+            },
+            "description": "Creates new user and sends OTP. Returns session token."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP for Sign Up",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.result && jsonData.result.accessToken) {",
+                  "        pm.environment.set(\"access_token\", jsonData.result.accessToken);",
+                  "        pm.environment.set(\"refresh_token\", jsonData.result.refreshToken);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sessionToken\": \"{{session_token}}\",\n    \"otp\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/onboarding/signup/verify-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "onboarding", "signup", "verify-otp"]
+            },
+            "description": "Verifies OTP and marks user as verified. Returns access token and refresh token."
+          },
+          "response": []
+        }
+      ],
+      "description": "Sign up flow with OTP authentication"
+    },
+    {
+      "name": "OTP Management",
+      "item": [
+        {
+          "name": "Resend OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.result && jsonData.result.sessionToken) {",
+                  "        pm.environment.set(\"session_token\", jsonData.result.sessionToken);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sessionToken\": \"{{session_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/onboarding/resend-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "onboarding", "resend-otp"]
+            },
+            "description": "Resends OTP with new session token. Respects rate limiting (max 3 per 30 minutes)."
+          },
+          "response": []
+        }
+      ],
+      "description": "OTP management endpoints"
+    },
+    {
+      "name": "Token Management",
+      "item": [
+        {
+          "name": "Refresh Access Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.result && jsonData.result.accessToken) {",
+                  "        pm.environment.set(\"access_token\", jsonData.result.accessToken);",
+                  "        pm.environment.set(\"refresh_token\", jsonData.result.refreshToken);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"refreshToken\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "refresh"]
+            },
+            "description": "Refreshes access token using refresh token. Returns new access and refresh tokens."
+          },
+          "response": []
+        }
+      ],
+      "description": "JWT token management endpoints"
+    },
+    {
+      "name": "Protected Endpoint Example",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/protected-endpoint",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "protected-endpoint"]
+        },
+        "description": "Example of how to use access token for protected endpoints"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8084",
+      "type": "string"
+    }
+  ]
+}
