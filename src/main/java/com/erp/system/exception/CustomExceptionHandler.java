@@ -20,6 +20,8 @@ import org.springframework.web.bind.support.WebExchangeBindException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import reactor.core.publisher.Mono;
 
+import org.springframework.http.server.reactive.ServerHttpRequest;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -33,15 +35,25 @@ public class CustomExceptionHandler {
     private final MessageSource messageSource;
 
     @ExceptionHandler(WebExchangeBindException.class)
-    public Mono<ResponseEntity<ApiResponse>> handleValidationExceptions(WebExchangeBindException ex) {
-        return Mono.just(ex)
-                .flatMap(this::getResponse)
-                .flatMap(apiResponse -> {
-                    String errors = ex.getBindingResult().getAllErrors().stream().findFirst().map(ObjectError::getDefaultMessage).orElse(MessageKeyConstants.INTERNAL_SERVER_ERROR);
-                    log.error("handleValidationExceptions :: {}", errors);
-                    return CommonUtils.failureBadRequestMessage(errors, messageSource, apiResponse);
+    public Mono<ResponseEntity<ErrorResponse>> handleValidationExceptions(WebExchangeBindException ex, ServerHttpRequest request) {
+        String errors = ex.getBindingResult().getAllErrors().stream()
+                .map(error -> {
+                    try {
+                        return messageSource.getMessage(error.getDefaultMessage(), null, error.getDefaultMessage(), java.util.Locale.getDefault());
+                    } catch (Exception e) {
+                        return error.getDefaultMessage();
+                    }
                 })
-                .flatMap(apiResponse -> Mono.just(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(apiResponse)));
+                .collect(Collectors.joining(", "));
+        log.error("handleValidationExceptions :: {}", errors);
+        ErrorResponse response = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
+                .message(errors)
+                .path(request.getPath().value())
+                .build();
+        return Mono.just(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response));
     }
 
     @ExceptionHandler(CustomException.class)
@@ -81,19 +93,52 @@ public class CustomExceptionHandler {
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public Mono<ResponseEntity<ApiResponse>> handleResourceNotFoundExceptions(ResourceNotFoundException ex) {
-        return Mono.just(ex)
-                .flatMap(this::getResponse)
-                .flatMap(apiResponse -> CommonUtils.failureResourceNotFoundMessage(ex.getMessage(), messageSource, apiResponse))
-                .flatMap(apiResponse -> Mono.just(ResponseEntity.status(HttpStatus.NOT_FOUND).body(apiResponse)));
+    public Mono<ResponseEntity<ErrorResponse>> handleResourceNotFoundExceptions(ResourceNotFoundException ex, ServerHttpRequest request) {
+        ErrorResponse response = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.NOT_FOUND.value())
+                .error(HttpStatus.NOT_FOUND.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(request.getPath().value())
+                .build();
+        return Mono.just(ResponseEntity.status(HttpStatus.NOT_FOUND).body(response));
+    }
+
+    @ExceptionHandler(DuplicateResourceException.class)
+    public Mono<ResponseEntity<ErrorResponse>> handleDuplicateResourceExceptions(DuplicateResourceException ex, ServerHttpRequest request) {
+        ErrorResponse response = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.CONFLICT.value())
+                .error(HttpStatus.CONFLICT.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(request.getPath().value())
+                .build();
+        return Mono.just(ResponseEntity.status(HttpStatus.CONFLICT).body(response));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public Mono<ResponseEntity<ErrorResponse>> handleIllegalArgumentExceptions(IllegalArgumentException ex, ServerHttpRequest request) {
+        ErrorResponse response = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(request.getPath().value())
+                .build();
+        return Mono.just(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response));
     }
 
     @ExceptionHandler(Exception.class)
-    public Mono<ResponseEntity<ApiResponse>> handleExceptions(Exception ex) {
-        return Mono.just(ex)
-                .flatMap(this::getResponse)
-                .flatMap(apiResponse -> CommonUtils.failureInternalServerErrorMessage(MessageKeyConstants.INTERNAL_SERVER_ERROR, messageSource, apiResponse))
-                .flatMap(apiResponse -> Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(apiResponse)));
+    public Mono<ResponseEntity<ErrorResponse>> handleExceptions(Exception ex, ServerHttpRequest request) {
+        log.error("Generic Exception occurred: ", ex);
+        ErrorResponse response = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .error(HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase())
+                .message("An unexpected error occurred.")
+                .path(request.getPath().value())
+                .build();
+        return Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response));
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)

@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS adoption (
 
 
 
-CREATE TABLE kennel (
+CREATE TABLE IF NOT EXISTS kennel (
     uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
     user_id UUID NOT NULL,
     kennel_name VARCHAR(255) NOT NULL,
@@ -299,20 +299,16 @@ CREATE TABLE IF NOT EXISTS pet_scheduler (
 
 
 CREATE TABLE IF NOT EXISTS users (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_name VARCHAR(255),
-    email VARCHAR(255),
-    phone_number VARCHAR(20),
-    otp_verified BOOLEAN,
-    sign_up_verified BOOLEAN DEFAULT FALSE,
-
-    -- BasicEntity fields
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    phone VARCHAR(50),
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL,
+    photo TEXT,
     active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS otp (
@@ -469,7 +465,7 @@ CREATE TABLE IF NOT EXISTS vaccination (
 
 
 
-CREATE TABLE agency_transport_service (
+CREATE TABLE IF NOT EXISTS agency_transport_service (
     uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
 
     user_id UUID NOT NULL,
@@ -525,7 +521,7 @@ CREATE TABLE IF NOT EXISTS agency_transport_stop (
 );
 
 
-CREATE TABLE agency_transport_specialization (
+CREATE TABLE IF NOT EXISTS agency_transport_specialization (
     uuid UUID DEFAULT gen_random_uuid() PRIMARY KEY,
 
     agency_transport_id UUID NOT NULL,
@@ -544,7 +540,7 @@ CREATE TABLE agency_transport_specialization (
 
 );
 
-CREATE TABLE appointment (
+CREATE TABLE IF NOT EXISTS appointment (
     uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
 
     user_id UUID NOT NULL,               -- customer who booked
@@ -573,7 +569,7 @@ CREATE TABLE appointment (
 
 
 
-CREATE TABLE appointment_service (
+CREATE TABLE IF NOT EXISTS appointment_service (
     uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
 
     appointment_id UUID NOT NULL,      -- FK to appointment
@@ -597,7 +593,7 @@ CREATE TABLE appointment_service (
 
 
 
-CREATE TABLE appointment_payment (
+CREATE TABLE IF NOT EXISTS appointment_payment (
     uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
 
     user_id UUID,
@@ -691,7 +687,7 @@ CREATE TABLE IF NOT EXISTS user_profile (
 );
 
 
-CREATE TABLE boarding_service (
+CREATE TABLE IF NOT EXISTS boarding_service (
     uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     center_name VARCHAR(255),
     location VARCHAR(255),
@@ -712,7 +708,7 @@ CREATE TABLE boarding_service (
 );
 
 
-CREATE TABLE boarding_capacity (
+CREATE TABLE IF NOT EXISTS boarding_capacity (
     uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
 
     boarding_id UUID,
@@ -739,7 +735,7 @@ CREATE TABLE boarding_capacity (
 
 
 
-CREATE TABLE boarding_amenity (
+CREATE TABLE IF NOT EXISTS boarding_amenity (
         uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     boarding_service_id UUID,
     service_name VARCHAR(255),
@@ -755,7 +751,7 @@ CREATE TABLE boarding_amenity (
 
 
 
-CREATE TABLE dog_show_event (
+CREATE TABLE IF NOT EXISTS dog_show_event (
     uuid UUID DEFAULT gen_random_uuid() PRIMARY KEY,
 
     user_id UUID NOT NULL,
@@ -891,7 +887,7 @@ CREATE TABLE IF NOT EXISTS user_documents (
 
 
 
-CREATE TABLE walking_service (
+CREATE TABLE IF NOT EXISTS walking_service (
     uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL,
     service_name VARCHAR(255) NOT NULL,
@@ -910,7 +906,7 @@ CREATE TABLE walking_service (
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE walkers (
+CREATE TABLE IF NOT EXISTS walkers (
     uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name VARCHAR(255) NOT NULL,
     location VARCHAR(255),
@@ -958,7 +954,7 @@ CREATE TABLE IF NOT EXISTS about_dog (
 
 
 
-CREATE TABLE pre_book (
+CREATE TABLE IF NOT EXISTS pre_book (
     uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
     pet_id UUID NOT NULL,
     user_id UUID NOT NULL,
@@ -973,7 +969,7 @@ CREATE TABLE pre_book (
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE subscription_service (
+CREATE TABLE IF NOT EXISTS subscription_service (
     uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
     service_name VARCHAR(255),
     description TEXT,
@@ -1002,7 +998,7 @@ CREATE TABLE IF NOT EXISTS user_subscriptions (
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE hospital (
+CREATE TABLE IF NOT EXISTS hospital (
     uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
     user_id UUID,
     hospital_name VARCHAR(255),
@@ -1042,7 +1038,7 @@ CREATE TABLE IF NOT EXISTS boarding_appointment_booking (
 
 
 
-CREATE TABLE meals (
+CREATE TABLE IF NOT EXISTS meals (
        uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
        user_id UUID,
        meal_name VARCHAR(255),
@@ -1057,7 +1053,7 @@ CREATE TABLE meals (
        modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE ingredients (
+CREATE TABLE IF NOT EXISTS ingredients (
        uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
        meal_id UUID NOT NULL,
        name VARCHAR(255) NOT NULL,
@@ -1073,7 +1069,7 @@ CREATE TABLE ingredients (
 
 );
 
-CREATE TABLE food_images (
+CREATE TABLE IF NOT EXISTS food_images (
       uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       user_id UUID,
       meal_image_id UUID,
@@ -1091,7 +1087,7 @@ CREATE TABLE food_images (
       modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE cart (
+CREATE TABLE IF NOT EXISTS cart (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL,
     order_status VARCHAR(50),
@@ -1107,7 +1103,7 @@ CREATE TABLE cart (
 );
 
 
-CREATE TABLE cart_items (
+CREATE TABLE IF NOT EXISTS cart_items (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
     cart_id UUID NOT NULL,
@@ -1128,7 +1124,7 @@ CREATE TABLE cart_items (
 );
 
 
-CREATE TABLE trainer_appointments (
+CREATE TABLE IF NOT EXISTS trainer_appointments (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
     user_id UUID NOT NULL,
@@ -1160,7 +1156,7 @@ CREATE TABLE trainer_appointments (
 );
 
 
-CREATE TABLE orders (
+CREATE TABLE IF NOT EXISTS orders (
                         uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         user_id UUID,
                         address_id UUID,
@@ -1183,7 +1179,7 @@ CREATE TABLE orders (
                         modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE payment (
+CREATE TABLE IF NOT EXISTS payment (
                          uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
 
                          user_id UUID NOT NULL,
@@ -1200,7 +1196,7 @@ CREATE TABLE payment (
                          modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE subscription_coupons (
+CREATE TABLE IF NOT EXISTS subscription_coupons (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     subscription_id UUID,
     coupon_code VARCHAR(100),
@@ -1215,7 +1211,7 @@ CREATE TABLE subscription_coupons (
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE user_subscription_purchases (
+CREATE TABLE IF NOT EXISTS user_subscription_purchases (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
     user_id UUID,
@@ -1240,7 +1236,7 @@ CREATE TABLE user_subscription_purchases (
 );
 
 
-CREATE TABLE subscription_plans (
+CREATE TABLE IF NOT EXISTS subscription_plans (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     subscription_id UUID,
     plan_name VARCHAR(150),
@@ -1255,7 +1251,7 @@ CREATE TABLE subscription_plans (
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE admin_subscriptions (
+CREATE TABLE IF NOT EXISTS admin_subscriptions (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
     name VARCHAR(150),
@@ -1268,3 +1264,74 @@ CREATE TABLE admin_subscriptions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+
+CREATE TABLE IF NOT EXISTS patient (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_number VARCHAR(100) UNIQUE,
+    registration_date DATE DEFAULT CURRENT_DATE,
+    name VARCHAR(255) NOT NULL,
+    phone_number VARCHAR(20),
+    age INTEGER,
+    gender VARCHAR(50),
+    occupation VARCHAR(255),
+    address TEXT,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS case_sheet (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID NOT NULL REFERENCES patient(uuid),
+    visit_date DATE DEFAULT CURRENT_DATE,
+
+    present_complaints TEXT,
+
+    height NUMERIC(5,2),
+    weight NUMERIC(5,2),
+    blood_pressure VARCHAR(50),
+    heart_rate INTEGER,
+    respiratory_rate INTEGER,
+    temperature NUMERIC(4,1),
+
+    obg_history TEXT,
+
+    appetite VARCHAR(100),
+    sleep VARCHAR(100),
+    bowel VARCHAR(100),
+    micturition VARCHAR(100),
+    thirst VARCHAR(100),
+    addiction VARCHAR(255),
+
+    gpe TEXT,
+    systemic_examination TEXT,
+
+    pulse_lu VARCHAR(255),
+    pulse_li VARCHAR(255),
+    pulse_st VARCHAR(255),
+    pulse_sp VARCHAR(255),
+    pulse_tw VARCHAR(255),
+    pulse_pc VARCHAR(255),
+    pulse_ht VARCHAR(255),
+    pulse_si VARCHAR(255),
+    pulse_liv VARCHAR(255),
+    pulse_gb VARCHAR(255),
+    pulse_ub VARCHAR(255),
+    pulse_kid VARCHAR(255),
+
+    final_diagnosis TEXT,
+    doctor_signature VARCHAR(255),
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
