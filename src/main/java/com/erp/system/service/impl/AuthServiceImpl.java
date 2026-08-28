@@ -1,0 +1,101 @@
+package com.erp.system.service.impl;
+
+import com.erp.system.common.util.JwtUtil;
+import com.erp.system.exception.BadRequestException;
+import com.erp.system.exception.ResourceNotFoundException;
+import com.erp.system.mapper.UserMapper;
+import com.erp.system.payload.request.ForgotPasswordRequest;
+import com.erp.system.payload.request.LoginRequest;
+import com.erp.system.payload.request.ResetPasswordRequest;
+import com.erp.system.payload.response.ApiGetResponse;
+import com.erp.system.payload.response.ApiResponse;
+import com.erp.system.payload.response.LoginResponse;
+import com.erp.system.payload.response.UserResponse;
+import com.erp.system.persistence.entity.UserEntity;
+import com.erp.system.persistence.repository.UserRepository;
+import com.erp.system.service.AuthService;
+import com.erp.system.service.MailService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import com.erp.system.constants.MessageKeyConstants;
+
+@Service
+@RequiredArgsConstructor
+public class AuthServiceImpl implements AuthService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
+    private final UserMapper userMapper;
+    private final MailService mailService;
+
+    @Override
+    public Mono<ApiGetResponse> login(LoginRequest request) {
+        return userRepository.findByEmail(request.getEmail())
+                .switchIfEmpty(Mono.error(new BadRequestException(MessageKeyConstants.INVALID_EMAIL_OR_PASSWORD)))
+                .flatMap(user -> {
+                    if (!user.getActive()) {
+                        return Mono.error(new BadRequestException(MessageKeyConstants.USER_ACCOUNT_IS_INACTIVE));
+                    }
+                    if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+                        return Mono.error(new BadRequestException(MessageKeyConstants.INVALID_EMAIL_OR_PASSWORD));
+                    }
+                    String token = jwtUtil.generateToken(user.getEmail(), user.getRole());
+                    UserResponse userResponse = userMapper.toResponse(user);
+                    LoginResponse response = LoginResponse.builder()
+                            .token(token)
+                            .type("Bearer")
+                            .user(userResponse)
+                            .build();
+                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                    apiGetResponse.setResult(response);
+                    return Mono.just(apiGetResponse);
+                });
+    }
+
+    @Override
+    public Mono<ApiResponse> forgotPassword(ForgotPasswordRequest request) {
+        return userRepository.findByEmail(request.getEmail())
+                .flatMap(user -> {
+                    String token = UUID.randomUUID().toString();
+                    user.setResetToken(token);
+                    user.setResetTokenExpiry(LocalDateTime.now().plusMinutes(15));
+                    return userRepository.save(user)
+                            .flatMap(savedUser -> mailService.sendPasswordResetEmail(savedUser.getEmail(), token));
+                })
+                .thenReturn(new ApiResponse()); // Return success even if user not found to avoid user enumeration vulnerability
+    }
+
+    @Override
+    public Mono<ApiResponse> resetPassword(ResetPasswordRequest request) {
+        return userRepository.findByResetToken(request.getToken())
+                .switchIfEmpty(Mono.error(new BadRequestException("Invalid or expired reset token")))
+                .flatMap(user -> {
+                    if (user.getResetTokenExpiry() == null || user.getResetTokenExpiry().isBefore(LocalDateTime.now())) {
+                        return Mono.error(new BadRequestException("Invalid or expired reset token"));
+                    }
+                    user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+                    user.setResetToken(null);
+                    user.setResetTokenExpiry(null);
+                    return userRepository.save(user);
+                })
+                .thenReturn(new ApiResponse());
+    }
+
+    @Override
+    public Mono<ApiGetResponse> getMe(String email) {
+        return userRepository.findByEmail(email)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.USER_NOT_FOUND)))
+                .map(userMapper::toResponse).map(userResponse -> {
+                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                    apiGetResponse.setResult(userResponse);
+                    return apiGetResponse;
+                });
+    }
+}

@@ -11,7 +11,6 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 @ToString(callSuper = true)
 @Table("patient")
 public class PatientEntity extends BasicEntity {
@@ -25,7 +24,11 @@ public class PatientEntity extends BasicEntity {
 
     private String name;
 
+    private String email;
+
     private String phoneNumber;
+
+    private LocalDate dateOfBirth;
 
     private Integer age;
 
@@ -34,4 +37,8 @@ public class PatientEntity extends BasicEntity {
     private String occupation;
 
     private String address;
+
+    private String leadSource;
+
+    private UUID assignedDoctor;
 }

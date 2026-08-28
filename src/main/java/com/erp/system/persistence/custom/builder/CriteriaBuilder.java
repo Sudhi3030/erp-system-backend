@@ -120,11 +120,13 @@ public class CriteriaBuilder {
     }
 
     private Object likeStart(LikeOperator likeOperator, Object value) {
+        if (likeOperator == null) {
+            return value;
+        }
         return switch (likeOperator) {
             case ALL -> "%" + value + "%";
             case START -> value + "%";
             case END -> "%" + value;
-            case null -> value;
         };
     }
 

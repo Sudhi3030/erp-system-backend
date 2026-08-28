@@ -4,6 +4,7 @@ import com.erp.system.common.util.CommonUtils;
 import com.erp.system.constants.MessageKeyConstants;
 import com.erp.system.payload.request.CreateUserRequest;
 import com.erp.system.payload.request.UpdateUserRequest;
+import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.service.UserService;
 import jakarta.validation.Valid;
@@ -32,8 +33,15 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public Mono<ResponseEntity<ApiResponse>> getUserById(@PathVariable UUID id){
+    public Mono<ResponseEntity<ApiGetResponse>> getUserById(@PathVariable UUID id){
         return userService.getUserById(id)
+                .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
+                .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
+    }
+
+    @GetMapping("/all")
+    public Mono<ResponseEntity<ApiGetResponse>> getAllUsers(){
+        return userService.getAllUsers()
                 .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }

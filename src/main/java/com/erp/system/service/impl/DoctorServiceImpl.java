@@ -1,0 +1,207 @@
+package com.erp.system.service.impl;
+
+import com.erp.system.constants.MessageKeyConstants;
+import com.erp.system.exception.BadRequestException;
+import com.erp.system.exception.ResourceNotFoundException;
+import com.erp.system.payload.request.CreateDoctorRequest;
+import com.erp.system.payload.request.UpdateDoctorRequest;
+import com.erp.system.payload.response.ApiGetResponse;
+import com.erp.system.payload.response.ApiResponse;
+import com.erp.system.payload.response.DoctorResponse;
+import com.erp.system.persistence.entity.DoctorEntity;
+import com.erp.system.persistence.entity.Role;
+import com.erp.system.persistence.entity.UserEntity;
+import com.erp.system.persistence.repository.DoctorRepository;
+import com.erp.system.persistence.repository.UserRepository;
+import com.erp.system.service.DoctorService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class DoctorServiceImpl implements DoctorService {
+
+    private final DoctorRepository doctorRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public Mono<ApiGetResponse> getAllDoctors(String search, int page, int size) {
+        String searchParam = (search == null || search.trim().isEmpty()) ? null : "%" + search.trim() + "%";
+        int limit = size;
+        long offset = (long) page * size;
+
+        return doctorRepository.findAllBySearchAndPagination(searchParam, limit, offset)
+                .collectList()
+                .flatMap(doctors -> doctorRepository.countBySearch(searchParam)
+                        .map(total -> {
+                            ApiGetResponse apiGetResponse = new ApiGetResponse();
+                            apiGetResponse.setResult(doctors);
+                            apiGetResponse.setTotalElements(total);
+                            apiGetResponse.setNoOfElements(doctors.size());
+                            int pages = (int) Math.ceil((double) total / size);
+                            apiGetResponse.setNoOfPages(pages);
+                            return apiGetResponse;
+                        })
+                );
+    }
+
+    @Override
+    public Mono<ApiGetResponse> getDoctorById(UUID id) {
+        return doctorRepository.findJoinedById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
+                .map(doctorResponse -> {
+                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                    apiGetResponse.setResult(doctorResponse);
+                    return apiGetResponse;
+                });
+    }
+
+    @Override
+    public Mono<ApiResponse> createDoctor(CreateDoctorRequest request) {
+        return userRepository.existsByEmail(request.getEmail())
+                .flatMap(exists -> {
+                    if (exists) {
+                        return Mono.error(new BadRequestException(MessageKeyConstants.USER_ALREADY_EXISTS));
+                    }
+                    UserEntity user = new UserEntity();
+                    user.setName(request.getName());
+                    user.setEmail(request.getEmail());
+                    user.setPhone(request.getPhone());
+                    user.setPassword(passwordEncoder.encode("Doctor@123"));
+                    user.setRole(Role.DOCTOR.name());
+                    user.setPhoto(request.getPhoto());
+                    user.setActive(true);
+                    user.setCreatedAt(LocalDateTime.now());
+                    user.setUpdatedAt(LocalDateTime.now());
+                    return userRepository.save(user);
+                })
+                .flatMap(savedUser -> {
+                    DoctorEntity doctor = new DoctorEntity();
+                    doctor.setUuid(UUID.randomUUID());
+                    doctor.setUserId(savedUser.getId());
+                    doctor.setSpeciality(request.getSpeciality());
+                    doctor.setDegree(request.getDegree());
+                    doctor.setExperience(request.getExperience());
+                    doctor.setFees(request.getFees());
+                    doctor.setAddress1(request.getAddress1());
+                    doctor.setAddress2(request.getAddress2());
+                    doctor.setAbout(request.getAbout());
+                    doctor.setAvailable(true);
+                    doctor.setActive(true);
+                    doctor.setIsDelete(false);
+                    doctor.setCreatedAt(LocalDateTime.now());
+                    doctor.setModifiedAt(LocalDateTime.now());
+                    return doctorRepository.save(doctor);
+                })
+                .thenReturn(new ApiResponse());
+    }
+
+    @Override
+    public Mono<ApiResponse> updateDoctor(UpdateDoctorRequest request) {
+        return doctorRepository.findById(request.getUuid())
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
+                .flatMap(existingDoctor -> userRepository.findById(existingDoctor.getUserId())
+                        .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.USER_NOT_FOUND)))
+                        .flatMap(existingUser -> {
+                            if (!existingUser.getEmail().equalsIgnoreCase(request.getEmail())) {
+                                return userRepository.existsByEmail(request.getEmail())
+                                        .flatMap(exists -> {
+                                            if (exists) {
+                                                return Mono.error(new BadRequestException(MessageKeyConstants.USER_ALREADY_EXISTS));
+                                            }
+                                            return performUserAndUpdate(existingUser, request, existingDoctor);
+                                        });
+                            }
+                            return performUserAndUpdate(existingUser, request, existingDoctor);
+                        })
+                );
+    }
+
+    private Mono<ApiResponse> performUserAndUpdate(UserEntity existingUser, UpdateDoctorRequest request, DoctorEntity existingDoctor) {
+        existingUser.setName(request.getName());
+        existingUser.setEmail(request.getEmail());
+        existingUser.setPhone(request.getPhone());
+        existingUser.setPhoto(request.getPhoto());
+        existingUser.setUpdatedAt(LocalDateTime.now());
+        if (request.getActive() != null) {
+            existingUser.setActive(request.getActive());
+        }
+
+        return userRepository.save(existingUser)
+                .flatMap(savedUser -> {
+                    existingDoctor.setSpeciality(request.getSpeciality());
+                    existingDoctor.setDegree(request.getDegree());
+                    existingDoctor.setExperience(request.getExperience());
+                    existingDoctor.setFees(request.getFees());
+                    existingDoctor.setAddress1(request.getAddress1());
+                    existingDoctor.setAddress2(request.getAddress2());
+                    existingDoctor.setAbout(request.getAbout());
+                    existingDoctor.setModifiedAt(LocalDateTime.now());
+                    if (request.getActive() != null) {
+                        existingDoctor.setActive(request.getActive());
+                    }
+                    if (request.getAvailable() != null) {
+                        existingDoctor.setAvailable(request.getAvailable());
+                    }
+                    return doctorRepository.save(existingDoctor);
+                })
+                .thenReturn(new ApiResponse());
+    }
+
+    @Override
+    public Mono<ApiResponse> updateStatus(UUID id, Boolean active) {
+        return doctorRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
+                .flatMap(existingDoctor -> {
+                    existingDoctor.setActive(active);
+                    existingDoctor.setModifiedAt(LocalDateTime.now());
+                    return doctorRepository.save(existingDoctor)
+                            .flatMap(savedDoctor -> userRepository.findById(savedDoctor.getUserId())
+                                    .flatMap(user -> {
+                                        user.setActive(active);
+                                        user.setUpdatedAt(LocalDateTime.now());
+                                        return userRepository.save(user);
+                                    })
+                            );
+                })
+                .thenReturn(new ApiResponse());
+    }
+
+    @Override
+    public Mono<ApiResponse> deleteDoctor(UUID id) {
+        return doctorRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
+                .flatMap(existingDoctor -> {
+                    existingDoctor.setIsDelete(true);
+                    existingDoctor.setActive(false);
+                    existingDoctor.setModifiedAt(LocalDateTime.now());
+                    return doctorRepository.save(existingDoctor)
+                            .flatMap(savedDoctor -> userRepository.findById(savedDoctor.getUserId())
+                                    .flatMap(user -> {
+                                        user.setActive(false);
+                                        user.setUpdatedAt(LocalDateTime.now());
+                                        return userRepository.save(user);
+                                    })
+                            );
+                })
+                .thenReturn(new ApiResponse());
+    }
+
+    @Override
+    public Mono<ApiResponse> updateAvailability(UUID id, Boolean available) {
+        return doctorRepository.findById(id)
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
+                .flatMap(existingDoctor -> {
+                    existingDoctor.setAvailable(available);
+                    existingDoctor.setModifiedAt(LocalDateTime.now());
+                    return doctorRepository.save(existingDoctor);
+                })
+                .thenReturn(new ApiResponse());
+    }
+}

@@ -2,7 +2,6 @@ package com.erp.system.service.impl;
 
 import com.erp.system.constants.MessageKeyConstants;
 import com.erp.system.exception.BadRequestException;
-import com.erp.system.exception.DuplicateResourceException;
 import com.erp.system.exception.ResourceNotFoundException;
 import com.erp.system.mapper.UserMapper;
 import com.erp.system.payload.request.CreateUserRequest;
@@ -10,13 +9,12 @@ import com.erp.system.payload.request.UpdateUserRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.UserResponse;
-import com.erp.system.persistence.entity.User;
+import com.erp.system.persistence.entity.UserEntity;
 import com.erp.system.persistence.repository.UserRepository;
 import com.erp.system.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
@@ -38,11 +36,9 @@ public class UserServiceImpl implements UserService {
                     if (exists) {
                         return Mono.error(new BadRequestException(MessageKeyConstants.USER_NOT_FOUND));
                     }
-                    User user = userMapper.toEntity(request);
+                    UserEntity user = userMapper.toEntity(request);
                     user.setPassword(passwordEncoder.encode(request.getPassword()));
                     user.setActive(true);
-                    user.setCreatedAt(LocalDateTime.now());
-                    user.setUpdatedAt(LocalDateTime.now());
                     return userRepository.save(user);
                 })
                 .thenReturn(new ApiResponse());
@@ -89,7 +85,7 @@ public class UserServiceImpl implements UserService {
                 });
     }
 
-    private Mono<User> performUpdate(User existingUser, UpdateUserRequest request) {
+    private Mono<UserEntity> performUpdate(UserEntity existingUser, UpdateUserRequest request) {
         userMapper.updateEntityFromRequest(request, existingUser);
         existingUser.setUpdatedAt(LocalDateTime.now());
         return userRepository.save(existingUser);

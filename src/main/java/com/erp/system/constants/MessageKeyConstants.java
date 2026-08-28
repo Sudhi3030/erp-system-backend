@@ -27,6 +27,17 @@ public class MessageKeyConstants {
     public static final String EMAIL_MUST_BE_VALID = "email.must.be.valid";
     public static final String PASSWORD_IS_REQUIRED = "password.is.required";
     public static final String ROLE_IS_REQUIRED = "role.is.required";
-
-
+    public static final String TOKEN_IS_REQUIRED = "token.is.required";
+    public static final String INVALID_EMAIL_OR_PASSWORD = "invalid.email.or.password";
+    public static final String USER_ACCOUNT_IS_INACTIVE = "user.account.is.inactive";
+    public static final String PATIENT_NOT_FOUND = "patient.not.found";
+    public static final String PATIENT_ALREADY_EXISTS = "patient.already.exists";
+    public static final String PHONE_IS_REQUIRED = "phone.is.required";
+    public static final String DOB_IS_REQUIRED = "dob.is.required";
+    public static final String DOCTOR_IS_REQUIRED = "doctor.is.required";
+    public static final String DOCTOR_NOT_FOUND = "doctor.not.found";
+    public static final String DOCTOR_ALREADY_EXISTS = "doctor.already.exists";
+    public static final String DEGREE_IS_REQUIRED = "degree.is.required";
+    public static final String FEES_IS_REQUIRED = "fees.is.required";
+    public static final String ADDRESS_IS_REQUIRED = "address.is.required";
 }

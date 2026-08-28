@@ -13,7 +13,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @ToString
 @Table("users")
-public class User {
+public class UserEntity {
 
     @Id
     private UUID id;
@@ -26,11 +26,15 @@ public class User {
 
     private String password;
 
-    private Role role;
+    private String role;
 
     private String photo;
 
     private Boolean active;
+
+    private String resetToken;
+
+    private LocalDateTime resetTokenExpiry;
 
     private LocalDateTime createdAt;
 

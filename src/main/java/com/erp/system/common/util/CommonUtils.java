@@ -103,7 +103,7 @@ public class CommonUtils {
 	}
 
 	public static Locale getLocaly() {
-		return Locale.of("en", "US");
+		return new Locale("en", "US");
 	}
 
 	public static String generateToken(int tokenLength) {
@@ -186,7 +186,7 @@ public class CommonUtils {
 	}
 
 	public static boolean isFilePartListEmpty(List<FilePart> files) {
-        return ValidateUtil.isNullEmpty(files) || ValidateUtil.isNullEmpty(files.getFirst().filename());
+        return ValidateUtil.isNullEmpty(files) || ValidateUtil.isNullEmpty(files.get(0).filename());
 	}
 
 	public static boolean isFilePartEmpty(FilePart files) {

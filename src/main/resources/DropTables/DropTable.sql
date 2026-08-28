@@ -1,3 +1,4 @@
 DROP TABLE IF EXISTS public.users CASCADE;
 DROP TABLE IF EXISTS public.case_sheet CASCADE;
 DROP TABLE IF EXISTS public.patient CASCADE;
+DROP TABLE IF EXISTS public.doctor CASCADE;

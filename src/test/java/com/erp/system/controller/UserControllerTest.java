@@ -28,8 +28,13 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 
+import org.junit.jupiter.api.BeforeEach;
+
+import org.springframework.security.test.context.support.WithMockUser;
+
 @WebFluxTest(controllers = UserController.class)
 @Import(SecurityConfig.class)
+@WithMockUser(username = "doctor@aimnaturecure.com", roles = "DOCTOR")
 public class UserControllerTest {
 
     @Autowired
@@ -37,6 +42,24 @@ public class UserControllerTest {
 
     @MockBean
     private UserService userService;
+
+    @MockBean
+    private com.erp.system.config.security.JwtAuthenticationManager jwtAuthenticationManager;
+
+    @MockBean
+    private com.erp.system.config.security.JwtSecurityContextRepository jwtSecurityContextRepository;
+
+    @MockBean
+    private com.erp.system.config.security.OAuth2AuthenticationSuccessHandler oAuth2SuccessHandler;
+
+    @MockBean
+    private org.springframework.security.oauth2.client.registration.ReactiveClientRegistrationRepository clientRegistrationRepository;
+
+    @BeforeEach
+    public void setup() {
+        Mockito.when(jwtSecurityContextRepository.load(any()))
+                .thenReturn(Mono.empty());
+    }
 
     @Test
     public void testCreateUser_Success() {
