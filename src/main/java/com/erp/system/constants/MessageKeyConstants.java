@@ -40,4 +40,8 @@ public class MessageKeyConstants {
     public static final String DEGREE_IS_REQUIRED = "degree.is.required";
     public static final String FEES_IS_REQUIRED = "fees.is.required";
     public static final String ADDRESS_IS_REQUIRED = "address.is.required";
+    public static final String APPOINTMENT_NOT_FOUND = "appointment.not.found";
+    public static final String PATIENT_IS_REQUIRED = "patient.is.required";
+    public static final String DATE_IS_REQUIRED = "date.is.required";
+    public static final String TIME_IS_REQUIRED = "time.is.required";
 }

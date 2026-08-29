@@ -1,0 +1,26 @@
+package com.erp.system.service;
+
+import com.erp.system.payload.request.CreateAppointmentRequest;
+import com.erp.system.payload.request.UpdateAppointmentRequest;
+import com.erp.system.payload.response.ApiGetResponse;
+import com.erp.system.payload.response.ApiResponse;
+import reactor.core.publisher.Mono;
+
+import java.util.UUID;
+
+public interface AppointmentService {
+
+    Mono<ApiGetResponse> getAllAppointments(String search, int page, int size);
+
+    Mono<ApiGetResponse> getAppointmentById(UUID id);
+
+    Mono<ApiResponse> createAppointment(CreateAppointmentRequest request);
+
+    Mono<ApiResponse> updateAppointment(UpdateAppointmentRequest request);
+
+    Mono<ApiResponse> completeAppointment(UUID id);
+
+    Mono<ApiResponse> cancelAppointment(UUID id, String reason);
+
+    Mono<ApiResponse> deleteAppointment(UUID id, String reason);
+}

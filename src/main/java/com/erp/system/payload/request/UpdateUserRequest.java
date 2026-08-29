@@ -1,7 +1,7 @@
 package com.erp.system.payload.request;
 
 import com.erp.system.constants.MessageKeyConstants;
-import com.erp.system.persistence.entity.Role;
+import com.erp.system.payload.enums.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

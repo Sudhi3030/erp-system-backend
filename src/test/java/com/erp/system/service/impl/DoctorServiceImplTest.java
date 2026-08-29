@@ -1,5 +1,6 @@
 package com.erp.system.service.impl;
 
+import com.erp.system.payload.enums.Role;
 import com.erp.system.payload.request.CreateDoctorRequest;
 import com.erp.system.payload.request.UpdateDoctorRequest;
 import com.erp.system.payload.response.DoctorResponse;
@@ -72,7 +73,7 @@ class DoctorServiceImplTest {
         userEntity.setName("Dr. John Smith");
         userEntity.setEmail("john.smith@example.com");
         userEntity.setPhone("9876543210");
-        userEntity.setRole(com.erp.system.persistence.entity.Role.DOCTOR.name());
+        userEntity.setRole(Role.DOCTOR.name());
         userEntity.setActive(true);
 
         doctorResponse = DoctorResponse.builder()

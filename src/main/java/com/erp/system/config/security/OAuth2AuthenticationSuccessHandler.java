@@ -1,7 +1,7 @@
 package com.erp.system.config.security;
 
 import com.erp.system.common.util.JwtUtil;
-import com.erp.system.persistence.entity.Role;
+import com.erp.system.payload.enums.Role;
 import com.erp.system.persistence.entity.UserEntity;
 import com.erp.system.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;

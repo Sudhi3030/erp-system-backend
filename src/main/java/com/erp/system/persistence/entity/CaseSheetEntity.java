@@ -15,7 +15,7 @@ import java.util.UUID;
 @Builder
 @ToString(callSuper = true)
 @Table("case_sheet")
-public class CaseSheet extends BasicEntity {
+public class CaseSheetEntity extends BasicEntity {
 
     @Id
     private UUID uuid;

@@ -1,6 +1,6 @@
 package com.erp.system.payload.response;
 
-import com.erp.system.persistence.entity.Role;
+import com.erp.system.payload.enums.Role;
 import lombok.*;
 
 import java.time.LocalDateTime;

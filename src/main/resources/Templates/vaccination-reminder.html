@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Vaccination Reminder</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f6f8;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            background-color: #ffffff;
+            margin: auto;
+            padding: 25px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 1px solid #eeeeee;
+            padding-bottom: 15px;
+        }
+        .header h2 {
+            color: #2c3e50;
+        }
+        .content {
+            margin-top: 20px;
+            color: #333333;
+            line-height: 1.6;
+        }
+        .details {
+            margin: 20px 0;
+        }
+        .details table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .details td {
+            padding: 8px;
+            border-bottom: 1px solid #eeeeee;
+        }
+        .label {
+            font-weight: bold;
+            color: #555555;
+            width: 40%;
+        }
+        .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #777777;
+            text-align: center;
+            border-top: 1px solid #eeeeee;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>PetZone – Vaccination Reminder</h2>
+    </div>
+
+    <div class="content">
+        <p>Dear Pet Owner,</p>
+
+        <p>
+            This is a gentle reminder regarding your pet’s upcoming vaccination.
+            Please find the details below:
+        </p>
+
+        <div class="details">
+            <table>
+                <tr>
+                    <td class="label">Vaccine Name</td>
+                    <td>${vaccineName}</td>
+                </tr>
+                <tr>
+                    <td class="label">Due Date</td>
+                    <td>${dueDate}</td>
+                </tr>
+            </table>
+        </div>
+
+        <p>
+            Timely vaccination is essential for your pet’s health and well-being.
+            We recommend consulting your veterinarian on or before the due date.
+        </p>
+
+        <p>
+            If you have already completed the vaccination, please ignore this message.
+        </p>
+
+        <p>Warm regards,<br>
+            <strong>PetZone Support Team</strong></p>
+    </div>
+
+    <div class="footer">
+        © 2025 PetZone. All rights reserved.<br>
+        support@petzone.com | www.petzone.com
+    </div>
+</div>
+
+</body>
+</html>

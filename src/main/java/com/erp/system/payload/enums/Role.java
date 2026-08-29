@@ -1,4 +1,4 @@
-package com.erp.system.persistence.entity;
+package com.erp.system.payload.enums;
 
 public enum Role {
     ADMIN,

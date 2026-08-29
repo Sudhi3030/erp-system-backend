@@ -12,7 +12,7 @@ import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.LoginResponse;
 import com.erp.system.payload.response.UserResponse;
-import com.erp.system.persistence.entity.Role;
+import com.erp.system.payload.enums.Role;
 import com.erp.system.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -174,10 +174,10 @@ public class AuthControllerTest {
                 .thenReturn(Mono.just(apiGetResponse));
 
         webTestClient.get()
-                .uri("/api/v1/auth/me")
+                .uri("/api/v1/auth/me/doctor@aimnaturecure.com")
                 .exchange()
                 .expectStatus().isOk()
-                .expectBody(ApiResponse.class)
+                .expectBody(ApiGetResponse.class)
                 .value(res -> {
                     assertNotNull(res);
                 });

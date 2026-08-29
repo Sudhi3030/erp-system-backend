@@ -2,3 +2,9 @@ DROP TABLE IF EXISTS public.users CASCADE;
 DROP TABLE IF EXISTS public.case_sheet CASCADE;
 DROP TABLE IF EXISTS public.patient CASCADE;
 DROP TABLE IF EXISTS public.doctor CASCADE;
+DROP TABLE IF EXISTS public.appointment CASCADE;
+DROP TABLE IF EXISTS public.role_permissions_mapping CASCADE;
+DROP TABLE IF EXISTS public.permissions CASCADE;
+DROP TABLE IF EXISTS public.screens CASCADE;
+DROP TABLE IF EXISTS public.roles CASCADE;
+

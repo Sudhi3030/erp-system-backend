@@ -1,0 +1,179 @@
+{
+  "info": {
+    "name": "Roles & Permissions API Collection",
+    "description": "Postman collection covering Roles & Permissions configuration and access mapping endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Role",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roleName\": \"RECEPTIONIST\",\n  \"description\": \"Handles scheduling and patient listings\",\n  \"permissionIds\": [\n    \"ae3367a6-3b27-498a-bf17-02ec956be2e1\",\n    \"12f3c1bb-f7e0-410e-8d3f-0aed25078187\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/roles/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "roles",
+            "create"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Update Role",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"uuid\": \"{{roleId}}\",\n  \"roleName\": \"RECEPTIONIST_UPDATED\",\n  \"description\": \"Handles patient intake and scheduling\",\n  \"permissionIds\": [\n    \"ae3367a6-3b27-498a-bf17-02ec956be2e1\"\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/roles/update",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "roles",
+            "update"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Role By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/roles/{{roleId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "roles",
+            "{{roleId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get All Roles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/roles/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "roles",
+            "all"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get All Screens With Permissions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/screens/all-with-permissions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "screens",
+            "all-with-permissions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Permissions By Role ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/permissions/role/{{roleId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "permissions",
+            "role",
+            "{{roleId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Permissions By User ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/permissions/user/{{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "permissions",
+            "user",
+            "{{userId}}"
+          ]
+            }
+          }
+        }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8088",
+      "type": "string"
+    },
+    {
+      "key": "roleId",
+      "value": "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "e5f6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b",
+      "type": "string"
+    }
+  ]
+}
