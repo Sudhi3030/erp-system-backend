@@ -48,6 +48,9 @@ CREATE TABLE IF NOT EXISTS patient (
     address TEXT,
     lead_source VARCHAR(255),
     assigned_doctor UUID REFERENCES users(id),
+    reasons TEXT,
+    number_of_sessions INTEGER,
+    follow_up_interval INTEGER,
 
     active BOOLEAN DEFAULT true,
     is_delete BOOLEAN DEFAULT false,
@@ -178,3 +181,144 @@ CREATE TABLE IF NOT EXISTS role_permissions_mapping (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS therapy (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL UNIQUE,
+    duration INTEGER NOT NULL,
+    price NUMERIC(10,2) NOT NULL,
+    active BOOLEAN NOT NULL DEFAULT true,
+
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS package (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    package_name VARCHAR(255) NOT NULL UNIQUE,
+    price NUMERIC(10,2) NOT NULL,
+    active BOOLEAN NOT NULL DEFAULT true,
+
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS package_therapy (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    package_id UUID NOT NULL REFERENCES package(uuid) ON DELETE CASCADE,
+    therapy_id UUID NOT NULL REFERENCES therapy(uuid) ON DELETE CASCADE,
+    quantity INTEGER NOT NULL DEFAULT 1,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS follow_ups (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    due_date DATE NOT NULL,
+    patient_id UUID NOT NULL REFERENCES patient(uuid) ON DELETE CASCADE,
+    patient_name VARCHAR(255) NOT NULL,
+    type VARCHAR(100),
+    priority VARCHAR(50) DEFAULT 'Medium',
+    status VARCHAR(50) DEFAULT 'Pending',
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS tasks (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    task_description TEXT NOT NULL,
+    priority VARCHAR(50) NOT NULL DEFAULT 'Medium',
+    status VARCHAR(50) NOT NULL DEFAULT 'Pending',
+    task_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    user_id UUID REFERENCES users(id),
+
+    active BOOLEAN NOT NULL DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS consultation (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID NOT NULL REFERENCES patient(uuid) ON DELETE CASCADE,
+    doctor_id UUID REFERENCES users(id),
+    chief_complaint TEXT NOT NULL,
+    hpi TEXT,
+    observations TEXT NOT NULL,
+    diagnosis VARCHAR(500) NOT NULL,
+    treatment_plan TEXT NOT NULL,
+    
+    follow_up_needed BOOLEAN DEFAULT false,
+    follow_up_date DATE,
+    follow_up_type VARCHAR(100),
+    priority VARCHAR(50),
+    follow_up_notes TEXT,
+    
+    status VARCHAR(50) DEFAULT 'Draft',
+
+    active BOOLEAN NOT NULL DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS therapy_assignment (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID NOT NULL REFERENCES patient(uuid) ON DELETE CASCADE,
+    assignment_type VARCHAR(50) NOT NULL,
+    therapy_id UUID REFERENCES therapy(uuid) ON DELETE SET NULL,
+    package_id UUID REFERENCES package(uuid) ON DELETE SET NULL,
+    assigned_date DATE DEFAULT CURRENT_DATE,
+    status VARCHAR(50) DEFAULT 'Active',
+
+    active BOOLEAN NOT NULL DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS therapy_session (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID NOT NULL REFERENCES patient(uuid) ON DELETE CASCADE,
+    therapy_assignment_id UUID NOT NULL REFERENCES therapy_assignment(uuid) ON DELETE CASCADE,
+    therapy_id UUID NOT NULL REFERENCES therapy(uuid) ON DELETE CASCADE,
+    session_number INTEGER NOT NULL,
+    session_date DATE,
+    status VARCHAR(50) DEFAULT 'Pending',
+    remarks TEXT,
+
+    active BOOLEAN NOT NULL DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
+
+
+

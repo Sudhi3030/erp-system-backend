@@ -45,4 +45,10 @@ public class PatientResponse {
     private LocalDateTime createdAt;
 
     private LocalDateTime modifiedAt;
+
+    private String reasons;
+
+    private Integer numberOfSessions;
+
+    private Integer followUpInterval;
 }

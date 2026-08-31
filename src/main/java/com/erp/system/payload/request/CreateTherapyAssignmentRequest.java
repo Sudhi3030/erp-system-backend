@@ -1,0 +1,30 @@
+package com.erp.system.payload.request;
+
+import com.erp.system.constants.MessageKeyConstants;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
+public class CreateTherapyAssignmentRequest {
+
+    @NotNull(message = MessageKeyConstants.PATIENT_IS_REQUIRED)
+    private UUID patientId;
+
+    @NotBlank(message = MessageKeyConstants.ASSIGNMENT_TYPE_IS_REQUIRED)
+    private String assignmentType; // 'Standalone' or 'Package'
+
+    private UUID therapyId;
+
+    private UUID packageId;
+
+    private LocalDate assignedDate;
+}

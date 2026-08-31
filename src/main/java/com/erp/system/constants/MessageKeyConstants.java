@@ -44,4 +44,24 @@ public class MessageKeyConstants {
     public static final String PATIENT_IS_REQUIRED = "patient.is.required";
     public static final String DATE_IS_REQUIRED = "date.is.required";
     public static final String TIME_IS_REQUIRED = "time.is.required";
+    public static final String THERAPY_NAME_IS_REQUIRED = "therapy.name.is.required";
+    public static final String THERAPY_DURATION_IS_REQUIRED = "therapy.duration.is.required";
+    public static final String THERAPY_PRICE_IS_REQUIRED = "therapy.price.is.required";
+    public static final String THERAPY_NOT_FOUND = "therapy.not.found";
+    public static final String THERAPY_ALREADY_EXISTS = "therapy.already.exists";
+    public static final String PACKAGE_NAME_IS_REQUIRED = "package.name.is.required";
+    public static final String PACKAGE_PRICE_IS_REQUIRED = "package.price.is.required";
+    public static final String PACKAGE_NOT_FOUND = "package.not.found";
+    public static final String PACKAGE_ALREADY_EXISTS = "package.already.exists";
+    public static final String TASK_DESCRIPTION_IS_REQUIRED = "task.description.is.required";
+    public static final String TASK_NOT_FOUND = "task.not.found";
+    public static final String CHIEF_COMPLAINT_IS_REQUIRED = "chief.complaint.is.required";
+    public static final String OBSERVATIONS_IS_REQUIRED = "observations.is.required";
+    public static final String DIAGNOSIS_IS_REQUIRED = "diagnosis.is.required";
+    public static final String TREATMENT_PLAN_IS_REQUIRED = "treatment.plan.is.required";
+    public static final String CONSULTATION_NOT_FOUND = "consultation.not.found";
+    public static final String FOLLOW_UP_DATE_IS_REQUIRED = "follow.up.date.is.required";
+    public static final String ASSIGNMENT_TYPE_IS_REQUIRED = "assignment.type.is.required";
+    public static final String THERAPY_ASSIGNMENT_NOT_FOUND = "therapy.assignment.not.found";
+    public static final String THERAPY_SESSION_NOT_FOUND = "therapy.session.not.found";
 }

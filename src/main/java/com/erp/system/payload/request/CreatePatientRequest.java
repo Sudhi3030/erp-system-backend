@@ -39,4 +39,10 @@ public class CreatePatientRequest {
 
     @NotNull(message = MessageKeyConstants.DOCTOR_IS_REQUIRED)
     private UUID assignedDoctor;
+
+    private String reasons;
+
+    private Integer numberOfSessions;
+
+    private Integer followUpInterval;
 }

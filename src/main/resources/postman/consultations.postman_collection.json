@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "Consultation API Collection",
+    "description": "Postman collection covering Consultation CRUD endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get All Consultations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/consultations/all?patientId={{patientId}}&doctorId={{doctorId}}&search=complaint&page=0&size=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "consultations",
+            "all"
+          ],
+          "query": [
+            {
+              "key": "patientId",
+              "value": "{{patientId}}"
+            },
+            {
+              "key": "doctorId",
+              "value": "{{doctorId}}"
+            },
+            {
+              "key": "search",
+              "value": "complaint"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Consultation By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/consultations/{{consultationId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "consultations",
+            "{{consultationId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create Consultation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"chiefComplaint\": \"Severe lower back pain for 3 days\",\n  \"hpi\": \"Started after lifting heavy weights. Constant dull ache radiating down left leg.\",\n  \"observations\": \"Spinal tenderness at L4-L5. Reduced range of motion on flexion.\",\n  \"diagnosis\": \"Acute Lumbar Strain / Sciatica\",\n  \"treatmentPlan\": \"Mud therapy twice a week, acupuncture, lumbar stretch exercises.\",\n  \"followUpNeeded\": true,\n  \"followUpDate\": \"2026-09-05\",\n  \"followUpType\": \"Treatment Follow-up\",\n  \"priority\": \"Normal\",\n  \"followUpNotes\": \"Assess pain level and range of motion.\",\n  \"status\": \"Locked\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/consultations/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "consultations",
+            "create"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Update Consultation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"uuid\": \"{{consultationId}}\",\n  \"patientId\": \"{{patientId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"chiefComplaint\": \"Severe lower back pain for 3 days (improved)\",\n  \"hpi\": \"Pain decreased after first acupuncture session.\",\n  \"observations\": \"Tenderness reduced. Range of motion improved.\",\n  \"diagnosis\": \"Acute Lumbar Strain - Resolving\",\n  \"treatmentPlan\": \"Continue mud therapy, start yoga sessions.\",\n  \"followUpNeeded\": false,\n  \"status\": \"Locked\",\n  \"active\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/consultations/update",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "consultations",
+            "update"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Delete Consultation",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/consultations/{{consultationId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "consultations",
+            "{{consultationId}}"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8088",
+      "type": "string"
+    },
+    {
+      "key": "patientId",
+      "value": "f5e6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "d5e6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b",
+      "type": "string"
+    },
+    {
+      "key": "consultationId",
+      "value": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "type": "string"
+    }
+  ]
+}

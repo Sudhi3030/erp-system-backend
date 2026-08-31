@@ -1,0 +1,148 @@
+{
+  "info": {
+    "name": "Package API Collection",
+    "description": "Postman collection covering Package CRUD endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get All Packages",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/packages/all?search=Spine&page=0&size=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "packages",
+            "all"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "Spine"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Package By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/packages/{{packageId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "packages",
+            "{{packageId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create Package",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"packageName\": \"Naturopathy Detox Package\",\n  \"price\": 5000.00,\n  \"active\": true,\n  \"therapies\": [\n    {\n      \"therapyId\": \"f5e6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b\",\n      \"quantity\": 3\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/packages/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "packages",
+            "create"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Update Package",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"uuid\": \"{{packageId}}\",\n  \"packageName\": \"Naturopathy Detox Package Updated\",\n  \"price\": 5500.00,\n  \"active\": false,\n  \"therapies\": [\n    {\n      \"therapyId\": \"f5e6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b\",\n      \"quantity\": 4\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/packages/update",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "packages",
+            "update"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Delete Package",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/packages/{{packageId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "packages",
+            "{{packageId}}"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8088",
+      "type": "string"
+    },
+    {
+      "key": "packageId",
+      "value": "e1f2a3b4-c5d6-7e8f-9a0b-1c2d3e4f5a6b",
+      "type": "string"
+    }
+  ]
+}

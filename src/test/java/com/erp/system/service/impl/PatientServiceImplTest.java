@@ -33,6 +33,9 @@ class PatientServiceImplTest {
     @MockBean
     private PatientRepository patientRepository;
 
+    @MockBean
+    private com.erp.system.persistence.repository.FollowUpRepository followUpRepository;
+
     private PatientEntity patientEntity;
     private UUID patientId;
     private UUID doctorId;

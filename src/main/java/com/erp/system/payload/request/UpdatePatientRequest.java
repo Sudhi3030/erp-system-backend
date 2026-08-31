@@ -48,4 +48,10 @@ public class UpdatePatientRequest {
     private UUID assignedDoctor;
 
     private Boolean active;
+
+    private String reasons;
+
+    private Integer numberOfSessions;
+
+    private Integer followUpInterval;
 }

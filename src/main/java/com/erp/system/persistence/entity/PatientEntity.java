@@ -41,4 +41,10 @@ public class PatientEntity extends BasicEntity {
     private String leadSource;
 
     private UUID assignedDoctor;
+
+    private String reasons;
+
+    private Integer numberOfSessions;
+
+    private Integer followUpInterval;
 }
