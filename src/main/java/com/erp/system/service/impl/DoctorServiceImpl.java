@@ -11,6 +11,7 @@ import com.erp.system.persistence.entity.DoctorEntity;
 import com.erp.system.payload.enums.Role;
 import com.erp.system.persistence.entity.UserEntity;
 import com.erp.system.persistence.repository.DoctorRepository;
+import com.erp.system.persistence.repository.RolesRepository;
 import com.erp.system.persistence.repository.UserRepository;
 import com.erp.system.service.DoctorService;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ public class DoctorServiceImpl implements DoctorService {
 
     private final DoctorRepository doctorRepository;
     private final UserRepository userRepository;
+    private final RolesRepository rolesRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -68,17 +70,22 @@ public class DoctorServiceImpl implements DoctorService {
                     if (exists) {
                         return Mono.error(new BadRequestException(MessageKeyConstants.USER_ALREADY_EXISTS));
                     }
-                    UserEntity user = new UserEntity();
-                    user.setName(request.getName());
-                    user.setEmail(request.getEmail());
-                    user.setPhone(request.getPhone());
-                    user.setPassword(passwordEncoder.encode("Doctor@123"));
-                    user.setRole(Role.DOCTOR.name());
-                    user.setPhoto(request.getPhoto());
-                    user.setActive(true);
-                    user.setCreatedAt(LocalDateTime.now());
-                    user.setUpdatedAt(LocalDateTime.now());
-                    return userRepository.save(user);
+                    return rolesRepository.findByRoleNameIgnoreCaseAndIsDeleteFalse("DOCTOR")
+                            .map(role -> role.getUuid())
+                            .defaultIfEmpty(UUID.randomUUID())
+                            .flatMap(roleId -> {
+                                UserEntity user = new UserEntity();
+                                user.setName(request.getName());
+                                user.setEmail(request.getEmail());
+                                user.setPhone(request.getPhone());
+                                user.setPassword(passwordEncoder.encode("Doctor@123"));
+                                user.setRoleId(roleId);
+                                user.setPhoto(request.getPhoto());
+                                user.setActive(true);
+                                user.setCreatedAt(LocalDateTime.now());
+                                user.setUpdatedAt(LocalDateTime.now());
+                                return userRepository.save(user);
+                            });
                 })
                 .flatMap(savedUser -> {
                     DoctorEntity doctor = new DoctorEntity();

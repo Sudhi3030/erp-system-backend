@@ -16,11 +16,27 @@ spring:
       client:
         registration:
           google:
-            client-id: dummy-client-id
-            client-secret: dummy-client-secret
+            client-id: 986588416506-5vh299v67ncbm23pe1dpfsq0v1nkr6qk.apps.googleusercontent.com
+            client-secret: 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
             scope:
               - email
               - profile
+  mail:
+    host: ${SPRING_MAIL_HOST:smtp.gmail.com}
+    port: ${SPRING_MAIL_PORT:587}
+    username: sudhiksha3030@gmail.com
+    password: eump tayl durj fiye
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
 
 erp-system:
   dbConfig: create

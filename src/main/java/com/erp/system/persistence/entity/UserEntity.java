@@ -26,7 +26,7 @@ public class UserEntity {
 
     private String password;
 
-    private String role;
+    private UUID roleId;
 
     private String photo;
 

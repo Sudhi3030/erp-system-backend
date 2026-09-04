@@ -136,4 +136,59 @@ public class MailServiceImpl implements MailService {
             }
         }).subscribeOn(Schedulers.boundedElastic()).then();
     }
+
+    @Override
+    public Mono<Void> sendUserWelcomeEmail(String toEmail, String name, String roleName, String password) {
+        return Mono.fromRunnable(() -> {
+            try {
+                Map<String, Object> variables = new java.util.HashMap<>();
+                variables.put("name", name != null ? name : "User");
+                variables.put("email", toEmail);
+                variables.put("role", roleName != null ? roleName : "Staff");
+                variables.put("password", password != null ? password : "Set by Administrator");
+                variables.put("loginUrl", "http://localhost:3000/login");
+
+                String htmlContent = renderTemplate("user-welcome", variables);
+
+                if (mailSender != null) {
+                    MimeMessage message = mailSender.createMimeMessage();
+                    MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+                    helper.setTo(toEmail);
+                    helper.setSubject("Welcome to ERP System - Account Created");
+                    helper.setText(htmlContent, true);
+
+                    mailSender.send(message);
+                    log.info("Welcome email sent successfully to {}", toEmail);
+                } else {
+                    log.warn("JavaMailSender is not configured. Logged welcome email content instead:\nTo: {}\nContent:\n{}",
+                            toEmail, htmlContent);
+                }
+            } catch (Exception e) {
+                log.error("Failed to send HTML welcome email to {}: {}, attempting fallback simple email", toEmail, e.getMessage());
+                String fallbackBody = "Dear " + (name != null ? name : "User") + ",\n\n" +
+                        "Your ERP System account has been created successfully.\n\n" +
+                        "Email: " + toEmail + "\n" +
+                        "Role: " + (roleName != null ? roleName : "Staff") + "\n" +
+                        "Password: " + (password != null ? password : "Set by Administrator") + "\n\n" +
+                        "Please login at http://localhost:3000/login and change your password.\n\n" +
+                        "Regards,\nERP Administration Team";
+                if (mailSender != null) {
+                    try {
+                        SimpleMailMessage message = new SimpleMailMessage();
+                        message.setTo(toEmail);
+                        message.setSubject("Welcome to ERP System - Account Created");
+                        message.setText(fallbackBody);
+                        mailSender.send(message);
+                        log.info("Fallback welcome email sent successfully to {}", toEmail);
+                    } catch (Exception ex) {
+                        log.error("Fallback welcome email also failed for {}", toEmail, ex);
+                    }
+                } else {
+                    log.warn("JavaMailSender is not configured. Logged fallback welcome email:\n{}", fallbackBody);
+                }
+            }
+        }).subscribeOn(Schedulers.boundedElastic()).then();
+    }
 }
+

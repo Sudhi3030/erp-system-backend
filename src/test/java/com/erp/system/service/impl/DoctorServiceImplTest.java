@@ -42,6 +42,9 @@ class DoctorServiceImplTest {
     private UserRepository userRepository;
 
     @MockBean
+    private com.erp.system.persistence.repository.RolesRepository rolesRepository;
+
+    @MockBean
     private PasswordEncoder passwordEncoder;
 
     private DoctorEntity doctorEntity;
@@ -52,6 +55,9 @@ class DoctorServiceImplTest {
 
     @BeforeEach
     void setUp() {
+        Mockito.when(rolesRepository.findByRoleNameIgnoreCaseAndIsDeleteFalse(anyString()))
+                .thenReturn(Mono.just(com.erp.system.persistence.entity.RolesEntity.builder().uuid(UUID.randomUUID()).roleName("DOCTOR").build()));
+
         doctorId = UUID.randomUUID();
         userId = UUID.randomUUID();
 
@@ -73,7 +79,7 @@ class DoctorServiceImplTest {
         userEntity.setName("Dr. John Smith");
         userEntity.setEmail("john.smith@example.com");
         userEntity.setPhone("9876543210");
-        userEntity.setRole(Role.DOCTOR.name());
+        userEntity.setRoleId(UUID.randomUUID());
         userEntity.setActive(true);
 
         doctorResponse = DoctorResponse.builder()

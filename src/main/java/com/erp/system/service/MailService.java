@@ -12,4 +12,6 @@ public interface MailService {
     Mono<Void> sendPasswordResetEmail(String toEmail, String token);
     Mono<Void> sendEmail(EmailRequest emailRequest);
     Mono<Void> sendEmailWithAttachments(SendMailRequest request, List<FileAttachment> attachments);
+    Mono<Void> sendUserWelcomeEmail(String toEmail, String name, String roleName, String password);
 }
+

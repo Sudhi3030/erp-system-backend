@@ -4,8 +4,9 @@ import com.erp.system.constants.MessageKeyConstants;
 import com.erp.system.payload.enums.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
+
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -27,7 +28,10 @@ public class CreateUserRequest {
     @NotBlank(message = MessageKeyConstants.PASSWORD_IS_REQUIRED)
     private String password;
 
-    @NotNull(message = MessageKeyConstants.ROLE_IS_REQUIRED)
+    private UUID roleId;
+
+    private String roleName;
+
     private Role role;
 
     private String photo;

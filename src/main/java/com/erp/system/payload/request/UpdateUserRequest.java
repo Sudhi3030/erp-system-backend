@@ -29,7 +29,10 @@ public class UpdateUserRequest {
 
     private String phone;
 
-    @NotNull(message = MessageKeyConstants.ROLE_IS_REQUIRED)
+    private UUID roleId;
+
+    private String roleName;
+
     private Role role;
 
     private String photo;

@@ -1,6 +1,5 @@
 package com.erp.system.payload.response;
 
-import com.erp.system.payload.enums.Role;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -22,7 +21,11 @@ public class UserResponse {
 
     private String phone;
 
-    private Role role;
+    private UUID roleId;
+
+    private String roleName;
+
+    private String role;
 
     private String photo;
 

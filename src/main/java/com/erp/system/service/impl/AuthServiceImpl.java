@@ -11,7 +11,8 @@ import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.LoginResponse;
 import com.erp.system.payload.response.UserResponse;
-import com.erp.system.persistence.entity.UserEntity;
+import com.erp.system.persistence.entity.RolesEntity;
+import com.erp.system.persistence.repository.RolesRepository;
 import com.erp.system.persistence.repository.UserRepository;
 import com.erp.system.service.AuthService;
 import com.erp.system.service.MailService;
@@ -30,6 +31,7 @@ import com.erp.system.constants.MessageKeyConstants;
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
+    private final RolesRepository rolesRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final UserMapper userMapper;
@@ -46,16 +48,26 @@ public class AuthServiceImpl implements AuthService {
                     if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
                         return Mono.error(new BadRequestException(MessageKeyConstants.INVALID_EMAIL_OR_PASSWORD));
                     }
-                    String token = jwtUtil.generateToken(user.getEmail(), user.getRole());
-                    UserResponse userResponse = userMapper.toResponse(user);
-                    LoginResponse response = LoginResponse.builder()
-                            .token(token)
-                            .type("Bearer")
-                            .user(userResponse)
-                            .build();
-                    ApiGetResponse apiGetResponse = new ApiGetResponse();
-                    apiGetResponse.setResult(response);
-                    return Mono.just(apiGetResponse);
+                    Mono<String> roleNameMono = user.getRoleId() != null
+                            ? rolesRepository.findById(user.getRoleId())
+                                    .map(RolesEntity::getRoleName)
+                                    .defaultIfEmpty("USER")
+                            : Mono.just("USER");
+
+                    return roleNameMono.flatMap(roleName -> {
+                        String token = jwtUtil.generateToken(user.getEmail(), roleName);
+                        UserResponse userResponse = userMapper.toResponse(user);
+                        userResponse.setRoleName(roleName);
+                        userResponse.setRole(roleName);
+                        LoginResponse response = LoginResponse.builder()
+                                .token(token)
+                                .type("Bearer")
+                                .user(userResponse)
+                                .build();
+                        ApiGetResponse apiGetResponse = new ApiGetResponse();
+                        apiGetResponse.setResult(response);
+                        return Mono.just(apiGetResponse);
+                    });
                 });
     }
 
@@ -92,10 +104,23 @@ public class AuthServiceImpl implements AuthService {
     public Mono<ApiGetResponse> getMe(String email) {
         return userRepository.findByEmail(email)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.USER_NOT_FOUND)))
-                .map(userMapper::toResponse).map(userResponse -> {
+                .flatMap(user -> {
+                    UserResponse userResponse = userMapper.toResponse(user);
+                    if (user.getRoleId() != null) {
+                        return rolesRepository.findById(user.getRoleId())
+                                .map(RolesEntity::getRoleName)
+                                .defaultIfEmpty("USER")
+                                .map(roleName -> {
+                                    userResponse.setRoleName(roleName);
+                                    userResponse.setRole(roleName);
+                                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                                    apiGetResponse.setResult(userResponse);
+                                    return apiGetResponse;
+                                });
+                    }
                     ApiGetResponse apiGetResponse = new ApiGetResponse();
                     apiGetResponse.setResult(userResponse);
-                    return apiGetResponse;
+                    return Mono.just(apiGetResponse);
                 });
     }
 }

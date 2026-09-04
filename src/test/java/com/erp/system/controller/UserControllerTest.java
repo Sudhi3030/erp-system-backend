@@ -10,6 +10,7 @@ import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.UserResponse;
 import com.erp.system.payload.enums.Role;
 import com.erp.system.service.UserService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
 
@@ -26,10 +28,6 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
-
-import org.junit.jupiter.api.BeforeEach;
-
-import org.springframework.security.test.context.support.WithMockUser;
 
 @WebFluxTest(controllers = UserController.class)
 @Import(SecurityConfig.class)
@@ -62,11 +60,14 @@ public class UserControllerTest {
 
     @Test
     public void testCreateUser_Success() {
+        UUID roleId = UUID.randomUUID();
         CreateUserRequest request = CreateUserRequest.builder()
                 .name("Dr. Navaneedhan")
                 .email("doctor@aimnaturecure.com")
                 .phone("9876543210")
                 .password("Doctor@123")
+                .roleId(roleId)
+                .roleName("DOCTOR")
                 .role(Role.DOCTOR)
                 .photo(null)
                 .build();
@@ -94,7 +95,7 @@ public class UserControllerTest {
                 .email("doctor@aimnaturecure.com")
                 .phone("9876543210")
                 .password("Doctor@123")
-                .role(Role.DOCTOR)
+                .roleName("DOCTOR")
                 .photo(null)
                 .build();
 
@@ -121,7 +122,6 @@ public class UserControllerTest {
                 .email("invalid-email") // Invalid email
                 .phone("9876543210")
                 .password("") // Blank password
-                .role(null) // Null role
                 .build();
 
         webTestClient.post()
@@ -138,11 +138,14 @@ public class UserControllerTest {
 
     @Test
     public void testGetUsers_ReturnUsers() {
+        UUID roleId = UUID.randomUUID();
         UserResponse user1 = UserResponse.builder()
                 .id(UUID.randomUUID())
                 .name("Dr. Navaneedhan")
                 .email("doctor@aimnaturecure.com")
-                .role(Role.DOCTOR)
+                .roleId(roleId)
+                .roleName("DOCTOR")
+                .role("DOCTOR")
                 .active(true)
                 .build();
 
@@ -178,11 +181,14 @@ public class UserControllerTest {
     @Test
     public void testGetUser_ExistingUser() {
         UUID id = UUID.randomUUID();
+        UUID roleId = UUID.randomUUID();
         UserResponse user = UserResponse.builder()
                 .id(id)
                 .name("Dr. Navaneedhan")
                 .email("doctor@aimnaturecure.com")
-                .role(Role.DOCTOR)
+                .roleId(roleId)
+                .roleName("DOCTOR")
+                .role("DOCTOR")
                 .active(true)
                 .build();
 
@@ -220,11 +226,14 @@ public class UserControllerTest {
     @Test
     public void testUpdateUser_Success() {
         UUID id = UUID.randomUUID();
+        UUID roleId = UUID.randomUUID();
         UpdateUserRequest request = UpdateUserRequest.builder()
                 .uuid(id)
                 .name("Dr. Updated")
                 .email("updated@aimnaturecure.com")
                 .phone("9876543210")
+                .roleId(roleId)
+                .roleName("DOCTOR")
                 .role(Role.DOCTOR)
                 .photo(null)
                 .build();
@@ -251,7 +260,7 @@ public class UserControllerTest {
                 .name("Dr. Updated")
                 .email("updated@aimnaturecure.com")
                 .phone("9876543210")
-                .role(Role.DOCTOR)
+                .roleName("DOCTOR")
                 .photo(null)
                 .build();
 
@@ -276,7 +285,7 @@ public class UserControllerTest {
                 .name("Dr. Updated")
                 .email("duplicate@aimnaturecure.com")
                 .phone("9876543210")
-                .role(Role.DOCTOR)
+                .roleName("DOCTOR")
                 .photo(null)
                 .build();
 

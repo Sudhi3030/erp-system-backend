@@ -23,8 +23,7 @@ public interface PermissionsRepository extends R2dbcRepository<PermissionsEntity
     @Query("SELECT p.uuid as uuid, p.permission_name as permissionName, p.screen_id as screenId, p.description as description, p.role_id as roleId, p.active as active, p.is_delete as isDelete " +
            "FROM permissions p " +
            "JOIN role_permissions_mapping rpm ON p.uuid = rpm.permission_id " +
-           "JOIN roles r ON rpm.role_id = r.uuid " +
-           "JOIN users u ON LOWER(r.role_name) = LOWER(u.role) " +
+           "JOIN users u ON u.role_id = rpm.role_id " +
            "WHERE u.id = :userId AND p.is_delete = false")
     Flux<PermissionsEntity> findAllByUserId(@Param("userId") UUID userId);
 }

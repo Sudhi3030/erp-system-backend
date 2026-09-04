@@ -1,12 +1,66 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
+CREATE TABLE IF NOT EXISTS roles (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    role_name VARCHAR(255) NOT NULL UNIQUE,
+    description VARCHAR(255),
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS screens (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    screen_name VARCHAR(255) NOT NULL UNIQUE,
+    description VARCHAR(255),
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS permissions (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    permission_name VARCHAR(255) NOT NULL,
+    screen_id UUID REFERENCES screens(uuid) ON DELETE CASCADE,
+    description VARCHAR(255),
+    role_id UUID REFERENCES roles(uuid) ON DELETE CASCADE,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS role_permissions_mapping (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    role_id UUID NOT NULL REFERENCES roles(uuid) ON DELETE CASCADE,
+    permission_id UUID NOT NULL REFERENCES permissions(uuid) ON DELETE CASCADE,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     phone VARCHAR(50),
     password VARCHAR(255) NOT NULL,
-    role VARCHAR(50) NOT NULL,
+    role_id UUID REFERENCES roles(uuid) ON DELETE SET NULL,
     photo VARCHAR(255),
     active BOOLEAN DEFAULT true,
     reset_token VARCHAR(255),
@@ -119,60 +173,6 @@ CREATE TABLE IF NOT EXISTS case_sheet (
 
     final_diagnosis TEXT,
     doctor_signature VARCHAR(255),
-
-    active BOOLEAN DEFAULT true,
-    is_delete BOOLEAN DEFAULT false,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS roles (
-    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    role_name VARCHAR(255) NOT NULL UNIQUE,
-    description VARCHAR(255),
-
-    active BOOLEAN DEFAULT true,
-    is_delete BOOLEAN DEFAULT false,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS screens (
-    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    screen_name VARCHAR(255) NOT NULL UNIQUE,
-    description VARCHAR(255),
-
-    active BOOLEAN DEFAULT true,
-    is_delete BOOLEAN DEFAULT false,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS permissions (
-    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    permission_name VARCHAR(255) NOT NULL,
-    screen_id UUID REFERENCES screens(uuid) ON DELETE CASCADE,
-    description VARCHAR(255),
-    role_id UUID REFERENCES roles(uuid) ON DELETE CASCADE,
-
-    active BOOLEAN DEFAULT true,
-    is_delete BOOLEAN DEFAULT false,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS role_permissions_mapping (
-    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    role_id UUID NOT NULL REFERENCES roles(uuid) ON DELETE CASCADE,
-    permission_id UUID NOT NULL REFERENCES permissions(uuid) ON DELETE CASCADE,
 
     active BOOLEAN DEFAULT true,
     is_delete BOOLEAN DEFAULT false,
@@ -316,9 +316,3 @@ CREATE TABLE IF NOT EXISTS therapy_session (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
-
-
-
-
-

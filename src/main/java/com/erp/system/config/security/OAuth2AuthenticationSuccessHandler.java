@@ -1,8 +1,9 @@
 package com.erp.system.config.security;
 
 import com.erp.system.common.util.JwtUtil;
-import com.erp.system.payload.enums.Role;
+import com.erp.system.persistence.entity.RolesEntity;
 import com.erp.system.persistence.entity.UserEntity;
+import com.erp.system.persistence.repository.RolesRepository;
 import com.erp.system.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +30,7 @@ public class OAuth2AuthenticationSuccessHandler implements ServerAuthenticationS
 
     private final JwtUtil jwtUtil;
     private final UserRepository userRepository;
+    private final RolesRepository rolesRepository;
     private final PasswordEncoder passwordEncoder;
     private final ServerRedirectStrategy redirectStrategy = new DefaultServerRedirectStrategy();
 
@@ -47,25 +49,37 @@ public class OAuth2AuthenticationSuccessHandler implements ServerAuthenticationS
             }
 
             return userRepository.findByEmail(email)
-                    .switchIfEmpty(Mono.defer(() -> {
-                        UserEntity newUser = new UserEntity();
-                        newUser.setName(name != null ? name : "OAuth User");
-                        newUser.setEmail(email);
-                        newUser.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
-                        newUser.setRole(Role.DOCTOR.name());
-                        newUser.setPhoto(photo);
-                        newUser.setActive(true);
-                        newUser.setCreatedAt(LocalDateTime.now());
-                        newUser.setUpdatedAt(LocalDateTime.now());
-                        return userRepository.save(newUser);
-                    }))
+                    .switchIfEmpty(Mono.defer(() -> rolesRepository.findByRoleNameIgnoreCaseAndIsDeleteFalse("DOCTOR")
+                            .map(RolesEntity::getUuid)
+                            .defaultIfEmpty(UUID.randomUUID())
+                            .flatMap(roleId -> {
+                                UserEntity newUser = new UserEntity();
+                                newUser.setName(name != null ? name : "OAuth User");
+                                newUser.setEmail(email);
+                                newUser.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+                                newUser.setRoleId(roleId);
+                                newUser.setPhoto(photo);
+                                newUser.setActive(true);
+                                newUser.setCreatedAt(LocalDateTime.now());
+                                newUser.setUpdatedAt(LocalDateTime.now());
+                                return userRepository.save(newUser);
+                            })
+                    ))
                     .flatMap(user -> {
-                        String token = jwtUtil.generateToken(user.getEmail(), user.getRole());
-                        URI targetUri = UriComponentsBuilder.fromUriString(redirectUri)
-                                .queryParam("token", token)
-                                .build()
-                                .toUri();
-                        return redirectStrategy.sendRedirect(webFilterExchange.getExchange(), targetUri);
+                        Mono<String> roleNameMono = user.getRoleId() != null
+                                ? rolesRepository.findById(user.getRoleId())
+                                        .map(RolesEntity::getRoleName)
+                                        .defaultIfEmpty("USER")
+                                : Mono.just("USER");
+
+                        return roleNameMono.flatMap(roleName -> {
+                            String token = jwtUtil.generateToken(user.getEmail(), roleName);
+                            URI targetUri = UriComponentsBuilder.fromUriString(redirectUri)
+                                    .queryParam("token", token)
+                                    .build()
+                                    .toUri();
+                            return redirectStrategy.sendRedirect(webFilterExchange.getExchange(), targetUri);
+                        });
                     });
         }
         return Mono.empty();

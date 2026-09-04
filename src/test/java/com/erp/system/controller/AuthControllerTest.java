@@ -71,7 +71,7 @@ public class AuthControllerTest {
                 .id(UUID.randomUUID())
                 .name("Dr. Navaneedhan")
                 .email("doctor@aimnaturecure.com")
-                .role(Role.DOCTOR)
+                .role("DOCTOR")
                 .active(true)
                 .build();
 
@@ -163,7 +163,7 @@ public class AuthControllerTest {
                 .id(UUID.randomUUID())
                 .name("Dr. Navaneedhan")
                 .email("doctor@aimnaturecure.com")
-                .role(Role.DOCTOR)
+                .role("DOCTOR")
                 .active(true)
                 .build();
 
