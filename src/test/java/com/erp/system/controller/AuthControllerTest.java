@@ -141,9 +141,12 @@ public class AuthControllerTest {
     @Test
     public void testResetPassword_Success() {
         ResetPasswordRequest request = ResetPasswordRequest.builder()
-                .token("reset-token-uuid")
+                .email("doctor@aimnaturecure.com")
+                .oldPassword("OldPassword@123")
                 .newPassword("NewSecurePassword@123")
+                .confirmPassword("NewSecurePassword@123")
                 .build();
+
 
         Mockito.when(authService.resetPassword(any(ResetPasswordRequest.class)))
                 .thenReturn(Mono.empty());

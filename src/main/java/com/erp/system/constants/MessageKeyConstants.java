@@ -64,4 +64,10 @@ public class MessageKeyConstants {
     public static final String ASSIGNMENT_TYPE_IS_REQUIRED = "assignment.type.is.required";
     public static final String THERAPY_ASSIGNMENT_NOT_FOUND = "therapy.assignment.not.found";
     public static final String THERAPY_SESSION_NOT_FOUND = "therapy.session.not.found";
+    public static final String OLD_PASSWORD_IS_REQUIRED = "old.password.is.required";
+    public static final String NEW_PASSWORD_IS_REQUIRED = "new.password.is.required";
+    public static final String CONFIRM_PASSWORD_IS_REQUIRED = "confirm.password.is.required";
+    public static final String PASSWORDS_DO_NOT_MATCH = "passwords.do.not.match";
+    public static final String OLD_PASSWORD_INCORRECT = "old.password.incorrect";
 }
+

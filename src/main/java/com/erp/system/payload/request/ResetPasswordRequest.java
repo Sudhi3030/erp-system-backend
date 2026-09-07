@@ -1,6 +1,7 @@
 package com.erp.system.payload.request;
 
 import com.erp.system.constants.MessageKeyConstants;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
@@ -12,9 +13,17 @@ import lombok.*;
 @ToString
 public class ResetPasswordRequest {
 
-    @NotBlank(message = "{" + MessageKeyConstants.TOKEN_IS_REQUIRED + "}")
-    private String token;
+    @NotBlank(message = "{" + MessageKeyConstants.EMAIL_IS_REQUIRED + "}")
+    @Email(message = "{" + MessageKeyConstants.EMAIL_MUST_BE_VALID + "}")
+    private String email;
 
-    @NotBlank(message = "{" + MessageKeyConstants.PASSWORD_IS_REQUIRED + "}")
+    @NotBlank(message = "{" + MessageKeyConstants.OLD_PASSWORD_IS_REQUIRED + "}")
+    private String oldPassword;
+
+    @NotBlank(message = "{" + MessageKeyConstants.NEW_PASSWORD_IS_REQUIRED + "}")
     private String newPassword;
+
+    @NotBlank(message = "{" + MessageKeyConstants.CONFIRM_PASSWORD_IS_REQUIRED + "}")
+    private String confirmPassword;
 }
+

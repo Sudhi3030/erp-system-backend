@@ -84,7 +84,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"newPassword\": \"NewDoctorSecure@123\"\n}"
+              "raw": "{\n  \"email\": \"doctor@aimnaturecure.com\",\n  \"oldPassword\": \"Doctor@123\",\n  \"newPassword\": \"NewDoctorSecure@123\",\n  \"confirmPassword\": \"NewDoctorSecure@123\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/reset-password",
@@ -98,7 +98,7 @@
                 "reset-password"
               ]
             },
-            "description": "Reset password using the reset token received via email."
+            "description": "Reset/change password by verifying email, oldPassword, newPassword, and confirmPassword."
           },
           "response": []
         },
@@ -114,7 +114,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "raw": "{{baseUrl}}/api/v1/auth/me/:email",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -122,10 +122,18 @@
                 "api",
                 "v1",
                 "auth",
-                "me"
+                "me",
+                ":email"
+              ],
+              "variable": [
+                {
+                  "key": "email",
+                  "value": "doctor@aimnaturecure.com",
+                  "description": "User email address"
+                }
               ]
             },
-            "description": "Get authenticated user details."
+            "description": "Get authenticated user details by email."
           },
           "response": []
         }

@@ -86,11 +86,14 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public Mono<ApiResponse> resetPassword(ResetPasswordRequest request) {
-        return userRepository.findByResetToken(request.getToken())
-                .switchIfEmpty(Mono.error(new BadRequestException("Invalid or expired reset token")))
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            return Mono.error(new BadRequestException(MessageKeyConstants.PASSWORDS_DO_NOT_MATCH));
+        }
+        return userRepository.findByEmail(request.getEmail())
+                .switchIfEmpty(Mono.error(new BadRequestException(MessageKeyConstants.USER_NOT_FOUND)))
                 .flatMap(user -> {
-                    if (user.getResetTokenExpiry() == null || user.getResetTokenExpiry().isBefore(LocalDateTime.now())) {
-                        return Mono.error(new BadRequestException("Invalid or expired reset token"));
+                    if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
+                        return Mono.error(new BadRequestException(MessageKeyConstants.OLD_PASSWORD_INCORRECT));
                     }
                     user.setPassword(passwordEncoder.encode(request.getNewPassword()));
                     user.setResetToken(null);
@@ -99,6 +102,7 @@ public class AuthServiceImpl implements AuthService {
                 })
                 .thenReturn(new ApiResponse());
     }
+
 
     @Override
     public Mono<ApiGetResponse> getMe(String email) {
