@@ -76,6 +76,7 @@ CREATE TABLE IF NOT EXISTS doctor (
     degree VARCHAR(255),
     experience VARCHAR(100),
     fees NUMERIC(10,2),
+    salary NUMERIC(10,2),
     address1 VARCHAR(255),
     address2 VARCHAR(255),
     about TEXT,
@@ -228,6 +229,8 @@ CREATE TABLE IF NOT EXISTS follow_ups (
     due_date DATE NOT NULL,
     patient_id UUID NOT NULL REFERENCES patient(uuid) ON DELETE CASCADE,
     patient_name VARCHAR(255) NOT NULL,
+    doctor_id UUID REFERENCES users(id),
+    doctor_name VARCHAR(255),
     type VARCHAR(100),
     priority VARCHAR(50) DEFAULT 'Medium',
     status VARCHAR(50) DEFAULT 'Pending',
@@ -239,6 +242,7 @@ CREATE TABLE IF NOT EXISTS follow_ups (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
 
 CREATE TABLE IF NOT EXISTS tasks (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -316,3 +320,89 @@ CREATE TABLE IF NOT EXISTS therapy_session (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS notifications (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID,
+    title VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    type VARCHAR(100) DEFAULT 'FOLLOW_UP_REMINDER',
+    reference_id UUID,
+    due_date DATE,
+    is_read BOOLEAN DEFAULT false,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE follow_ups ADD COLUMN IF NOT EXISTS doctor_id UUID;
+ALTER TABLE follow_ups ADD COLUMN IF NOT EXISTS doctor_name VARCHAR(255);
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS number_of_sessions INTEGER;
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS follow_up_interval INTEGER;
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS salary NUMERIC(10,2);
+
+CREATE TABLE IF NOT EXISTS incentive_config (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    doctor_id UUID NOT NULL REFERENCES doctor(uuid) ON DELETE CASCADE,
+    target_amount NUMERIC(12,2) NOT NULL,
+    incentive_percentage NUMERIC(5,2) NOT NULL,
+    effective_date DATE NOT NULL,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS incentive_approval (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    doctor_id UUID NOT NULL REFERENCES doctor(uuid) ON DELETE CASCADE,
+    period VARCHAR(50) NOT NULL,
+    total_revenue NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    target_amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    incentive_percentage NUMERIC(5,2) DEFAULT 0.00,
+    calculated_incentive NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    status VARCHAR(50) NOT NULL DEFAULT 'PENDING',
+    remarks TEXT,
+    action_by UUID,
+    action_date TIMESTAMP,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS social_submission (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    doctor_id UUID NOT NULL REFERENCES doctor(uuid) ON DELETE CASCADE,
+    content_type VARCHAR(100) NOT NULL, -- e.g. 'Article', 'Video', 'Testimonial', 'Post'
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    content_caption TEXT NOT NULL,
+    url_link TEXT,
+    link_description TEXT,
+    status VARCHAR(50) NOT NULL DEFAULT 'Pending', -- 'Pending', 'Approved', 'Rejected'
+    rejection_reason TEXT,
+    submission_date DATE DEFAULT CURRENT_DATE,
+    reviewed_by UUID,
+    reviewed_at TIMESTAMP,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+

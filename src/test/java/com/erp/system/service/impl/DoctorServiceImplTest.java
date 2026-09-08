@@ -68,6 +68,7 @@ class DoctorServiceImplTest {
         doctorEntity.setDegree("MD");
         doctorEntity.setExperience("10 Years");
         doctorEntity.setFees(BigDecimal.valueOf(500));
+        doctorEntity.setSalary(BigDecimal.valueOf(50000));
         doctorEntity.setAddress1("Address line 1");
         doctorEntity.setAddress2("Address line 2");
         doctorEntity.setAbout("Cardiologist expert");
@@ -92,6 +93,7 @@ class DoctorServiceImplTest {
                 .degree("MD")
                 .experience("10 Years")
                 .fees(BigDecimal.valueOf(500))
+                .salary(BigDecimal.valueOf(50000))
                 .address1("Address line 1")
                 .address2("Address line 2")
                 .about("Cardiologist expert")
@@ -156,6 +158,7 @@ class DoctorServiceImplTest {
                 .degree("MD")
                 .experience("10 Years")
                 .fees(BigDecimal.valueOf(500))
+                .salary(BigDecimal.valueOf(50000))
                 .address1("Address line 1")
                 .address2("Address line 2")
                 .about("Cardiologist expert")
@@ -191,6 +194,7 @@ class DoctorServiceImplTest {
                 .degree("MD")
                 .experience("10 Years")
                 .fees(BigDecimal.valueOf(500))
+                .salary(BigDecimal.valueOf(50000))
                 .address1("Address line 1")
                 .address2("Address line 2")
                 .about("Cardiologist expert")

@@ -18,9 +18,12 @@ public class FollowUpResponse {
     private LocalDate dueDate;
     private UUID patientId;
     private String patientName;
+    private UUID doctorId;
+    private String doctorName;
     private String type;
     private String priority;
     private String status;
     private LocalDateTime createdAt;
     private LocalDateTime modifiedAt;
+
 }

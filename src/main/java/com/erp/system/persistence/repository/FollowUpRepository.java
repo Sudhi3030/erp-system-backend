@@ -27,4 +27,19 @@ public interface FollowUpRepository extends R2dbcRepository<FollowUpEntity, UUID
            "OR LOWER(f.type) LIKE LOWER(:search)) " +
            "AND f.is_delete = false")
     Mono<Long> countBySearch(String search);
+
+    @Query("SELECT * FROM follow_ups f " +
+           "WHERE f.due_date = :dueDate " +
+           "AND f.status = 'Pending' " +
+           "AND f.is_delete = false " +
+           "AND f.active = true")
+    Flux<FollowUpEntity> findAllPendingDueOn(java.time.LocalDate dueDate);
+
+    @Query("SELECT * FROM follow_ups f " +
+           "WHERE f.due_date <= :dueDate " +
+           "AND f.status = 'Pending' " +
+           "AND f.is_delete = false " +
+           "AND f.active = true")
+    Flux<FollowUpEntity> findAllPendingDueOnOrBefore(java.time.LocalDate dueDate);
 }
+

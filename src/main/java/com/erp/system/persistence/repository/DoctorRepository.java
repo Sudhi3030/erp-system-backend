@@ -12,7 +12,7 @@ import java.util.UUID;
 public interface DoctorRepository extends R2dbcRepository<DoctorEntity, UUID> {
 
     @Query("SELECT d.uuid as uuid, u.id as userId, u.name as name, u.email as email, u.phone as phone, u.photo as photo, u.active as active, " +
-           "d.speciality as speciality, d.degree as degree, d.experience as experience, d.fees as fees, " +
+           "d.speciality as speciality, d.degree as degree, d.experience as experience, d.fees as fees, d.salary as salary, " +
            "d.address1 as address1, d.address2 as address2, d.about as about, d.available as available, d.created_at as createdAt, d.modified_at as modifiedAt " +
            "FROM doctor d " +
            "JOIN users u ON d.user_id = u.id " +
@@ -27,7 +27,7 @@ public interface DoctorRepository extends R2dbcRepository<DoctorEntity, UUID> {
     Mono<Long> countBySearch(String search);
 
     @Query("SELECT d.uuid as uuid, u.id as userId, u.name as name, u.email as email, u.phone as phone, u.photo as photo, u.active as active, " +
-           "d.speciality as speciality, d.degree as degree, d.experience as experience, d.fees as fees, " +
+           "d.speciality as speciality, d.degree as degree, d.experience as experience, d.fees as fees, d.salary as salary, " +
            "d.address1 as address1, d.address2 as address2, d.about as about, d.available as available, d.created_at as createdAt, d.modified_at as modifiedAt " +
            "FROM doctor d " +
            "JOIN users u ON d.user_id = u.id " +

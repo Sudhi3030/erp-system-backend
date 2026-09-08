@@ -22,6 +22,9 @@ import reactor.core.publisher.Mono;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import com.erp.system.persistence.entity.UserEntity;
+import com.erp.system.persistence.repository.UserRepository;
+import com.erp.system.service.NotificationService;
 import java.util.UUID;
 
 @Service
@@ -30,6 +33,8 @@ public class PatientServiceImpl implements PatientService {
 
     private final PatientRepository patientRepository;
     private final FollowUpRepository followUpRepository;
+    private final UserRepository userRepository;
+    private final NotificationService notificationService;
     private final PatientMapper patientMapper;
 
     @Override
@@ -75,44 +80,78 @@ public class PatientServiceImpl implements PatientService {
                     if (exists) {
                         return Mono.error(new BadRequestException(MessageKeyConstants.PATIENT_ALREADY_EXISTS));
                     }
-                    PatientEntity patient = patientMapper.toEntity(request);
-                    patient.setUuid(UUID.randomUUID());
-                    patient.setIdNumber("PAT-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
-                    patient.setRegistrationDate(LocalDate.now());
-                    patient.setAge(calculateAge(request.getDateOfBirth()));
-                    patient.setActive(true);
-                    patient.setIsDelete(false);
-                    patient.setCreatedAt(LocalDateTime.now());
-                    patient.setModifiedAt(LocalDateTime.now());
-                    return patientRepository.save(patient)
-                            .flatMap(savedPatient -> {
-                                if (savedPatient.getNumberOfSessions() != null && savedPatient.getNumberOfSessions() > 0) {
-                                    int interval = savedPatient.getFollowUpInterval() != null && savedPatient.getFollowUpInterval() > 0 
-                                            ? savedPatient.getFollowUpInterval() : 1;
-                                    java.util.List<FollowUpEntity> followUps = new java.util.ArrayList<>();
-                                    for (int i = 1; i <= savedPatient.getNumberOfSessions(); i++) {
-                                        FollowUpEntity followUp = new FollowUpEntity();
-                                        followUp.setUuid(UUID.randomUUID());
-                                        followUp.setDueDate(LocalDate.now().plusDays((long) i * interval));
-                                        followUp.setPatientId(savedPatient.getUuid());
-                                        followUp.setPatientName(savedPatient.getName());
-                                        followUp.setType("Session " + i);
-                                        followUp.setPriority("Medium");
-                                        followUp.setStatus("Pending");
-                                        followUp.setActive(true);
-                                        followUp.setIsDelete(false);
-                                        followUp.setCreatedAt(LocalDateTime.now());
-                                        followUp.setModifiedAt(LocalDateTime.now());
-                                        followUps.add(followUp);
-                                    }
-                                    return followUpRepository.saveAll(followUps).collectList()
-                                            .thenReturn(savedPatient);
+                    LocalDate today = LocalDate.now();
+                    String year2Digit = String.format("%02d", today.getYear() % 100);
+                    String month2Digit = String.format("%02d", today.getMonthValue());
+                    String prefix = "AIM" + year2Digit + "0" + month2Digit;
+                    String prefixPattern = prefix + "%";
+
+                    return patientRepository.findLatestIdNumberByPrefix(prefixPattern)
+                            .map(latestId -> {
+                                try {
+                                    String suffix = latestId.substring(prefix.length());
+                                    int serial = Integer.parseInt(suffix) + 1;
+                                    return prefix + String.format("%02d", serial);
+                                } catch (Exception e) {
+                                    return prefix + "01";
                                 }
-                                return Mono.just(savedPatient);
+                            })
+                            .defaultIfEmpty(prefix + "01")
+                            .flatMap(generatedIdNumber -> {
+                                PatientEntity patient = patientMapper.toEntity(request);
+                                patient.setUuid(UUID.randomUUID());
+                                patient.setIdNumber(generatedIdNumber);
+                                patient.setRegistrationDate(today);
+                                patient.setAge(calculateAge(request.getDateOfBirth()));
+                                patient.setActive(true);
+                                patient.setIsDelete(false);
+                                patient.setCreatedAt(LocalDateTime.now());
+                                patient.setModifiedAt(LocalDateTime.now());
+                                return patientRepository.save(patient)
+                                        .flatMap(savedPatient -> {
+                                            if (savedPatient.getNumberOfSessions() != null && savedPatient.getNumberOfSessions() > 0) {
+                                                int interval = savedPatient.getFollowUpInterval() != null && savedPatient.getFollowUpInterval() > 0 
+                                                        ? savedPatient.getFollowUpInterval() : 1;
+
+                                                Mono<String> doctorNameMono = savedPatient.getAssignedDoctor() != null
+                                                        ? userRepository.findById(savedPatient.getAssignedDoctor())
+                                                                .map(UserEntity::getName)
+                                                                .defaultIfEmpty("Assigned Doctor")
+                                                        : Mono.just("Assigned Doctor");
+
+                                                return doctorNameMono.flatMap(doctorName -> {
+                                                    LocalDate baseDate = savedPatient.getRegistrationDate() != null 
+                                                            ? savedPatient.getRegistrationDate() : LocalDate.now();
+                                                    java.util.List<FollowUpEntity> followUps = new java.util.ArrayList<>();
+                                                    for (int i = 1; i <= savedPatient.getNumberOfSessions(); i++) {
+                                                        FollowUpEntity followUp = new FollowUpEntity();
+                                                        followUp.setUuid(UUID.randomUUID());
+                                                        followUp.setDueDate(baseDate.plusDays((long) i * interval));
+                                                        followUp.setPatientId(savedPatient.getUuid());
+                                                        followUp.setPatientName(savedPatient.getName());
+                                                        followUp.setDoctorId(savedPatient.getAssignedDoctor());
+                                                        followUp.setDoctorName(doctorName);
+                                                        followUp.setType("Session " + i);
+                                                        followUp.setPriority("Low");
+                                                        followUp.setStatus("Pending");
+                                                        followUp.setActive(true);
+                                                        followUp.setIsDelete(false);
+                                                        followUp.setCreatedAt(LocalDateTime.now());
+                                                        followUp.setModifiedAt(LocalDateTime.now());
+                                                        followUps.add(followUp);
+                                                    }
+                                                    return followUpRepository.saveAll(followUps).collectList()
+                                                            .flatMap(savedList -> notificationService.triggerFollowUpReminders().thenReturn(savedPatient));
+                                                });
+
+                                            }
+                                            return Mono.just(savedPatient);
+                                        });
                             });
                 })
                 .thenReturn(new ApiResponse());
     }
+
 
     @Override
     public Mono<ApiResponse> updatePatient(UpdatePatientRequest request) {

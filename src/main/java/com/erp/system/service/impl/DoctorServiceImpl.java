@@ -95,6 +95,7 @@ public class DoctorServiceImpl implements DoctorService {
                     doctor.setDegree(request.getDegree());
                     doctor.setExperience(request.getExperience());
                     doctor.setFees(request.getFees());
+                    doctor.setSalary(request.getSalary());
                     doctor.setAddress1(request.getAddress1());
                     doctor.setAddress2(request.getAddress2());
                     doctor.setAbout(request.getAbout());
@@ -145,6 +146,7 @@ public class DoctorServiceImpl implements DoctorService {
                     existingDoctor.setDegree(request.getDegree());
                     existingDoctor.setExperience(request.getExperience());
                     existingDoctor.setFees(request.getFees());
+                    existingDoctor.setSalary(request.getSalary());
                     existingDoctor.setAddress1(request.getAddress1());
                     existingDoctor.setAddress2(request.getAddress2());
                     existingDoctor.setAbout(request.getAbout());

@@ -32,6 +32,8 @@ public class DoctorResponse {
 
     private BigDecimal fees;
 
+    private BigDecimal salary;
+
     private String address1;
 
     private String address2;

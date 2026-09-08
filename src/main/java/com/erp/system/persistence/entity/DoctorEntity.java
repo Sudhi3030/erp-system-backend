@@ -28,6 +28,8 @@ public class DoctorEntity extends BasicEntity {
 
     private BigDecimal fees;
 
+    private BigDecimal salary;
+
     private String address1;
 
     private String address2;

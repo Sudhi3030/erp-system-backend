@@ -42,6 +42,13 @@ class FollowUpServiceImplTest {
     @MockBean
     private PatientRepository patientRepository;
 
+    @MockBean
+    private com.erp.system.persistence.repository.UserRepository userRepository;
+
+    @MockBean
+    private com.erp.system.service.NotificationService notificationService;
+
+
     private FollowUpEntity followUpEntity;
     private UUID followUpId;
     private UUID patientId;
@@ -141,11 +148,20 @@ class FollowUpServiceImplTest {
         Mockito.when(patientRepository.existsByPhoneNumberAndIsDeleteFalse("9876543210"))
                 .thenReturn(Mono.just(false));
 
+        Mockito.when(patientRepository.findLatestIdNumberByPrefix(anyString()))
+                .thenReturn(Mono.empty());
+
         Mockito.when(patientRepository.save(any(PatientEntity.class)))
                 .thenReturn(Mono.just(patientEntity));
 
         Mockito.when(followUpRepository.saveAll(any(Iterable.class)))
                 .thenReturn(Flux.just(followUpEntity));
+
+        Mockito.when(userRepository.findById(any(UUID.class)))
+                .thenReturn(Mono.empty());
+
+        Mockito.when(notificationService.triggerFollowUpReminders())
+                .thenReturn(Mono.just(new com.erp.system.payload.response.ApiResponse()));
 
         CreatePatientRequest request = CreatePatientRequest.builder()
                 .name("Alice Smith")
@@ -156,6 +172,7 @@ class FollowUpServiceImplTest {
                 .followUpInterval(3)
                 .reasons("Joint Pain")
                 .build();
+
 
         StepVerifier.create(patientService.createPatient(request))
                 .assertNext(response -> {

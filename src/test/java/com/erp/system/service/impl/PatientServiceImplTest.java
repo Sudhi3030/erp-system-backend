@@ -36,6 +36,13 @@ class PatientServiceImplTest {
     @MockBean
     private com.erp.system.persistence.repository.FollowUpRepository followUpRepository;
 
+    @MockBean
+    private com.erp.system.persistence.repository.UserRepository userRepository;
+
+    @MockBean
+    private com.erp.system.service.NotificationService notificationService;
+
+
     private PatientEntity patientEntity;
     private UUID patientId;
     private UUID doctorId;
@@ -100,8 +107,16 @@ class PatientServiceImplTest {
         Mockito.when(patientRepository.existsByPhoneNumberAndIsDeleteFalse("9876543210"))
                 .thenReturn(Mono.just(false));
 
+        Mockito.when(patientRepository.findLatestIdNumberByPrefix(anyString()))
+                .thenReturn(Mono.empty());
+
         Mockito.when(patientRepository.save(any(PatientEntity.class)))
-                .thenReturn(Mono.just(patientEntity));
+                .thenAnswer(invocation -> {
+                    PatientEntity entity = invocation.getArgument(0);
+                    assertTrue(entity.getIdNumber().startsWith("AIM"));
+                    assertTrue(entity.getIdNumber().endsWith("01"));
+                    return Mono.just(entity);
+                });
 
         CreatePatientRequest request = CreatePatientRequest.builder()
                 .name("John Doe")
@@ -112,6 +127,46 @@ class PatientServiceImplTest {
                 .occupation("Engineer")
                 .address("123 Main St")
                 .leadSource("Google")
+                .assignedDoctor(doctorId)
+                .build();
+
+        StepVerifier.create(patientService.createPatient(request))
+                .assertNext(response -> {
+                    assertNotNull(response);
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void testCreatePatient_SequentialIdGeneration() {
+        LocalDate today = LocalDate.now();
+        String year2Digit = String.format("%02d", today.getYear() % 100);
+        String month2Digit = String.format("%02d", today.getMonthValue());
+        String existingLatestId = "AIM" + year2Digit + "0" + month2Digit + "07";
+        String expectedNextId = "AIM" + year2Digit + "0" + month2Digit + "08";
+
+        Mockito.when(patientRepository.existsByPhoneNumberAndIsDeleteFalse("9876543210"))
+                .thenReturn(Mono.just(false));
+
+        Mockito.when(patientRepository.findLatestIdNumberByPrefix(anyString()))
+                .thenReturn(Mono.just(existingLatestId));
+
+        Mockito.when(patientRepository.save(any(PatientEntity.class)))
+                .thenAnswer(invocation -> {
+                    PatientEntity entity = invocation.getArgument(0);
+                    assertEquals(expectedNextId, entity.getIdNumber());
+                    return Mono.just(entity);
+                });
+
+        CreatePatientRequest request = CreatePatientRequest.builder()
+                .name("Jane Doe")
+                .email("jane.doe@example.com")
+                .phoneNumber("9876543210")
+                .dateOfBirth(LocalDate.of(1992, 5, 15))
+                .gender("Female")
+                .occupation("Designer")
+                .address("456 Park Ave")
+                .leadSource("Referral")
                 .assignedDoctor(doctorId)
                 .build();
 

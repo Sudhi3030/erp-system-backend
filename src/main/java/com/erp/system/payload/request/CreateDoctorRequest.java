@@ -35,6 +35,8 @@ public class CreateDoctorRequest {
     @NotNull(message = MessageKeyConstants.FEES_IS_REQUIRED)
     private BigDecimal fees;
 
+    private BigDecimal salary;
+
     @NotBlank(message = MessageKeyConstants.ADDRESS_IS_REQUIRED)
     private String address1;
 

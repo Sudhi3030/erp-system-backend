@@ -69,5 +69,19 @@ public class MessageKeyConstants {
     public static final String CONFIRM_PASSWORD_IS_REQUIRED = "confirm.password.is.required";
     public static final String PASSWORDS_DO_NOT_MATCH = "passwords.do.not.match";
     public static final String OLD_PASSWORD_INCORRECT = "old.password.incorrect";
+    public static final String INCENTIVE_CONFIG_NOT_FOUND = "incentive.config.not.found";
+    public static final String TARGET_AMOUNT_IS_REQUIRED = "target.amount.is.required";
+    public static final String INCENTIVE_PERCENTAGE_IS_REQUIRED = "incentive.percentage.is.required";
+    public static final String EFFECTIVE_DATE_IS_REQUIRED = "effective.date.is.required";
+    public static final String INCENTIVE_APPROVAL_NOT_FOUND = "incentive.approval.not.found";
+    public static final String PERIOD_IS_REQUIRED = "period.is.required";
+    public static final String TOTAL_REVENUE_IS_REQUIRED = "total.revenue.is.required";
+    public static final String CALCULATED_INCENTIVE_IS_REQUIRED = "calculated.incentive.is.required";
+    public static final String CONTENT_TYPE_IS_REQUIRED = "content.type.is.required";
+    public static final String TITLE_IS_REQUIRED = "title.is.required";
+    public static final String DESCRIPTION_IS_REQUIRED = "description.is.required";
+    public static final String CONTENT_CAPTION_IS_REQUIRED = "content.caption.is.required";
+    public static final String SOCIAL_SUBMISSION_NOT_FOUND = "social.submission.not.found";
+    public static final String STATUS_IS_REQUIRED = "status.is.required";
 }
 

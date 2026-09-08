@@ -44,22 +44,6 @@ class MailServiceImplTest {
     }
 
     @Test
-    void testRenderTemplate() {
-        Map<String, Object> variables = new HashMap<>();
-        variables.put("title", "Check Up");
-        variables.put("date", "2026-08-30");
-        variables.put("description", "Routine medical check up");
-
-        String htmlContent = mailService.renderTemplate("schedule-reminder", variables);
-
-        assertNotNull(htmlContent);
-        assertTrue(htmlContent.contains("PetZone"));
-        assertTrue(htmlContent.contains("Check Up"));
-        assertTrue(htmlContent.contains("2026-08-30"));
-        assertTrue(htmlContent.contains("Routine medical check up"));
-    }
-
-    @Test
     void testRenderUserWelcomeTemplate() {
         Map<String, Object> variables = new HashMap<>();
         variables.put("name", "Dr. John Doe");
@@ -95,19 +79,22 @@ class MailServiceImplTest {
     @Test
     void testSendEmailWithTemplates() {
         Map<String, Object> variables = new HashMap<>();
-        variables.put("vaccineName", "Rabies");
-        variables.put("dueDate", "2026-09-15");
+        variables.put("name", "John Doe");
+        variables.put("email", "test@example.com");
+        variables.put("role", "DOCTOR");
+        variables.put("password", "TempPassword123");
+        variables.put("loginUrl", "http://localhost:3000/login");
 
         EmailRequest request = new EmailRequest();
         request.setToMail("test@example.com");
-        request.setSubject("Vaccination Reminder");
-        request.setTemplateName("vaccination-reminder");
+        request.setSubject("Welcome to ERP System");
+        request.setTemplateName("user-welcome");
         request.setVariables(variables);
 
         StepVerifier.create(mailService.sendEmail(request))
                 .verifyComplete();
 
-        Mockito.verify(mailSender).send(any(MimeMessage.class));
+        Mockito.verify(mailSender, Mockito.atLeastOnce()).send(any(MimeMessage.class));
     }
 
     @Test

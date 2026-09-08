@@ -195,6 +195,13 @@
 							<version>${lombok.version}</version>
 						</path>
 
+						<!-- Lombok MapStruct Binding -->
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok-mapstruct-binding</artifactId>
+							<version>0.2.0</version>
+						</path>
+
 						<!-- MapStruct -->
 						<path>
 							<groupId>org.mapstruct</groupId>
@@ -206,15 +213,14 @@
 				</configuration>
 			</plugin>
 
-			<!-- Surefire Plugin to enable experimental Byte Buddy support for Java 25 -->
+			<!-- Surefire Plugin -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<version>3.1.2</version>
 				<configuration>
-					<systemPropertyVariables>
-						<net.bytebuddy.experimental>true</net.bytebuddy.experimental>
-					</systemPropertyVariables>
+					<reuseForks>false</reuseForks>
+					<forkCount>1</forkCount>
 				</configuration>
 			</plugin>
 

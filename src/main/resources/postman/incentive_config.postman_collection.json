@@ -1,0 +1,173 @@
+{
+  "info": {
+    "name": "Incentive Config API Collection",
+    "description": "Postman collection covering Incentive Configuration CRUD endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get All Incentive Configs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-configs/all?search=&page=0&size=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-configs",
+            "all"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": ""
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Incentive Config By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-configs/{{configId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-configs",
+            "{{configId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Incentive Configs By Doctor ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-configs/doctor/{{doctorId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-configs",
+            "doctor",
+            "{{doctorId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create Incentive Config",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"targetAmount\": 75000.00,\n  \"incentivePercentage\": 5.00,\n  \"effectiveDate\": \"2026-01-01\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-configs/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-configs",
+            "create"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Update Incentive Config",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"uuid\": \"{{configId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"targetAmount\": 85000.00,\n  \"incentivePercentage\": 6.00,\n  \"effectiveDate\": \"2026-02-01\",\n  \"active\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-configs/update",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-configs",
+            "update"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Delete Incentive Config",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-configs/{{configId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-configs",
+            "{{configId}}"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8088",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e",
+      "type": "string"
+    },
+    {
+      "key": "configId",
+      "value": "c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f",
+      "type": "string"
+    }
+  ]
+}

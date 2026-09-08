@@ -19,4 +19,7 @@ public interface PatientRepository extends R2dbcRepository<PatientEntity, UUID> 
     Mono<Boolean> existsByPhoneNumberAndIsDeleteFalse(String phoneNumber);
 
     Mono<Boolean> existsByEmailAndIsDeleteFalse(String email);
+
+    @Query("SELECT id_number FROM patient WHERE id_number LIKE :prefixPattern ORDER BY id_number DESC LIMIT 1")
+    Mono<String> findLatestIdNumberByPrefix(String prefixPattern);
 }

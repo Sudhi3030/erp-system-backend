@@ -24,6 +24,10 @@ public class FollowUpEntity extends BasicEntity {
 
     private String patientName;
 
+    private UUID doctorId;
+
+    private String doctorName;
+
     private String type;
 
     private String priority;
@@ -31,4 +35,5 @@ public class FollowUpEntity extends BasicEntity {
     private String status;
 
     private Boolean active;
+
 }

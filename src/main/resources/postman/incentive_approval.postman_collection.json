@@ -1,0 +1,211 @@
+{
+  "info": {
+    "name": "Incentive Approval API Collection",
+    "description": "Postman collection covering Incentive Approval and Rejection endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get All Incentive Approvals",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-approvals/all?search=&status=&period=&page=0&size=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-approvals",
+            "all"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": ""
+            },
+            {
+              "key": "status",
+              "value": ""
+            },
+            {
+              "key": "period",
+              "value": ""
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Incentive Approval By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-approvals/{{approvalId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-approvals",
+            "{{approvalId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Incentive Approvals By Doctor ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-approvals/doctor/{{doctorId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-approvals",
+            "doctor",
+            "{{doctorId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create Incentive Approval Record",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"period\": \"2026-08\",\n  \"totalRevenue\": 41600.00,\n  \"targetAmount\": 90000.00,\n  \"incentivePercentage\": 5.00,\n  \"calculatedIncentive\": 2080.00,\n  \"remarks\": \"Monthly calculated incentive for August 2026\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-approvals/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-approvals",
+            "create"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Approve Incentive",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"remarks\": \"Approved after reviewing monthly consultation revenue targets.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-approvals/{{approvalId}}/approve",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-approvals",
+            "{{approvalId}}",
+            "approve"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Reject Incentive",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"remarks\": \"Target threshold criteria was not met for this period.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-approvals/{{approvalId}}/reject",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-approvals",
+            "{{approvalId}}",
+            "reject"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Delete Incentive Approval",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/incentive-approvals/{{approvalId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "incentive-approvals",
+            "{{approvalId}}"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8088",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e",
+      "type": "string"
+    },
+    {
+      "key": "approvalId",
+      "value": "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
+      "type": "string"
+    }
+  ]
+}
