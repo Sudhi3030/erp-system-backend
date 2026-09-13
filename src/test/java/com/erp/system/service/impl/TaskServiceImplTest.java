@@ -5,7 +5,7 @@ import com.erp.system.payload.request.UpdateTaskRequest;
 import com.erp.system.payload.response.TaskResponse;
 import com.erp.system.persistence.entity.TaskEntity;
 import com.erp.system.persistence.repository.TaskRepository;
-import com.erp.system.service.TaskService;
+import com.erp.system.service.task.TaskService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

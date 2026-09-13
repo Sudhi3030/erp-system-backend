@@ -20,6 +20,14 @@ public class DoctorEntity extends BasicEntity {
 
     private UUID userId;
 
+    private String name;
+
+    private String email;
+
+    private String phone;
+
+    private String photo;
+
     private String speciality;
 
     private String degree;

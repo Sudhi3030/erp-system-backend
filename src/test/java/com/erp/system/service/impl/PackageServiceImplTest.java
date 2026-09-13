@@ -9,7 +9,7 @@ import com.erp.system.persistence.entity.PackageEntity;
 import com.erp.system.persistence.entity.PackageTherapyEntity;
 import com.erp.system.persistence.repository.PackageRepository;
 import com.erp.system.persistence.repository.PackageTherapyRepository;
-import com.erp.system.service.PackageService;
+import com.erp.system.service.packageService.PackageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

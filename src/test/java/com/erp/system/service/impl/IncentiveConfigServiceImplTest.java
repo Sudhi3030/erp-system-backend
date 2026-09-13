@@ -4,10 +4,12 @@ import com.erp.system.exception.ResourceNotFoundException;
 import com.erp.system.payload.request.CreateIncentiveConfigRequest;
 import com.erp.system.payload.request.UpdateIncentiveConfigRequest;
 import com.erp.system.payload.response.IncentiveConfigResponse;
+import com.erp.system.persistence.custom.repository.IncentiveConfigCustomRepository;
 import com.erp.system.persistence.entity.DoctorEntity;
 import com.erp.system.persistence.entity.IncentiveConfigEntity;
 import com.erp.system.persistence.repository.DoctorRepository;
 import com.erp.system.persistence.repository.IncentiveConfigRepository;
+import com.erp.system.service.incentive.impl.IncentiveConfigServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,6 +17,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
@@ -37,6 +42,9 @@ class IncentiveConfigServiceImplTest {
 
     @Mock
     private DoctorRepository doctorRepository;
+
+    @Mock
+    private IncentiveConfigCustomRepository incentiveConfigCustomRepository;
 
     @InjectMocks
     private IncentiveConfigServiceImpl incentiveConfigService;
@@ -81,11 +89,9 @@ class IncentiveConfigServiceImplTest {
 
     @Test
     void testGetAllIncentiveConfigs() {
-        Mockito.when(incentiveConfigRepository.findAllBySearchAndPagination(anyString(), Mockito.anyInt(), Mockito.anyLong()))
-                .thenReturn(Flux.just(configResponse));
-
-        Mockito.when(incentiveConfigRepository.countBySearch(anyString()))
-                .thenReturn(Mono.just(1L));
+        Page<IncentiveConfigResponse> page = new PageImpl<>(List.of(configResponse), PageRequest.of(0, 10), 1L);
+        Mockito.when(incentiveConfigCustomRepository.getIncentiveConfigList(any(), Mockito.anyInt(), Mockito.anyInt()))
+                .thenReturn(Mono.just(page));
 
         StepVerifier.create(incentiveConfigService.getAllIncentiveConfigs("Ananya", 0, 10))
                 .assertNext(response -> {

@@ -9,7 +9,7 @@ import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.UserResponse;
 import com.erp.system.payload.enums.Role;
-import com.erp.system.service.UserService;
+import com.erp.system.service.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

@@ -1,14 +1,14 @@
 package com.erp.system.service.impl;
 
 import com.erp.system.payload.request.CreatePatientRequest;
-import com.erp.system.payload.request.UpdateFollowUpStatusRequest;
 import com.erp.system.payload.response.FollowUpResponse;
 import com.erp.system.persistence.entity.FollowUpEntity;
 import com.erp.system.persistence.entity.PatientEntity;
 import com.erp.system.persistence.repository.FollowUpRepository;
 import com.erp.system.persistence.repository.PatientRepository;
-import com.erp.system.service.FollowUpService;
-import com.erp.system.service.PatientService;
+import com.erp.system.service.followup.FollowUpService;
+import com.erp.system.service.notification.NotificationService;
+import com.erp.system.service.patient.PatientService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -46,10 +46,13 @@ class FollowUpServiceImplTest {
     private com.erp.system.persistence.repository.UserRepository userRepository;
 
     @MockBean
-    private com.erp.system.service.NotificationService notificationService;
+    private NotificationService notificationService;
 
+    @MockBean
+    private com.erp.system.persistence.custom.repository.FollowUpCustomRepository followUpCustomRepository;
 
     private FollowUpEntity followUpEntity;
+    private FollowUpResponse followUpResponse;
     private UUID followUpId;
     private UUID patientId;
 
@@ -68,15 +71,25 @@ class FollowUpServiceImplTest {
         followUpEntity.setStatus("Pending");
         followUpEntity.setActive(true);
         followUpEntity.setIsDelete(false);
+
+        followUpResponse = FollowUpResponse.builder()
+                .uuid(followUpId)
+                .dueDate(LocalDate.now().plusDays(3))
+                .patientId(patientId)
+                .patientName("Alice Smith")
+                .type("Session 1")
+                .priority("Medium")
+                .status("Pending")
+                .build();
     }
 
     @Test
     void testGetAllFollowUps() {
-        Mockito.when(followUpRepository.findAllBySearchAndPagination(anyString(), Mockito.anyInt(), Mockito.anyLong()))
-                .thenReturn(Flux.just(followUpEntity));
+        org.springframework.data.domain.Page<FollowUpResponse> page =
+                new org.springframework.data.domain.PageImpl<>(List.of(followUpResponse), org.springframework.data.domain.PageRequest.of(0, 10), 1);
 
-        Mockito.when(followUpRepository.countBySearch(anyString()))
-                .thenReturn(Mono.just(1L));
+        Mockito.when(followUpCustomRepository.getFollowUpList(anyString(), Mockito.anyInt(), Mockito.anyInt()))
+                .thenReturn(Mono.just(page));
 
         StepVerifier.create(followUpService.getAllFollowUps("Session", 0, 10))
                 .assertNext(response -> {

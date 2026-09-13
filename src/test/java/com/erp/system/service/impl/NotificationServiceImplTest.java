@@ -5,7 +5,7 @@ import com.erp.system.persistence.entity.FollowUpEntity;
 import com.erp.system.persistence.entity.NotificationEntity;
 import com.erp.system.persistence.repository.FollowUpRepository;
 import com.erp.system.persistence.repository.NotificationRepository;
-import com.erp.system.service.NotificationService;
+import com.erp.system.service.notification.NotificationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

@@ -4,7 +4,7 @@ import com.erp.system.common.util.CommonUtils;
 import com.erp.system.constants.MessageKeyConstants;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.NotificationService;
+import com.erp.system.service.notification.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;

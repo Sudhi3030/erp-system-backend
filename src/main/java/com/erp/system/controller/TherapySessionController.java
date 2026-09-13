@@ -4,7 +4,7 @@ import com.erp.system.common.util.CommonUtils;
 import com.erp.system.constants.MessageKeyConstants;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.TherapySessionService;
+import com.erp.system.service.therapy.TherapySessionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.format.annotation.DateTimeFormat;

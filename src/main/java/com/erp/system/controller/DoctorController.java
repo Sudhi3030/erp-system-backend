@@ -6,7 +6,7 @@ import com.erp.system.payload.request.CreateDoctorRequest;
 import com.erp.system.payload.request.UpdateDoctorRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.DoctorService;
+import com.erp.system.service.doctor.DoctorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;

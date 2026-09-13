@@ -8,7 +8,7 @@ import com.erp.system.payload.enums.AppointmentStatus;
 import com.erp.system.persistence.repository.AppointmentRepository;
 import com.erp.system.persistence.repository.DoctorRepository;
 import com.erp.system.persistence.repository.PatientRepository;
-import com.erp.system.service.AppointmentService;
+import com.erp.system.service.appointment.AppointmentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -44,6 +44,9 @@ class AppointmentServiceImplTest {
 
     @MockBean
     private DoctorRepository doctorRepository;
+
+    @MockBean
+    private com.erp.system.persistence.custom.repository.AppointmentCustomRepository appointmentCustomRepository;
 
     private AppointmentEntity appointmentEntity;
     private AppointmentResponse appointmentResponse;
@@ -85,19 +88,25 @@ class AppointmentServiceImplTest {
 
     @Test
     void testGetAllAppointments() {
-        Mockito.when(appointmentRepository.findAllBySearchAndPagination(anyString(), Mockito.anyInt(), Mockito.anyLong()))
-                .thenReturn(Flux.just(appointmentResponse));
+        com.erp.system.payload.request.BaseRequest baseRequest = new com.erp.system.payload.request.BaseRequest();
+        baseRequest.setSearchKey("Meena");
+        baseRequest.setPageNo(0);
+        baseRequest.setPageSize(10);
 
-        Mockito.when(appointmentRepository.countBySearch(anyString()))
-                .thenReturn(Mono.just(1L));
+        org.springframework.data.domain.Page<AppointmentResponse> page =
+                new org.springframework.data.domain.PageImpl<>(List.of(appointmentResponse), org.springframework.data.domain.PageRequest.of(0, 10), 1);
 
-        StepVerifier.create(appointmentService.getAllAppointments("Meena", 0, 10))
+        Mockito.when(appointmentCustomRepository.getAppointmentList(any(com.erp.system.payload.request.BaseRequest.class)))
+                .thenReturn(Mono.just(page));
+
+        StepVerifier.create(appointmentService.getAllAppointments(baseRequest))
                 .assertNext(response -> {
                     assertNotNull(response);
                     assertNotNull(response.getResult());
-                    List<AppointmentResponse> list = (List<AppointmentResponse>) response.getResult();
-                    assertEquals(1, list.size());
-                    assertEquals("Meena Raj", list.get(0).getPatientName());
+                    org.springframework.data.domain.Page<AppointmentResponse> resultPage =
+                            (org.springframework.data.domain.Page<AppointmentResponse>) response.getResult();
+                    assertEquals(1, resultPage.getContent().size());
+                    assertEquals("Meena Raj", resultPage.getContent().get(0).getPatientName());
                 })
                 .verifyComplete();
     }

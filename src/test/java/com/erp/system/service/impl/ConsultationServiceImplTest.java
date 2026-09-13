@@ -9,7 +9,7 @@ import com.erp.system.persistence.entity.PatientEntity;
 import com.erp.system.persistence.repository.ConsultationRepository;
 import com.erp.system.persistence.repository.FollowUpRepository;
 import com.erp.system.persistence.repository.PatientRepository;
-import com.erp.system.service.ConsultationService;
+import com.erp.system.service.consultation.ConsultationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -44,6 +44,9 @@ class ConsultationServiceImplTest {
 
     @MockBean
     private FollowUpRepository followUpRepository;
+
+    @MockBean
+    private com.erp.system.persistence.custom.repository.ConsultationCustomRepository consultationCustomRepository;
 
     private ConsultationEntity consultationEntity;
     private PatientEntity patientEntity;
@@ -92,14 +95,18 @@ class ConsultationServiceImplTest {
 
     @Test
     void testGetAllConsultations() {
-        Mockito.when(consultationRepository.findAllBySearchAndPagination(any(UUID.class), any(UUID.class), anyString(), anyInt(), anyLong()))
-                .thenReturn(Flux.just(consultationEntity));
+        ConsultationResponse consultationResponse = new ConsultationResponse();
+        consultationResponse.setUuid(consultationId);
+        consultationResponse.setPatientId(patientId);
+        consultationResponse.setPatientName("Bob Smith");
+        consultationResponse.setDoctorId(doctorId);
+        consultationResponse.setChiefComplaint("Severe lower back pain");
 
-        Mockito.when(patientRepository.findById(patientId))
-                .thenReturn(Mono.just(patientEntity));
+        org.springframework.data.domain.Page<ConsultationResponse> page =
+                new org.springframework.data.domain.PageImpl<>(List.of(consultationResponse), org.springframework.data.domain.PageRequest.of(0, 10), 1);
 
-        Mockito.when(consultationRepository.countBySearch(any(UUID.class), any(UUID.class), anyString()))
-                .thenReturn(Mono.just(1L));
+        Mockito.when(consultationCustomRepository.getConsultationList(any(), any(), any(), anyInt(), anyInt()))
+                .thenReturn(Mono.just(page));
 
         StepVerifier.create(consultationService.getAllConsultations(patientId, doctorId, "pain", 0, 10))
                 .assertNext(response -> {

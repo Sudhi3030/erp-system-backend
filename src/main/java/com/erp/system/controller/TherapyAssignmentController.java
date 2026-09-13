@@ -5,7 +5,7 @@ import com.erp.system.constants.MessageKeyConstants;
 import com.erp.system.payload.request.CreateTherapyAssignmentRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.TherapyAssignmentService;
+import com.erp.system.service.therapy.TherapyAssignmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;

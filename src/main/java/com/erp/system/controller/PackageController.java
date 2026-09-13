@@ -6,7 +6,7 @@ import com.erp.system.payload.request.CreatePackageRequest;
 import com.erp.system.payload.request.UpdatePackageRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.PackageService;
+import com.erp.system.service.packageService.PackageService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;

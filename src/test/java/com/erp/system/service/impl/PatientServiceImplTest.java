@@ -5,7 +5,8 @@ import com.erp.system.payload.request.UpdatePatientRequest;
 import com.erp.system.payload.response.PatientResponse;
 import com.erp.system.persistence.entity.PatientEntity;
 import com.erp.system.persistence.repository.PatientRepository;
-import com.erp.system.service.PatientService;
+import com.erp.system.service.notification.NotificationService;
+import com.erp.system.service.patient.PatientService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -40,7 +41,7 @@ class PatientServiceImplTest {
     private com.erp.system.persistence.repository.UserRepository userRepository;
 
     @MockBean
-    private com.erp.system.service.NotificationService notificationService;
+    private NotificationService notificationService;
 
 
     private PatientEntity patientEntity;

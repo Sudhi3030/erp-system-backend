@@ -4,10 +4,13 @@ import com.erp.system.exception.ResourceNotFoundException;
 import com.erp.system.payload.enums.IncentiveStatus;
 import com.erp.system.payload.request.CreateIncentiveApprovalRequest;
 import com.erp.system.payload.response.IncentiveApprovalResponse;
+import com.erp.system.persistence.custom.repository.IncentiveApprovalCustomRepository;
 import com.erp.system.persistence.entity.DoctorEntity;
 import com.erp.system.persistence.entity.IncentiveApprovalEntity;
 import com.erp.system.persistence.repository.DoctorRepository;
 import com.erp.system.persistence.repository.IncentiveApprovalRepository;
+import com.erp.system.service.incentive.IncentiveApprovalService;
+import com.erp.system.service.incentive.impl.IncentiveApprovalServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,6 +18,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
@@ -26,10 +32,12 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 
 @ExtendWith(MockitoExtension.class)
 class IncentiveApprovalServiceImplTest {
+
+    @InjectMocks
+    private IncentiveApprovalServiceImpl incentiveApprovalService;
 
     @Mock
     private IncentiveApprovalRepository incentiveApprovalRepository;
@@ -37,8 +45,8 @@ class IncentiveApprovalServiceImplTest {
     @Mock
     private DoctorRepository doctorRepository;
 
-    @InjectMocks
-    private IncentiveApprovalServiceImpl incentiveApprovalService;
+    @Mock
+    private IncentiveApprovalCustomRepository incentiveApprovalCustomRepository;
 
     private IncentiveApprovalEntity approvalEntity;
     private IncentiveApprovalResponse approvalResponse;
@@ -86,11 +94,9 @@ class IncentiveApprovalServiceImplTest {
 
     @Test
     void testGetAllIncentiveApprovals() {
-        Mockito.when(incentiveApprovalRepository.findAllBySearchAndPagination(any(), any(), any(), Mockito.anyInt(), Mockito.anyLong()))
-                .thenReturn(Flux.just(approvalResponse));
-
-        Mockito.when(incentiveApprovalRepository.countBySearch(any(), any(), any()))
-                .thenReturn(Mono.just(1L));
+        Page<IncentiveApprovalResponse> page = new PageImpl<>(List.of(approvalResponse), PageRequest.of(0, 10), 1L);
+        Mockito.when(incentiveApprovalCustomRepository.getIncentiveApprovalList(any(), any(), any(), Mockito.anyInt(), Mockito.anyInt()))
+                .thenReturn(Mono.just(page));
 
         StepVerifier.create(incentiveApprovalService.getAllIncentiveApprovals("Ananya", "PENDING", "2026-08", 0, 10))
                 .assertNext(response -> {

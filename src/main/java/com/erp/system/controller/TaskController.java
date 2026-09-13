@@ -6,7 +6,7 @@ import com.erp.system.payload.request.CreateTaskRequest;
 import com.erp.system.payload.request.UpdateTaskRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.TaskService;
+import com.erp.system.service.task.TaskService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;

@@ -3,6 +3,7 @@ package com.erp.system.service.impl;
 import com.erp.system.payload.request.EmailRequest;
 import com.erp.system.payload.request.FileAttachment;
 import com.erp.system.payload.request.SendMailRequest;
+import com.erp.system.service.emailService.impl.MailServiceImpl;
 import jakarta.mail.internet.MimeMessage;
 import org.apache.velocity.app.VelocityEngine;
 import org.junit.jupiter.api.BeforeEach;

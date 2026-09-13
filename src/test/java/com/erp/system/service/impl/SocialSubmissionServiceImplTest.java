@@ -9,6 +9,7 @@ import com.erp.system.persistence.entity.DoctorEntity;
 import com.erp.system.persistence.entity.SocialSubmissionEntity;
 import com.erp.system.persistence.repository.DoctorRepository;
 import com.erp.system.persistence.repository.SocialSubmissionRepository;
+import com.erp.system.service.socialSubmission.impl.SocialSubmissionServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,7 +28,6 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 
 @ExtendWith(MockitoExtension.class)
 class SocialSubmissionServiceImplTest {

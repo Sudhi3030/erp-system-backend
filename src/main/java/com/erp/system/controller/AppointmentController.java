@@ -2,11 +2,12 @@ package com.erp.system.controller;
 
 import com.erp.system.common.util.CommonUtils;
 import com.erp.system.constants.MessageKeyConstants;
+import com.erp.system.payload.request.BaseRequest;
 import com.erp.system.payload.request.CreateAppointmentRequest;
 import com.erp.system.payload.request.UpdateAppointmentRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.AppointmentService;
+import com.erp.system.service.appointment.AppointmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
@@ -27,10 +28,8 @@ public class AppointmentController {
 
     @GetMapping("/all")
     public Mono<ResponseEntity<ApiGetResponse>> getAllAppointments(
-            @RequestParam(required = false) String search,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return appointmentService.getAllAppointments(search, page, size)
+            @RequestBody BaseRequest baseRequest) {
+        return appointmentService.getAllAppointments(baseRequest)
                 .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }

@@ -6,7 +6,7 @@ import com.erp.system.payload.request.CreateTherapyRequest;
 import com.erp.system.payload.request.UpdateTherapyRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.TherapyService;
+import com.erp.system.service.therapy.TherapyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;

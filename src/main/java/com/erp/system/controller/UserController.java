@@ -6,7 +6,7 @@ import com.erp.system.payload.request.CreateUserRequest;
 import com.erp.system.payload.request.UpdateUserRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.UserService;
+import com.erp.system.service.user.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;

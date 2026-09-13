@@ -6,7 +6,7 @@ import com.erp.system.payload.request.ApproveRejectIncentiveRequest;
 import com.erp.system.payload.request.CreateIncentiveApprovalRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.IncentiveApprovalService;
+import com.erp.system.service.incentive.IncentiveApprovalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;

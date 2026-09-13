@@ -6,7 +6,7 @@ import com.erp.system.payload.request.CreateConsultationRequest;
 import com.erp.system.payload.request.UpdateConsultationRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.ConsultationService;
+import com.erp.system.service.consultation.ConsultationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;

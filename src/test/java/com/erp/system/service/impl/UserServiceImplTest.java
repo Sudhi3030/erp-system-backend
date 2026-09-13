@@ -1,19 +1,17 @@
 package com.erp.system.service.impl;
 
-import com.erp.system.constants.MessageKeyConstants;
 import com.erp.system.exception.BadRequestException;
 import com.erp.system.exception.ResourceNotFoundException;
 import com.erp.system.mapper.UserMapper;
 import com.erp.system.payload.request.CreateUserRequest;
 import com.erp.system.payload.request.UpdateUserRequest;
-import com.erp.system.payload.response.ApiGetResponse;
-import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.UserResponse;
 import com.erp.system.persistence.entity.RolesEntity;
 import com.erp.system.persistence.entity.UserEntity;
 import com.erp.system.persistence.repository.RolesRepository;
 import com.erp.system.persistence.repository.UserRepository;
-import com.erp.system.service.MailService;
+import com.erp.system.service.emailService.MailService;
+import com.erp.system.service.user.impl.UserServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

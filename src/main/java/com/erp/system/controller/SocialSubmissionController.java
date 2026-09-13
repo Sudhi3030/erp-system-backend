@@ -7,7 +7,7 @@ import com.erp.system.payload.request.ReviewSocialSubmissionRequest;
 import com.erp.system.payload.request.UpdateSocialSubmissionRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.SocialSubmissionService;
+import com.erp.system.service.socialSubmission.SocialSubmissionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;

@@ -1,6 +1,5 @@
 package com.erp.system.service.impl;
 
-import com.erp.system.payload.enums.Role;
 import com.erp.system.payload.request.CreateDoctorRequest;
 import com.erp.system.payload.request.UpdateDoctorRequest;
 import com.erp.system.payload.response.DoctorResponse;
@@ -8,7 +7,7 @@ import com.erp.system.persistence.entity.DoctorEntity;
 import com.erp.system.persistence.entity.UserEntity;
 import com.erp.system.persistence.repository.DoctorRepository;
 import com.erp.system.persistence.repository.UserRepository;
-import com.erp.system.service.DoctorService;
+import com.erp.system.service.doctor.DoctorService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -46,6 +45,9 @@ class DoctorServiceImplTest {
 
     @MockBean
     private PasswordEncoder passwordEncoder;
+
+    @MockBean
+    private com.erp.system.persistence.custom.repository.DoctorCustomRepository doctorCustomRepository;
 
     private DoctorEntity doctorEntity;
     private UserEntity userEntity;
@@ -105,11 +107,11 @@ class DoctorServiceImplTest {
 
     @Test
     void testGetAllDoctors() {
-        Mockito.when(doctorRepository.findAllBySearchAndPagination(anyString(), Mockito.anyInt(), Mockito.anyLong()))
-                .thenReturn(Flux.just(doctorResponse));
+        org.springframework.data.domain.Page<DoctorResponse> page =
+                new org.springframework.data.domain.PageImpl<>(List.of(doctorResponse), org.springframework.data.domain.PageRequest.of(0, 10), 1);
 
-        Mockito.when(doctorRepository.countBySearch(anyString()))
-                .thenReturn(Mono.just(1L));
+        Mockito.when(doctorCustomRepository.getDoctorList(anyString(), Mockito.anyInt(), Mockito.anyInt()))
+                .thenReturn(Mono.just(page));
 
         StepVerifier.create(doctorService.getAllDoctors("John", 0, 10))
                 .assertNext(response -> {

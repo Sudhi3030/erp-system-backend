@@ -7,7 +7,7 @@ import com.erp.system.payload.request.LoginRequest;
 import com.erp.system.payload.request.ResetPasswordRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
-import com.erp.system.service.AuthService;
+import com.erp.system.service.auth.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
@@ -15,8 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
-
-import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/v1/auth")

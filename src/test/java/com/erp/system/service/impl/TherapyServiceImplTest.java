@@ -5,7 +5,7 @@ import com.erp.system.payload.request.UpdateTherapyRequest;
 import com.erp.system.payload.response.TherapyResponse;
 import com.erp.system.persistence.entity.TherapyEntity;
 import com.erp.system.persistence.repository.TherapyRepository;
-import com.erp.system.service.TherapyService;
+import com.erp.system.service.therapy.TherapyService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

@@ -11,7 +11,7 @@ import com.erp.system.persistence.repository.PermissionsRepository;
 import com.erp.system.persistence.repository.RolePermissionsMappingRepository;
 import com.erp.system.persistence.repository.RolesRepository;
 import com.erp.system.persistence.repository.ScreenRepository;
-import com.erp.system.service.RolePermissionService;
+import com.erp.system.service.rolesAndPermissions.RolePermissionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -28,7 +28,6 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 
 @SpringBootTest
 class RolePermissionServiceImplTest {
