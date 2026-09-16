@@ -33,6 +33,9 @@ class TherapyServiceImplTest {
     @MockBean
     private TherapyRepository therapyRepository;
 
+    @MockBean
+    private com.erp.system.persistence.custom.repository.TherapyCustomRepository therapyCustomRepository;
+
     private TherapyEntity therapyEntity;
     private UUID therapyId;
 
@@ -51,11 +54,22 @@ class TherapyServiceImplTest {
 
     @Test
     void testGetAllTherapies() {
-        Mockito.when(therapyRepository.findAllBySearchAndPagination(anyString(), Mockito.anyInt(), Mockito.anyLong()))
-                .thenReturn(Flux.just(therapyEntity));
+        TherapyResponse therapyResponse = TherapyResponse.builder()
+                .uuid(therapyId)
+                .name("Acupuncture")
+                .duration(45)
+                .price(BigDecimal.valueOf(1200.00))
+                .active(true)
+                .build();
 
-        Mockito.when(therapyRepository.countBySearch(anyString()))
-                .thenReturn(Mono.just(1L));
+        org.springframework.data.domain.Page<TherapyResponse> pageData = new org.springframework.data.domain.PageImpl<>(
+                List.of(therapyResponse),
+                org.springframework.data.domain.PageRequest.of(0, 10),
+                1L
+        );
+
+        Mockito.when(therapyCustomRepository.getTherapyList(anyString(), Mockito.anyInt(), Mockito.anyInt()))
+                .thenReturn(Mono.just(pageData));
 
         StepVerifier.create(therapyService.getAllTherapies("Acupuncture", 0, 10))
                 .assertNext(response -> {

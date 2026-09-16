@@ -7,6 +7,7 @@ import com.erp.system.payload.request.CreateTherapyAssignmentRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.TherapyAssignmentResponse;
+import com.erp.system.persistence.custom.repository.TherapyAssignmentCustomRepository;
 import com.erp.system.persistence.entity.TherapyAssignmentEntity;
 import com.erp.system.persistence.entity.TherapySessionEntity;
 import com.erp.system.persistence.repository.*;
@@ -27,6 +28,7 @@ import java.util.UUID;
 public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
 
     private final TherapyAssignmentRepository therapyAssignmentRepository;
+    private final TherapyAssignmentCustomRepository therapyAssignmentCustomRepository;
     private final TherapySessionRepository therapySessionRepository;
     private final TherapyAssignmentMapper therapyAssignmentMapper;
     
@@ -133,40 +135,15 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
 
     @Override
     public Mono<ApiGetResponse> getAllAssignments(UUID patientId, String search, int page, int size) {
-        String searchParam = (search == null || search.trim().isEmpty()) ? null : "%" + search.trim() + "%";
-        int limit = size;
-        long offset = (long) page * size;
-
-        return therapyAssignmentRepository.findAllBySearchAndPagination(patientId, searchParam, limit, offset)
-                .flatMap(ta -> {
-                    Mono<String> patientNameMono = patientRepository.findById(ta.getPatientId()).map(p -> p.getName()).defaultIfEmpty("");
-                    Mono<String> therapyNameMono = ta.getTherapyId() != null 
-                            ? therapyRepository.findById(ta.getTherapyId()).map(t -> t.getName()).defaultIfEmpty("") 
-                            : Mono.just("");
-                    Mono<String> packageNameMono = ta.getPackageId() != null 
-                            ? packageRepository.findById(ta.getPackageId()).map(p -> p.getPackageName()).defaultIfEmpty("") 
-                            : Mono.just("");
-                    return Mono.zip(patientNameMono, therapyNameMono, packageNameMono)
-                            .map(tuple -> {
-                                TherapyAssignmentResponse resp = therapyAssignmentMapper.toResponse(ta);
-                                resp.setPatientName(tuple.getT1());
-                                resp.setTherapyName(tuple.getT2());
-                                resp.setPackageName(tuple.getT3());
-                                return resp;
-                            });
-                })
-                .collectList()
-                .flatMap(list -> therapyAssignmentRepository.countBySearch(patientId, searchParam)
-                        .map(total -> {
-                            ApiGetResponse response = new ApiGetResponse();
-                            response.setResult(list);
-                            response.setTotalElements(total);
-                            response.setNoOfElements(list.size());
-                            int pages = (int) Math.ceil((double) total / size);
-                            response.setNoOfPages(pages);
-                            return response;
-                        })
-                );
+        return therapyAssignmentCustomRepository.getAssignmentList(patientId, search, page, size)
+                .map(pageData -> {
+                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                    apiGetResponse.setResult(pageData.getContent());
+                    apiGetResponse.setTotalElements(pageData.getTotalElements());
+                    apiGetResponse.setNoOfElements(pageData.getNumberOfElements());
+                    apiGetResponse.setNoOfPages(pageData.getTotalPages());
+                    return apiGetResponse;
+                });
     }
 
     @Override

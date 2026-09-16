@@ -17,6 +17,7 @@ import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import com.erp.system.persistence.custom.repository.SocialSubmissionCustomRepository;
 import java.util.UUID;
 
 @Service
@@ -25,28 +26,19 @@ public class SocialSubmissionServiceImpl implements SocialSubmissionService {
 
     private final SocialSubmissionRepository socialSubmissionRepository;
     private final DoctorRepository doctorRepository;
+    private final SocialSubmissionCustomRepository socialSubmissionCustomRepository;
 
     @Override
     public Mono<ApiGetResponse> getAllSubmissions(String search, String status, String contentType, int page, int size) {
-        String searchParam = (search == null || search.trim().isEmpty()) ? null : "%" + search.trim() + "%";
-        String statusParam = (status == null || status.trim().isEmpty()) ? null : status.trim();
-        String typeParam = (contentType == null || contentType.trim().isEmpty()) ? null : contentType.trim();
-        int limit = size;
-        long offset = (long) page * size;
-
-        return socialSubmissionRepository.findAllBySearchAndPagination(searchParam, statusParam, typeParam, limit, offset)
-                .collectList()
-                .flatMap(submissions -> socialSubmissionRepository.countBySearch(searchParam, statusParam, typeParam)
-                        .map(total -> {
-                            ApiGetResponse apiGetResponse = new ApiGetResponse();
-                            apiGetResponse.setResult(submissions);
-                            apiGetResponse.setTotalElements(total);
-                            apiGetResponse.setNoOfElements(submissions.size());
-                            int pages = (int) Math.ceil((double) total / size);
-                            apiGetResponse.setNoOfPages(pages);
-                            return apiGetResponse;
-                        })
-                );
+        return socialSubmissionCustomRepository.getSubmissionList(search, status, contentType, page, size)
+                .map(pageData -> {
+                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                    apiGetResponse.setResult(pageData.getContent());
+                    apiGetResponse.setTotalElements(pageData.getTotalElements());
+                    apiGetResponse.setNoOfElements(pageData.getNumberOfElements());
+                    apiGetResponse.setNoOfPages(pageData.getTotalPages());
+                    return apiGetResponse;
+                });
     }
 
     @Override
@@ -64,26 +56,15 @@ public class SocialSubmissionServiceImpl implements SocialSubmissionService {
     public Mono<ApiGetResponse> getSubmissionsByDoctor(UUID doctorId, String search, String status, int page, int size) {
         return doctorRepository.findById(doctorId)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
-                .flatMap(doctor -> {
-                    String searchParam = (search == null || search.trim().isEmpty()) ? null : "%" + search.trim() + "%";
-                    String statusParam = (status == null || status.trim().isEmpty()) ? null : status.trim();
-                    int limit = size;
-                    long offset = (long) page * size;
-
-                    return socialSubmissionRepository.findByDoctorIdAndIsDeleteFalse(doctorId, searchParam, statusParam, limit, offset)
-                            .collectList()
-                            .flatMap(submissions -> socialSubmissionRepository.countByDoctorId(doctorId, searchParam, statusParam)
-                                    .map(total -> {
-                                        ApiGetResponse apiGetResponse = new ApiGetResponse();
-                                        apiGetResponse.setResult(submissions);
-                                        apiGetResponse.setTotalElements(total);
-                                        apiGetResponse.setNoOfElements(submissions.size());
-                                        int pages = (int) Math.ceil((double) total / size);
-                                        apiGetResponse.setNoOfPages(pages);
-                                        return apiGetResponse;
-                                    })
-                            );
-                });
+                .flatMap(doctor -> socialSubmissionCustomRepository.getSubmissionList(doctorId, search, status, null, page, size)
+                        .map(pageData -> {
+                            ApiGetResponse apiGetResponse = new ApiGetResponse();
+                            apiGetResponse.setResult(pageData.getContent());
+                            apiGetResponse.setTotalElements(pageData.getTotalElements());
+                            apiGetResponse.setNoOfElements(pageData.getNumberOfElements());
+                            apiGetResponse.setNoOfPages(pageData.getTotalPages());
+                            return apiGetResponse;
+                        }));
     }
 
     @Override

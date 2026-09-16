@@ -35,6 +35,9 @@ class TaskServiceImplTest {
     @MockBean
     private TaskRepository taskRepository;
 
+    @MockBean
+    private com.erp.system.persistence.custom.repository.TaskCustomRepository taskCustomRepository;
+
     private TaskEntity taskEntity;
     private UUID taskId;
     private UUID userId;
@@ -57,11 +60,24 @@ class TaskServiceImplTest {
 
     @Test
     void testGetAllTasks() {
-        Mockito.when(taskRepository.findAllBySearchAndPagination(any(UUID.class), anyString(), anyInt(), anyLong()))
-                .thenReturn(Flux.just(taskEntity));
+        TaskResponse taskResponse = TaskResponse.builder()
+                .uuid(taskId)
+                .taskDescription("Review patient charts")
+                .priority("Medium")
+                .status("Pending")
+                .taskDate(LocalDate.now())
+                .userId(userId)
+                .active(true)
+                .build();
 
-        Mockito.when(taskRepository.countBySearch(any(UUID.class), anyString()))
-                .thenReturn(Mono.just(1L));
+        org.springframework.data.domain.Page<TaskResponse> pageData = new org.springframework.data.domain.PageImpl<>(
+                List.of(taskResponse),
+                org.springframework.data.domain.PageRequest.of(0, 10),
+                1L
+        );
+
+        Mockito.when(taskCustomRepository.getTaskList(any(UUID.class), anyString(), anyInt(), anyInt()))
+                .thenReturn(Mono.just(pageData));
 
         StepVerifier.create(taskService.getAllTasks(userId, "Review", 0, 10))
                 .assertNext(response -> {

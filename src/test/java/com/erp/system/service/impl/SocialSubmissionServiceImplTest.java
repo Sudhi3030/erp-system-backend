@@ -38,6 +38,9 @@ class SocialSubmissionServiceImplTest {
     @Mock
     private DoctorRepository doctorRepository;
 
+    @Mock
+    private com.erp.system.persistence.custom.repository.SocialSubmissionCustomRepository socialSubmissionCustomRepository;
+
     @InjectMocks
     private SocialSubmissionServiceImpl socialSubmissionService;
 
@@ -91,11 +94,11 @@ class SocialSubmissionServiceImplTest {
 
     @Test
     void testGetAllSubmissions() {
-        Mockito.when(socialSubmissionRepository.findAllBySearchAndPagination(any(), any(), any(), Mockito.anyInt(), Mockito.anyLong()))
-                .thenReturn(Flux.just(submissionResponse));
+        org.springframework.data.domain.Page<SocialSubmissionResponse> page =
+                new org.springframework.data.domain.PageImpl<>(List.of(submissionResponse), org.springframework.data.domain.PageRequest.of(0, 10), 1L);
 
-        Mockito.when(socialSubmissionRepository.countBySearch(any(), any(), any()))
-                .thenReturn(Mono.just(1L));
+        Mockito.when(socialSubmissionCustomRepository.getSubmissionList(any(), any(), any(), Mockito.anyInt(), Mockito.anyInt()))
+                .thenReturn(Mono.just(page));
 
         StepVerifier.create(socialSubmissionService.getAllSubmissions("Ayurveda", "Pending", "Article", 0, 10))
                 .assertNext(response -> {
@@ -138,11 +141,11 @@ class SocialSubmissionServiceImplTest {
         Mockito.when(doctorRepository.findById(doctorId))
                 .thenReturn(Mono.just(doctorEntity));
 
-        Mockito.when(socialSubmissionRepository.findByDoctorIdAndIsDeleteFalse(Mockito.eq(doctorId), any(), any(), Mockito.anyInt(), Mockito.anyLong()))
-                .thenReturn(Flux.just(submissionResponse));
+        org.springframework.data.domain.Page<SocialSubmissionResponse> page =
+                new org.springframework.data.domain.PageImpl<>(List.of(submissionResponse), org.springframework.data.domain.PageRequest.of(0, 10), 1L);
 
-        Mockito.when(socialSubmissionRepository.countByDoctorId(Mockito.eq(doctorId), any(), any()))
-                .thenReturn(Mono.just(1L));
+        Mockito.when(socialSubmissionCustomRepository.getSubmissionList(Mockito.eq(doctorId), any(), any(), any(), Mockito.anyInt(), Mockito.anyInt()))
+                .thenReturn(Mono.just(page));
 
         StepVerifier.create(socialSubmissionService.getSubmissionsByDoctor(doctorId, null, null, 0, 10))
                 .assertNext(response -> {

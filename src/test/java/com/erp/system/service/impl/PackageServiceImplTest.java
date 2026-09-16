@@ -40,6 +40,9 @@ class PackageServiceImplTest {
     @MockBean
     private PackageTherapyRepository packageTherapyRepository;
 
+    @MockBean
+    private com.erp.system.persistence.custom.repository.PackageCustomRepository packageCustomRepository;
+
     private PackageEntity packageEntity;
     private UUID packageId;
     private UUID therapyId;
@@ -77,14 +80,21 @@ class PackageServiceImplTest {
 
     @Test
     void testGetAllPackages() {
-        Mockito.when(packageRepository.findAllBySearchAndPagination(anyString(), Mockito.anyInt(), Mockito.anyLong()))
-                .thenReturn(Flux.just(packageEntity));
+        PackageResponse pkgResp = PackageResponse.builder()
+                .uuid(packageId)
+                .packageName("Spine Care Therapy")
+                .price(BigDecimal.valueOf(7500.00))
+                .active(true)
+                .build();
+
+        org.springframework.data.domain.Page<PackageResponse> page =
+                new org.springframework.data.domain.PageImpl<>(List.of(pkgResp), org.springframework.data.domain.PageRequest.of(0, 10), 1L);
+
+        Mockito.when(packageCustomRepository.getPackageList(any(), Mockito.anyInt(), Mockito.anyInt()))
+                .thenReturn(Mono.just(page));
 
         Mockito.when(packageTherapyRepository.findIncludedTherapiesByPackageId(packageId))
                 .thenReturn(Flux.just(includedTherapyResponse));
-
-        Mockito.when(packageRepository.countBySearch(anyString()))
-                .thenReturn(Mono.just(1L));
 
         StepVerifier.create(packageService.getAllPackages("Spine", 0, 10))
                 .assertNext(response -> {

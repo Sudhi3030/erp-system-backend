@@ -14,6 +14,7 @@ import com.erp.system.persistence.entity.FollowUpEntity;
 import com.erp.system.persistence.repository.PatientRepository;
 import com.erp.system.persistence.repository.FollowUpRepository;
 import com.erp.system.service.patient.PatientService;
+import com.erp.system.persistence.custom.repository.PatientCustomRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,27 +37,19 @@ public class PatientServiceImpl implements PatientService {
     private final UserRepository userRepository;
     private final NotificationService notificationService;
     private final PatientMapper patientMapper;
+    private final PatientCustomRepository patientCustomRepository;
 
     @Override
     public Mono<ApiGetResponse> getAllPatients(String search, int page, int size) {
-        String searchParam = (search == null || search.trim().isEmpty()) ? null : "%" + search.trim() + "%";
-        int limit = size;
-        long offset = (long) page * size;
-
-        return patientRepository.findAllBySearchAndPagination(searchParam, limit, offset)
-                .map(patientMapper::toResponse)
-                .collectList()
-                .flatMap(patients -> patientRepository.countBySearch(searchParam)
-                        .map(total -> {
-                            ApiGetResponse apiGetResponse = new ApiGetResponse();
-                            apiGetResponse.setResult(patients);
-                            apiGetResponse.setTotalElements(total);
-                            apiGetResponse.setNoOfElements(patients.size());
-                            int pages = (int) Math.ceil((double) total / size);
-                            apiGetResponse.setNoOfPages(pages);
-                            return apiGetResponse;
-                        })
-                );
+        return patientCustomRepository.getPatientList(search, page, size)
+                .map(pageData -> {
+                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                    apiGetResponse.setResult(pageData.getContent());
+                    apiGetResponse.setTotalElements(pageData.getTotalElements());
+                    apiGetResponse.setNoOfElements(pageData.getNumberOfElements());
+                    apiGetResponse.setNoOfPages(pageData.getTotalPages());
+                    return apiGetResponse;
+                });
     }
 
     @Override

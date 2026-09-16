@@ -40,6 +40,9 @@ class TherapyAssignmentServiceImplTest {
     private TherapyAssignmentRepository therapyAssignmentRepository;
 
     @MockBean
+    private com.erp.system.persistence.custom.repository.TherapyAssignmentCustomRepository therapyAssignmentCustomRepository;
+
+    @MockBean
     private TherapySessionRepository therapySessionRepository;
 
     @MockBean
@@ -188,17 +191,26 @@ class TherapyAssignmentServiceImplTest {
 
     @Test
     void testGetAllAssignments() {
-        Mockito.when(therapyAssignmentRepository.findAllBySearchAndPagination(any(UUID.class), anyString(), anyInt(), anyLong()))
-                .thenReturn(Flux.just(assignmentEntity));
+        TherapyAssignmentResponse assignmentResponse = TherapyAssignmentResponse.builder()
+                .uuid(assignmentId)
+                .patientId(patientId)
+                .patientName("David Miller")
+                .assignmentType("Standalone")
+                .therapyId(therapyId)
+                .therapyName("Acupuncture")
+                .assignedDate(LocalDate.now())
+                .status("Active")
+                .active(true)
+                .build();
 
-        Mockito.when(patientRepository.findById(patientId))
-                .thenReturn(Mono.just(patientEntity));
+        org.springframework.data.domain.Page<TherapyAssignmentResponse> pageData = new org.springframework.data.domain.PageImpl<>(
+                List.of(assignmentResponse),
+                org.springframework.data.domain.PageRequest.of(0, 10),
+                1L
+        );
 
-        Mockito.when(therapyRepository.findById(therapyId))
-                .thenReturn(Mono.just(therapyEntity));
-
-        Mockito.when(therapyAssignmentRepository.countBySearch(any(UUID.class), anyString()))
-                .thenReturn(Mono.just(1L));
+        Mockito.when(therapyAssignmentCustomRepository.getAssignmentList(any(UUID.class), anyString(), anyInt(), anyInt()))
+                .thenReturn(Mono.just(pageData));
 
         StepVerifier.create(therapyAssignmentService.getAllAssignments(patientId, "Standalone", 0, 10))
                 .assertNext(response -> {

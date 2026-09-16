@@ -8,6 +8,7 @@ import com.erp.system.payload.request.CreateTherapyRequest;
 import com.erp.system.payload.request.UpdateTherapyRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
+import com.erp.system.persistence.custom.repository.TherapyCustomRepository;
 import com.erp.system.persistence.entity.TherapyEntity;
 import com.erp.system.persistence.repository.TherapyRepository;
 import com.erp.system.service.therapy.TherapyService;
@@ -23,28 +24,20 @@ import java.util.UUID;
 public class TherapyServiceImpl implements TherapyService {
 
     private final TherapyRepository therapyRepository;
+    private final TherapyCustomRepository therapyCustomRepository;
     private final TherapyMapper therapyMapper;
 
     @Override
     public Mono<ApiGetResponse> getAllTherapies(String search, int page, int size) {
-        String searchParam = (search == null || search.trim().isEmpty()) ? null : "%" + search.trim() + "%";
-        int limit = size;
-        long offset = (long) page * size;
-
-        return therapyRepository.findAllBySearchAndPagination(searchParam, limit, offset)
-                .map(therapyMapper::toResponse)
-                .collectList()
-                .flatMap(therapies -> therapyRepository.countBySearch(searchParam)
-                        .map(total -> {
-                            ApiGetResponse apiGetResponse = new ApiGetResponse();
-                            apiGetResponse.setResult(therapies);
-                            apiGetResponse.setTotalElements(total);
-                            apiGetResponse.setNoOfElements(therapies.size());
-                            int pages = (int) Math.ceil((double) total / size);
-                            apiGetResponse.setNoOfPages(pages);
-                            return apiGetResponse;
-                        })
-                );
+        return therapyCustomRepository.getTherapyList(search, page, size)
+                .map(pageData -> {
+                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                    apiGetResponse.setResult(pageData.getContent());
+                    apiGetResponse.setTotalElements(pageData.getTotalElements());
+                    apiGetResponse.setNoOfElements(pageData.getNumberOfElements());
+                    apiGetResponse.setNoOfPages(pageData.getTotalPages());
+                    return apiGetResponse;
+                });
     }
 
     @Override

@@ -410,6 +410,66 @@ ALTER TABLE doctor ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
 ALTER TABLE doctor ADD COLUMN IF NOT EXISTS photo VARCHAR(255);
 ALTER TABLE doctor ADD COLUMN IF NOT EXISTS salary NUMERIC(10,2);
 
+CREATE TABLE IF NOT EXISTS daily_report (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    report_date DATE NOT NULL,
+    doctor_id UUID REFERENCES doctor(uuid) ON DELETE SET NULL,
+    doctors_submitted INTEGER DEFAULT 0,
+    total_patients INTEGER DEFAULT 0,
+    total_consultations INTEGER DEFAULT 0,
+    total_therapies INTEGER DEFAULT 0,
+    total_follow_ups INTEGER DEFAULT 0,
+    total_social INTEGER DEFAULT 0,
+    total_box_cash NUMERIC(12,2) DEFAULT 0.00,
+    status VARCHAR(50) DEFAULT 'Pending Review',
+    summary TEXT,
+    reviewed_by UUID,
+    reviewed_at TIMESTAMP,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS payroll (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    doctor_id UUID NOT NULL REFERENCES doctor(uuid) ON DELETE CASCADE,
+    period VARCHAR(50) NOT NULL,
+    base_salary NUMERIC(12,2) DEFAULT 0.00,
+    total_incentive NUMERIC(12,2) DEFAULT 0.00,
+    gross_earnings NUMERIC(12,2) DEFAULT 0.00,
+    
+    consultation_revenue NUMERIC(12,2) DEFAULT 0.00,
+    consultation_incentive NUMERIC(12,2) DEFAULT 0.00,
+    treatment_revenue NUMERIC(12,2) DEFAULT 0.00,
+    treatment_incentive NUMERIC(12,2) DEFAULT 0.00,
+    package_revenue NUMERIC(12,2) DEFAULT 0.00,
+    package_incentive NUMERIC(12,2) DEFAULT 0.00,
+    total_revenue_incentive NUMERIC(12,2) DEFAULT 0.00,
+    
+    follow_up_count INTEGER DEFAULT 0,
+    follow_up_incentive NUMERIC(12,2) DEFAULT 0.00,
+    social_count INTEGER DEFAULT 0,
+    social_incentive NUMERIC(12,2) DEFAULT 0.00,
+    total_activity_incentive NUMERIC(12,2) DEFAULT 0.00,
+    
+    status VARCHAR(50) DEFAULT 'Pending Review',
+    generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    generated_by VARCHAR(255) DEFAULT 'System',
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
 
 
 

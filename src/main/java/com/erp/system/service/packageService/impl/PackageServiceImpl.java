@@ -15,8 +15,10 @@ import com.erp.system.persistence.repository.PackageRepository;
 import com.erp.system.persistence.repository.PackageTherapyRepository;
 import com.erp.system.service.packageService.PackageService;
 import lombok.RequiredArgsConstructor;
+import com.erp.system.persistence.custom.repository.PackageCustomRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
@@ -30,32 +32,26 @@ public class PackageServiceImpl implements PackageService {
     private final PackageRepository packageRepository;
     private final PackageTherapyRepository packageTherapyRepository;
     private final PackageMapper packageMapper;
+    private final PackageCustomRepository packageCustomRepository;
 
     @Override
     public Mono<ApiGetResponse> getAllPackages(String search, int page, int size) {
-        String searchParam = (search == null || search.trim().isEmpty()) ? null : "%" + search.trim() + "%";
-        int limit = size;
-        long offset = (long) page * size;
-
-        return packageRepository.findAllBySearchAndPagination(searchParam, limit, offset)
-                .flatMap(pkg -> {
-                    PackageResponse response = packageMapper.toResponse(pkg);
-                    return packageTherapyRepository.findIncludedTherapiesByPackageId(pkg.getUuid())
-                            .collectList()
-                            .map(therapies -> {
-                                response.setTherapies(therapies);
-                                return response;
-                            });
-                })
-                .collectList()
-                .flatMap(packages -> packageRepository.countBySearch(searchParam)
-                        .map(total -> {
+        return packageCustomRepository.getPackageList(search, page, size)
+                .flatMap(pageData -> Flux.fromIterable(pageData.getContent())
+                        .flatMap(pkgResponse -> packageTherapyRepository.findIncludedTherapiesByPackageId(pkgResponse.getUuid())
+                                .collectList()
+                                .map(therapies -> {
+                                    pkgResponse.setTherapies(therapies);
+                                    return pkgResponse;
+                                })
+                        )
+                        .collectList()
+                        .map(packages -> {
                             ApiGetResponse apiGetResponse = new ApiGetResponse();
                             apiGetResponse.setResult(packages);
-                            apiGetResponse.setTotalElements(total);
+                            apiGetResponse.setTotalElements(pageData.getTotalElements());
                             apiGetResponse.setNoOfElements(packages.size());
-                            int pages = (int) Math.ceil((double) total / size);
-                            apiGetResponse.setNoOfPages(pages);
+                            apiGetResponse.setNoOfPages(pageData.getTotalPages());
                             return apiGetResponse;
                         })
                 );

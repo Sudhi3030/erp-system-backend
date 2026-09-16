@@ -83,5 +83,7 @@ public class MessageKeyConstants {
     public static final String CONTENT_CAPTION_IS_REQUIRED = "content.caption.is.required";
     public static final String SOCIAL_SUBMISSION_NOT_FOUND = "social.submission.not.found";
     public static final String STATUS_IS_REQUIRED = "status.is.required";
+    public static final String DAILY_REPORT_NOT_FOUND = "daily.report.not.found";
+    public static final String PAYROLL_NOT_FOUND = "payroll.not.found";
 }
 

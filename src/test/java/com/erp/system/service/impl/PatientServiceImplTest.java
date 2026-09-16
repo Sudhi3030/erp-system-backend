@@ -43,6 +43,8 @@ class PatientServiceImplTest {
     @MockBean
     private NotificationService notificationService;
 
+    @MockBean
+    private com.erp.system.persistence.custom.repository.PatientCustomRepository patientCustomRepository;
 
     private PatientEntity patientEntity;
     private UUID patientId;
@@ -72,11 +74,20 @@ class PatientServiceImplTest {
 
     @Test
     void testGetAllPatients() {
-        Mockito.when(patientRepository.findAllBySearchAndPagination(anyString(), Mockito.anyInt(), Mockito.anyLong()))
-                .thenReturn(Flux.just(patientEntity));
+        PatientResponse patientResponse = PatientResponse.builder()
+                .uuid(patientId)
+                .idNumber("PAT-12345")
+                .name("John Doe")
+                .email("john.doe@example.com")
+                .phoneNumber("9876543210")
+                .active(true)
+                .build();
 
-        Mockito.when(patientRepository.countBySearch(anyString()))
-                .thenReturn(Mono.just(1L));
+        org.springframework.data.domain.Page<PatientResponse> page =
+                new org.springframework.data.domain.PageImpl<>(List.of(patientResponse), org.springframework.data.domain.PageRequest.of(0, 10), 1L);
+
+        Mockito.when(patientCustomRepository.getPatientList(any(), Mockito.anyInt(), Mockito.anyInt()))
+                .thenReturn(Mono.just(page));
 
         StepVerifier.create(patientService.getAllPatients("John", 0, 10))
                 .assertNext(response -> {
