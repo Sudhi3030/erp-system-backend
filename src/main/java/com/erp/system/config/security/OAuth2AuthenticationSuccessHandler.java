@@ -63,8 +63,7 @@ public class OAuth2AuthenticationSuccessHandler implements ServerAuthenticationS
                                 newUser.setCreatedAt(LocalDateTime.now());
                                 newUser.setUpdatedAt(LocalDateTime.now());
                                 return userRepository.save(newUser);
-                            })
-                    ))
+                            })))
                     .flatMap(user -> {
                         Mono<String> roleNameMono = user.getRoleId() != null
                                 ? rolesRepository.findById(user.getRoleId())

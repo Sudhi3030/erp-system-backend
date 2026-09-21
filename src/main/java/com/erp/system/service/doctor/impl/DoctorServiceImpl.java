@@ -45,6 +45,20 @@ public class DoctorServiceImpl implements DoctorService {
     }
 
     @Override
+    public Mono<ApiGetResponse> getAllDoctorsNameDropdown() {
+        return doctorRepository.findAll()
+                .filter(doctor -> !Boolean.TRUE.equals(doctor.getIsDelete()))
+                .map(doctor -> new com.erp.system.payload.response.DoctorDropdownResponse(doctor.getUuid(),
+                        doctor.getName()))
+                .collectList()
+                .map(list -> {
+                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                    apiGetResponse.setResult(list);
+                    return apiGetResponse;
+                });
+    }
+
+    @Override
     public Mono<ApiGetResponse> getDoctorById(UUID id) {
         return doctorRepository.findJoinedById(id)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
@@ -115,17 +129,18 @@ public class DoctorServiceImpl implements DoctorService {
                                 return userRepository.existsByEmail(request.getEmail())
                                         .flatMap(exists -> {
                                             if (exists) {
-                                                return Mono.error(new BadRequestException(MessageKeyConstants.USER_ALREADY_EXISTS));
+                                                return Mono.error(new BadRequestException(
+                                                        MessageKeyConstants.USER_ALREADY_EXISTS));
                                             }
                                             return performUserAndUpdate(existingUser, request, existingDoctor);
                                         });
                             }
                             return performUserAndUpdate(existingUser, request, existingDoctor);
-                        })
-                );
+                        }));
     }
 
-    private Mono<ApiResponse> performUserAndUpdate(UserEntity existingUser, UpdateDoctorRequest request, DoctorEntity existingDoctor) {
+    private Mono<ApiResponse> performUserAndUpdate(UserEntity existingUser, UpdateDoctorRequest request,
+            DoctorEntity existingDoctor) {
         existingUser.setName(request.getName());
         existingUser.setEmail(request.getEmail());
         existingUser.setPhone(request.getPhone());
@@ -174,8 +189,7 @@ public class DoctorServiceImpl implements DoctorService {
                                         user.setActive(active);
                                         user.setUpdatedAt(LocalDateTime.now());
                                         return userRepository.save(user);
-                                    })
-                            );
+                                    }));
                 })
                 .thenReturn(new ApiResponse());
     }
@@ -194,8 +208,7 @@ public class DoctorServiceImpl implements DoctorService {
                                         user.setActive(false);
                                         user.setUpdatedAt(LocalDateTime.now());
                                         return userRepository.save(user);
-                                    })
-                            );
+                                    }));
                 })
                 .thenReturn(new ApiResponse());
     }

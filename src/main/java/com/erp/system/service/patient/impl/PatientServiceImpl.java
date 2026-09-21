@@ -25,6 +25,8 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import com.erp.system.persistence.entity.UserEntity;
 import com.erp.system.persistence.repository.UserRepository;
+import com.erp.system.persistence.entity.DoctorEntity;
+import com.erp.system.persistence.repository.DoctorRepository;
 import com.erp.system.service.notification.NotificationService;
 import java.util.UUID;
 
@@ -35,6 +37,7 @@ public class PatientServiceImpl implements PatientService {
     private final PatientRepository patientRepository;
     private final FollowUpRepository followUpRepository;
     private final UserRepository userRepository;
+    private final DoctorRepository doctorRepository;
     private final NotificationService notificationService;
     private final PatientMapper patientMapper;
     private final PatientCustomRepository patientCustomRepository;
@@ -43,6 +46,9 @@ public class PatientServiceImpl implements PatientService {
     public Mono<ApiGetResponse> getAllPatients(String search, int page, int size) {
         return patientCustomRepository.getPatientList(search, page, size)
                 .map(pageData -> {
+                    pageData.getContent().forEach(patient -> {
+                        patient.setAge(calculateAge(patient.getDateOfBirth()));
+                    });
                     ApiGetResponse apiGetResponse = new ApiGetResponse();
                     apiGetResponse.setResult(pageData.getContent());
                     apiGetResponse.setTotalElements(pageData.getTotalElements());
@@ -92,7 +98,6 @@ public class PatientServiceImpl implements PatientService {
                             .defaultIfEmpty(prefix + "01")
                             .flatMap(generatedIdNumber -> {
                                 PatientEntity patient = patientMapper.toEntity(request);
-                                patient.setUuid(UUID.randomUUID());
                                 patient.setIdNumber(generatedIdNumber);
                                 patient.setRegistrationDate(today);
                                 patient.setAge(calculateAge(request.getDateOfBirth()));
@@ -107,8 +112,8 @@ public class PatientServiceImpl implements PatientService {
                                                         ? savedPatient.getFollowUpInterval() : 1;
 
                                                 Mono<String> doctorNameMono = savedPatient.getAssignedDoctor() != null
-                                                        ? userRepository.findById(savedPatient.getAssignedDoctor())
-                                                                .map(UserEntity::getName)
+                                                        ? doctorRepository.findById(savedPatient.getAssignedDoctor())
+                                                                .map(DoctorEntity::getName)
                                                                 .defaultIfEmpty("Assigned Doctor")
                                                         : Mono.just("Assigned Doctor");
 
@@ -118,7 +123,6 @@ public class PatientServiceImpl implements PatientService {
                                                     java.util.List<FollowUpEntity> followUps = new java.util.ArrayList<>();
                                                     for (int i = 1; i <= savedPatient.getNumberOfSessions(); i++) {
                                                         FollowUpEntity followUp = new FollowUpEntity();
-                                                        followUp.setUuid(UUID.randomUUID());
                                                         followUp.setDueDate(baseDate.plusDays((long) i * interval));
                                                         followUp.setPatientId(savedPatient.getUuid());
                                                         followUp.setPatientName(savedPatient.getName());

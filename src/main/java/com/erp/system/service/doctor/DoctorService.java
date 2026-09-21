@@ -12,6 +12,8 @@ public interface DoctorService {
 
     Mono<ApiGetResponse> getAllDoctors(String search, int page, int size);
 
+    Mono<ApiGetResponse> getAllDoctorsNameDropdown();
+
     Mono<ApiGetResponse> getDoctorById(UUID id);
 
     Mono<ApiResponse> createDoctor(CreateDoctorRequest request);

@@ -22,7 +22,6 @@ import java.util.List;
 
 @Component
 @Slf4j
-@NoArgsConstructor(force = true)
 public class PatientCustomRepository {
 
     private final DatabaseClient databaseClient;
@@ -62,7 +61,6 @@ public class PatientCustomRepository {
                         patientEntityRoot.get(EntityConstants.EMAIL, "email"),
                         patientEntityRoot.get(EntityConstants.PHONE_NUMBER, "phoneNumber"),
                         patientEntityRoot.get(EntityConstants.DATE_OF_BIRTH, "dateOfBirth"),
-                        patientEntityRoot.get(EntityConstants.AGE, "age"),
                         patientEntityRoot.get(EntityConstants.GENDER, "gender"),
                         patientEntityRoot.get(EntityConstants.OCCUPATION, "occupation"),
                         patientEntityRoot.get(EntityConstants.ADDRESS, "address"),

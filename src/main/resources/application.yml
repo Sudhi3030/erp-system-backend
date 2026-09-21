@@ -39,7 +39,7 @@ spring:
 
 
 erp-system:
-  dbConfig: create
+  dbConfig: update
 
 messages:
   basename: messages

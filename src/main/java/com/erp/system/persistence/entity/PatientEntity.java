@@ -30,6 +30,7 @@ public class PatientEntity extends BasicEntity {
 
     private LocalDate dateOfBirth;
 
+    @org.springframework.data.annotation.Transient
     private Integer age;
 
     private String gender;

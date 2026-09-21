@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS patient (
     occupation VARCHAR(255),
     address TEXT,
     lead_source VARCHAR(255),
-    assigned_doctor UUID REFERENCES users(id),
+    assigned_doctor UUID,
     reasons TEXT,
     number_of_sessions INTEGER,
     follow_up_interval INTEGER,

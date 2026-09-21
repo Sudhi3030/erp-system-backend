@@ -35,6 +35,13 @@ public class DoctorController {
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }
 
+    @GetMapping("/dropdown")
+    public Mono<ResponseEntity<ApiGetResponse>> getAllDoctorsNameDropdown() {
+        return doctorService.getAllDoctorsNameDropdown()
+                .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
+                .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
+    }
+
     @GetMapping("/{id}")
     public Mono<ResponseEntity<ApiGetResponse>> getDoctorById(@PathVariable UUID id) {
         return doctorService.getDoctorById(id)

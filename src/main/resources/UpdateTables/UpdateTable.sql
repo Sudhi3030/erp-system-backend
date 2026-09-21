@@ -1,3 +1,1 @@
-ALTER TABLE users ADD COLUMN IF NOT EXISTS role_id UUID REFERENCES roles(uuid);
-ALTER TABLE users DROP COLUMN IF EXISTS role;
-ALTER TABLE users DROP COLUMN IF EXISTS role_name;
+ALTER TABLE patient DROP CONSTRAINT IF EXISTS patient_assigned_doctor_fkey;
