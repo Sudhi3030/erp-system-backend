@@ -46,4 +46,6 @@ public class CreateConsultationRequest {
     private String followUpNotes;
 
     private String status;
+
+    private UUID userId;
 }

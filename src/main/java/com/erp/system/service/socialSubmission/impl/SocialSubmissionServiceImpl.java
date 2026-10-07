@@ -73,7 +73,6 @@ public class SocialSubmissionServiceImpl implements SocialSubmissionService {
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
                 .flatMap(doctor -> {
                     SocialSubmissionEntity entity = new SocialSubmissionEntity();
-                    entity.setUuid(UUID.randomUUID());
                     entity.setDoctorId(request.getDoctorId());
                     entity.setContentType(request.getContentType());
                     entity.setTitle(request.getTitle());

@@ -54,4 +54,6 @@ public class UpdatePatientRequest {
     private Integer numberOfSessions;
 
     private Integer followUpInterval;
+
+    private UUID userId;
 }

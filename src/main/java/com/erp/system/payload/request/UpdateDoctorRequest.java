@@ -53,4 +53,6 @@ public class UpdateDoctorRequest {
     private Boolean active;
 
     private Boolean available;
+
+    private UUID userId;
 }

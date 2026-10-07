@@ -108,7 +108,6 @@ public class NotificationServiceImpl implements NotificationService {
                                 followUp.getPatientName(), typeStr, timing);
 
                         NotificationEntity notification = new NotificationEntity();
-                        notification.setUuid(UUID.randomUUID());
                         notification.setUserId(followUp.getDoctorId());
                         notification.setTitle(title);
                         notification.setMessage(message);

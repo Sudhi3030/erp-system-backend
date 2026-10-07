@@ -20,4 +20,6 @@ public class BasicEntity {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     private LocalDateTime modifiedAt = LocalDateTime.now();
+
+    private UUID userId;
 }

@@ -41,6 +41,21 @@ public class TherapyServiceImpl implements TherapyService {
     }
 
     @Override
+    public Mono<ApiGetResponse> getAllTherapiesDropdown() {
+        return therapyRepository.findByIsDeleteFalseOrderByNameAsc()
+                .map(therapy -> com.erp.system.payload.response.TherapyDropdownResponse.builder()
+                        .uuid(therapy.getUuid())
+                        .name(therapy.getName())
+                        .build())
+                .collectList()
+                .map(dropdownList -> {
+                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                    apiGetResponse.setResult(dropdownList);
+                    return apiGetResponse;
+                });
+    }
+
+    @Override
     public Mono<ApiGetResponse> getTherapyById(UUID id) {
         return therapyRepository.findById(id)
                 .filter(t -> !t.getIsDelete())
@@ -61,7 +76,6 @@ public class TherapyServiceImpl implements TherapyService {
                         return Mono.error(new BadRequestException(MessageKeyConstants.THERAPY_ALREADY_EXISTS));
                     }
                     TherapyEntity therapy = therapyMapper.toEntity(request);
-                    therapy.setUuid(UUID.randomUUID());
                     therapy.setActive(request.getActive());
                     therapy.setIsDelete(false);
                     therapy.setCreatedAt(LocalDateTime.now());

@@ -27,4 +27,6 @@ public class CreateTherapyAssignmentRequest {
     private UUID packageId;
 
     private LocalDate assignedDate;
+
+    private UUID userId;
 }

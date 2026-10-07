@@ -104,7 +104,6 @@ public class DailyReportServiceImpl implements DailyReportService {
                 })
                 .switchIfEmpty(Mono.defer(() -> {
                     DailyReportEntity entity = dailyReportMapper.toEntity(request);
-                    entity.setUuid(UUID.randomUUID());
                     entity.setReportDate(date);
                     if (entity.getDoctorsSubmitted() == null) entity.setDoctorsSubmitted(1);
                     if (entity.getTotalPatients() == null) entity.setTotalPatients(0);

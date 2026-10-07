@@ -73,7 +73,6 @@ public class IncentiveConfigServiceImpl implements IncentiveConfigService {
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
                 .flatMap(doctor -> {
                     IncentiveConfigEntity entity = new IncentiveConfigEntity();
-                    entity.setUuid(UUID.randomUUID());
                     entity.setDoctorId(request.getDoctorId());
                     entity.setTargetAmount(request.getTargetAmount());
                     entity.setIncentivePercentage(request.getIncentivePercentage());

@@ -6,7 +6,6 @@ import com.erp.system.payload.response.PackageResponse;
 import com.erp.system.persistence.custom.builder.*;
 import com.erp.system.persistence.custom.constants.LikeOperator;
 import com.erp.system.persistence.entity.PackageEntity;
-import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -22,7 +21,6 @@ import java.util.List;
 
 @Component
 @Slf4j
-@NoArgsConstructor(force = true)
 public class PackageCustomRepository {
 
     private final DatabaseClient databaseClient;

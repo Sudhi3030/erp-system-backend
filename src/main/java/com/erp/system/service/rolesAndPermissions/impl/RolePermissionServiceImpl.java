@@ -39,7 +39,6 @@ public class RolePermissionServiceImpl implements RolePermissionService {
                         return Mono.error(new BadRequestException("Role already exists"));
                     }
                     RolesEntity role = new RolesEntity();
-                    role.setUuid(UUID.randomUUID());
                     role.setRoleName(request.getRoleName());
                     role.setDescription(request.getDescription());
                     role.setActive(true);
@@ -55,7 +54,6 @@ public class RolePermissionServiceImpl implements RolePermissionService {
                     return Flux.fromIterable(request.getPermissionIds())
                             .flatMap(permissionId -> {
                                 RolePermissionMappingEntity mapping = new RolePermissionMappingEntity();
-                                mapping.setUuid(UUID.randomUUID());
                                 mapping.setRoleId(savedRole.getUuid());
                                 mapping.setPermissionId(permissionId);
                                 mapping.setActive(true);
@@ -89,7 +87,6 @@ public class RolePermissionServiceImpl implements RolePermissionService {
                     return Flux.fromIterable(request.getPermissionIds())
                             .flatMap(permissionId -> {
                                 RolePermissionMappingEntity mapping = new RolePermissionMappingEntity();
-                                mapping.setUuid(UUID.randomUUID());
                                 mapping.setRoleId(savedRole.getUuid());
                                 mapping.setPermissionId(permissionId);
                                 mapping.setActive(true);

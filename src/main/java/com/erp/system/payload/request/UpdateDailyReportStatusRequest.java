@@ -15,4 +15,6 @@ public class UpdateDailyReportStatusRequest {
     private LocalDate reportDate;
     private String status; // 'Pending Review', 'Reviewed'
     private UUID reviewedBy;
+
+    private UUID userId;
 }

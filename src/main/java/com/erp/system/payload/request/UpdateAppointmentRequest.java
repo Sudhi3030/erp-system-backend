@@ -34,4 +34,6 @@ public class UpdateAppointmentRequest {
 
     @NotNull(message = "Status is required")
     private AppointmentStatus status;
+
+    private UUID userId;
 }

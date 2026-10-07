@@ -73,7 +73,6 @@ public class IncentiveApprovalServiceImpl implements IncentiveApprovalService {
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
                 .flatMap(doctor -> {
                     IncentiveApprovalEntity entity = new IncentiveApprovalEntity();
-                    entity.setUuid(UUID.randomUUID());
                     entity.setDoctorId(request.getDoctorId());
                     entity.setPeriod(request.getPeriod());
                     entity.setTotalRevenue(request.getTotalRevenue());

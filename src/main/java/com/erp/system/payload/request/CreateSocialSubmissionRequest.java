@@ -33,4 +33,6 @@ public class CreateSocialSubmissionRequest {
     private String urlLink;
 
     private String linkDescription;
+
+    private UUID userId;
 }

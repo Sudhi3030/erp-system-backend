@@ -33,6 +33,9 @@ public class MailServiceImpl implements MailService {
     @Autowired
     private VelocityEngine velocityEngine;
 
+    @org.springframework.beans.factory.annotation.Value("${spring.mail.username:noreply@erp-systems.com}")
+    private String fromEmail;
+
     @Override
     public Mono<Void> sendEmail(String toEmail, String subject, String body) {
         return Mono.fromRunnable(() -> {
@@ -40,6 +43,7 @@ public class MailServiceImpl implements MailService {
             if (mailSender != null) {
                 try {
                     SimpleMailMessage message = new SimpleMailMessage();
+                    message.setFrom(fromEmail);
                     message.setTo(toEmail);
                     message.setSubject(subject);
                     message.setText(body);
@@ -88,6 +92,7 @@ public class MailServiceImpl implements MailService {
                     MimeMessage message = mailSender.createMimeMessage();
                     MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
+                    helper.setFrom(fromEmail);
                     helper.setTo(emailRequest.getToMail());
                     helper.setSubject(emailRequest.getSubject());
                     helper.setText(htmlContent, true);
@@ -113,6 +118,7 @@ public class MailServiceImpl implements MailService {
                     MimeMessage message = mailSender.createMimeMessage();
                     MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
+                    helper.setFrom(fromEmail);
                     helper.setTo(request.getToMail());
                     helper.setSubject(request.getSubject());
                     helper.setText(request.getContent(), true);
@@ -154,6 +160,7 @@ public class MailServiceImpl implements MailService {
                     MimeMessage message = mailSender.createMimeMessage();
                     MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
+                    helper.setFrom(fromEmail);
                     helper.setTo(toEmail);
                     helper.setSubject("Welcome to ERP System - Account Created");
                     helper.setText(htmlContent, true);
@@ -176,6 +183,7 @@ public class MailServiceImpl implements MailService {
                 if (mailSender != null) {
                     try {
                         SimpleMailMessage message = new SimpleMailMessage();
+                        message.setFrom(fromEmail);
                         message.setTo(toEmail);
                         message.setSubject("Welcome to ERP System - Account Created");
                         message.setText(fallbackBody);

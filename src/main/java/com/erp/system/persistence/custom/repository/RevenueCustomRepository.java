@@ -8,7 +8,6 @@ import com.erp.system.persistence.custom.constants.JoinType;
 import com.erp.system.persistence.entity.AppointmentEntity;
 import com.erp.system.persistence.entity.DoctorEntity;
 import com.erp.system.persistence.entity.UserEntity;
-import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.stereotype.Component;
@@ -24,7 +23,6 @@ import java.util.UUID;
 
 @Component
 @Slf4j
-@NoArgsConstructor(force = true)
 public class RevenueCustomRepository {
 
     private final DatabaseClient databaseClient;

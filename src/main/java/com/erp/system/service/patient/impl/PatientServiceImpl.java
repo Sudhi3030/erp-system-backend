@@ -23,6 +23,8 @@ import reactor.core.publisher.Mono;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
+import org.springframework.security.core.context.SecurityContext;
 import com.erp.system.persistence.entity.UserEntity;
 import com.erp.system.persistence.repository.UserRepository;
 import com.erp.system.persistence.entity.DoctorEntity;
@@ -44,7 +46,22 @@ public class PatientServiceImpl implements PatientService {
 
     @Override
     public Mono<ApiGetResponse> getAllPatients(String search, int page, int size) {
-        return patientCustomRepository.getPatientList(search, page, size)
+        return ReactiveSecurityContextHolder.getContext()
+                .map(SecurityContext::getAuthentication)
+                .flatMap(authentication -> {
+                    boolean isAdmin = authentication.getAuthorities().stream()
+                            .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+                    if (isAdmin) {
+                        return patientCustomRepository.getPatientList(search, page, size, null);
+                    } else {
+                        String email = authentication.getName();
+                        return userRepository.findByEmail(email)
+                                .flatMap(user -> doctorRepository.findByUserId(user.getId()))
+                                .flatMap(doctor -> patientCustomRepository.getPatientList(search, page, size, doctor.getUuid()))
+                                .switchIfEmpty(patientCustomRepository.getPatientList(search, page, size, null));
+                    }
+                })
+                .switchIfEmpty(patientCustomRepository.getPatientList(search, page, size, null))
                 .map(pageData -> {
                     pageData.getContent().forEach(patient -> {
                         patient.setAge(calculateAge(patient.getDateOfBirth()));

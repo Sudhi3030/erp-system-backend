@@ -30,4 +30,6 @@ public class UpdateTherapyRequest {
 
     @NotNull(message = "Active status is required")
     private Boolean active;
+
+    private UUID userId;
 }

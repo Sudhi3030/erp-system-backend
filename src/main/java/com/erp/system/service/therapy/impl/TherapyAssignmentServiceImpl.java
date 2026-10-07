@@ -53,7 +53,6 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.THERAPY_NOT_FOUND)))
                                 .flatMap(therapy -> {
                                     TherapyAssignmentEntity assignment = therapyAssignmentMapper.toEntity(request);
-                                    assignment.setUuid(UUID.randomUUID());
                                     assignment.setStatus("Active");
                                     assignment.setAssignedDate(assignedDate);
                                     assignment.setActive(true);
@@ -64,7 +63,6 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                     return therapyAssignmentRepository.save(assignment)
                                             .flatMap(savedAssignment -> {
                                                 TherapySessionEntity session = new TherapySessionEntity();
-                                                session.setUuid(UUID.randomUUID());
                                                 session.setPatientId(patient.getUuid());
                                                 session.setTherapyAssignmentId(savedAssignment.getUuid());
                                                 session.setTherapyId(therapy.getUuid());
@@ -88,7 +86,6 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.PACKAGE_NOT_FOUND)))
                                 .flatMap(pkg -> {
                                     TherapyAssignmentEntity assignment = therapyAssignmentMapper.toEntity(request);
-                                    assignment.setUuid(UUID.randomUUID());
                                     assignment.setStatus("Active");
                                     assignment.setAssignedDate(assignedDate);
                                     assignment.setActive(true);
@@ -105,7 +102,6 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                                             int qty = mapping.getQuantity() != null && mapping.getQuantity() > 0 ? mapping.getQuantity() : 1;
                                                             for (int i = 1; i <= qty; i++) {
                                                                 TherapySessionEntity session = new TherapySessionEntity();
-                                                                session.setUuid(UUID.randomUUID());
                                                                 session.setPatientId(patient.getUuid());
                                                                 session.setTherapyAssignmentId(savedAssignment.getUuid());
                                                                 session.setTherapyId(mapping.getTherapyId());

@@ -27,4 +27,6 @@ public class CreateIncentiveConfigRequest {
 
     @NotNull(message = MessageKeyConstants.EFFECTIVE_DATE_IS_REQUIRED)
     private LocalDate effectiveDate;
+
+    private UUID userId;
 }

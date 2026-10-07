@@ -1,6 +1,7 @@
 package com.erp.system.payload.request;
 
 import com.erp.system.constants.MessageKeyConstants;
+import java.util.UUID;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -26,4 +27,6 @@ public class CreateTherapyRequest {
 
     @NotNull(message = "Active status is required")
     private Boolean active;
+
+    private UUID userId;
 }

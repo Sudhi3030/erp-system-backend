@@ -26,4 +26,6 @@ public class CreatePayrollRequest {
     private Integer socialCount;
     private BigDecimal socialIncentive;
     private String status;
+
+    private UUID userId;
 }

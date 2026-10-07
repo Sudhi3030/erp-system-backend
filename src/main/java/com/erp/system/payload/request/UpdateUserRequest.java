@@ -36,4 +36,6 @@ public class UpdateUserRequest {
     private Role role;
 
     private String photo;
+
+    private UUID userId;
 }

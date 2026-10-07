@@ -1,6 +1,7 @@
 package com.erp.system.payload.request;
 
 import com.erp.system.constants.MessageKeyConstants;
+import java.util.UUID;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -45,4 +46,6 @@ public class CreateDoctorRequest {
     private String about;
 
     private String photo;
+
+    private UUID userId;
 }

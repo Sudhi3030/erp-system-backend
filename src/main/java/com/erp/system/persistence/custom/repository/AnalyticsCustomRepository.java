@@ -8,7 +8,6 @@ import com.erp.system.persistence.custom.constants.JoinType;
 import com.erp.system.persistence.entity.AppointmentEntity;
 import com.erp.system.persistence.entity.DoctorEntity;
 import com.erp.system.persistence.entity.PatientEntity;
-import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.stereotype.Component;
@@ -21,7 +20,6 @@ import java.util.List;
 
 @Component
 @Slf4j
-@NoArgsConstructor(force = true)
 public class AnalyticsCustomRepository {
 
     private final DatabaseClient databaseClient;

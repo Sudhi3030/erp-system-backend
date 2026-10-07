@@ -10,7 +10,6 @@ import com.erp.system.persistence.entity.PackageEntity;
 import com.erp.system.persistence.entity.PatientEntity;
 import com.erp.system.persistence.entity.TherapyAssignmentEntity;
 import com.erp.system.persistence.entity.TherapyEntity;
-import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -27,7 +26,6 @@ import java.util.UUID;
 
 @Component
 @Slf4j
-@NoArgsConstructor(force = true)
 public class TherapyAssignmentCustomRepository {
 
     private final DatabaseClient databaseClient;

@@ -35,6 +35,13 @@ public class TherapyController {
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }
 
+    @GetMapping("/all/dropdown")
+    public Mono<ResponseEntity<ApiGetResponse>> getAllTherapiesDropdown() {
+        return therapyService.getAllTherapiesDropdown()
+                .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
+                .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
+    }
+
     @GetMapping("/{id}")
     public Mono<ResponseEntity<ApiGetResponse>> getTherapyById(@PathVariable UUID id) {
         return therapyService.getTherapyById(id)

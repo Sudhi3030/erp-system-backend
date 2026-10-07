@@ -30,4 +30,6 @@ public class UpdateSocialSubmissionRequest {
     private String linkDescription;
 
     private Boolean active;
+
+    private UUID userId;
 }

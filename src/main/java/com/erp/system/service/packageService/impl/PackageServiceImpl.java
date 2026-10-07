@@ -84,7 +84,6 @@ public class PackageServiceImpl implements PackageService {
                         return Mono.error(new BadRequestException(MessageKeyConstants.PACKAGE_ALREADY_EXISTS));
                     }
                     PackageEntity pkg = packageMapper.toEntity(request);
-                    pkg.setUuid(UUID.randomUUID());
                     pkg.setActive(request.getActive());
                     pkg.setIsDelete(false);
                     pkg.setCreatedAt(LocalDateTime.now());
@@ -97,7 +96,6 @@ public class PackageServiceImpl implements PackageService {
                                 List<PackageTherapyEntity> mappings = request.getTherapies().stream()
                                         .map(therapyDto -> {
                                             PackageTherapyEntity mapping = new PackageTherapyEntity();
-                                            mapping.setUuid(UUID.randomUUID());
                                             mapping.setPackageId(savedPkg.getUuid());
                                             mapping.setTherapyId(therapyDto.getTherapyId());
                                             mapping.setQuantity(therapyDto.getQuantity());
@@ -136,7 +134,6 @@ public class PackageServiceImpl implements PackageService {
                                                 List<PackageTherapyEntity> mappings = request.getTherapies().stream()
                                                         .map(therapyDto -> {
                                                             PackageTherapyEntity mapping = new PackageTherapyEntity();
-                                                            mapping.setUuid(UUID.randomUUID());
                                                             mapping.setPackageId(savedPkg.getUuid());
                                                             mapping.setTherapyId(therapyDto.getTherapyId());
                                                             mapping.setQuantity(therapyDto.getQuantity());

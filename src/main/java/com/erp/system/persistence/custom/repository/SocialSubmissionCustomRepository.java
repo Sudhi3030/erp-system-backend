@@ -9,7 +9,6 @@ import com.erp.system.persistence.custom.constants.LikeOperator;
 import com.erp.system.persistence.entity.DoctorEntity;
 import com.erp.system.persistence.entity.SocialSubmissionEntity;
 import com.erp.system.persistence.entity.UserEntity;
-import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -26,7 +25,6 @@ import java.util.UUID;
 
 @Component
 @Slf4j
-@NoArgsConstructor(force = true)
 public class SocialSubmissionCustomRepository {
 
     private final DatabaseClient databaseClient;

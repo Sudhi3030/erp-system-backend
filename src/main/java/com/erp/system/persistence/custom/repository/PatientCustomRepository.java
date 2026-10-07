@@ -6,7 +6,6 @@ import com.erp.system.payload.response.PatientResponse;
 import com.erp.system.persistence.custom.builder.*;
 import com.erp.system.persistence.custom.constants.LikeOperator;
 import com.erp.system.persistence.entity.PatientEntity;
-import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -19,6 +18,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 @Slf4j
@@ -30,7 +30,7 @@ public class PatientCustomRepository {
         this.databaseClient = databaseClient;
     }
 
-    public Mono<Page<PatientResponse>> getPatientList(String search, int page, int size) {
+    public Mono<Page<PatientResponse>> getPatientList(String search, int page, int size, UUID doctorId) {
         CriteriaBuilder cb = new CriteriaBuilder();
         Root<PatientEntity> patientEntityRoot = cb.from(PatientEntity.class);
 
@@ -47,6 +47,10 @@ public class PatientCustomRepository {
                             cb.like(cb.lower(patientEntityRoot.get(EntityConstants.EMAIL)), searchTerm, LikeOperator.ALL)
                     )
             );
+        }
+
+        if (doctorId != null) {
+            predicates.add(cb.equals(patientEntityRoot.get(EntityConstants.ASSIGNED_DOCTOR), doctorId));
         }
 
         boolean isPagination = size > 0;

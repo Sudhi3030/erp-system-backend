@@ -12,6 +12,8 @@ public interface TherapyService {
 
     Mono<ApiGetResponse> getAllTherapies(String search, int page, int size);
 
+    Mono<ApiGetResponse> getAllTherapiesDropdown();
+
     Mono<ApiGetResponse> getTherapyById(UUID id);
 
     Mono<ApiResponse> createTherapy(CreateTherapyRequest request);

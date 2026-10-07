@@ -27,4 +27,6 @@ public class CreateAppointmentRequest {
 
     @NotNull(message = MessageKeyConstants.TIME_IS_REQUIRED)
     private LocalTime appointmentTime;
+
+    private UUID userId;
 }

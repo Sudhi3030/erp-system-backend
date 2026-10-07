@@ -33,4 +33,6 @@ public interface DoctorRepository extends R2dbcRepository<DoctorEntity, UUID> {
            "LEFT JOIN users u ON d.user_id = u.id " +
            "WHERE d.uuid = :id AND d.is_delete = false")
     Mono<DoctorResponse> findJoinedById(UUID id);
+
+    Mono<DoctorEntity> findByUserId(UUID userId);
 }

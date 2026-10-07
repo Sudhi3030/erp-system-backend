@@ -32,4 +32,6 @@ public class UpdatePackageRequest {
 
     @Valid
     private List<PackageTherapyDto> therapies;
+
+    private UUID userId;
 }

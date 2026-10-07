@@ -77,7 +77,6 @@ public class ConsultationServiceImpl implements ConsultationService {
                     }
 
                     ConsultationEntity consultation = consultationMapper.toEntity(request);
-                    consultation.setUuid(UUID.randomUUID());
                     if (consultation.getStatus() == null || consultation.getStatus().trim().isEmpty()) {
                         consultation.setStatus("Draft");
                     }

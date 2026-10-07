@@ -13,4 +13,6 @@ public class UpdatePayrollStatusRequest {
 
     private UUID uuid;
     private String status; // 'Pending Review', 'Approved', 'Paid'
+
+    private UUID userId;
 }

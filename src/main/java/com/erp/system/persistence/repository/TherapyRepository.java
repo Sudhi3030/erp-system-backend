@@ -14,6 +14,8 @@ public interface TherapyRepository extends R2dbcRepository<TherapyEntity, UUID> 
 
     Mono<Boolean> existsByNameIgnoreCaseAndIsDeleteFalse(String name);
 
+    Flux<TherapyEntity> findByIsDeleteFalseOrderByNameAsc();
+
     Mono<Boolean> existsByNameIgnoreCaseAndUuidNotAndIsDeleteFalse(String name, UUID uuid);
 
     @Query("SELECT * FROM therapy t " +

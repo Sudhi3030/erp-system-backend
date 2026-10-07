@@ -28,7 +28,13 @@ public class AppointmentController {
 
     @GetMapping("/all")
     public Mono<ResponseEntity<ApiGetResponse>> getAllAppointments(
-            @RequestBody BaseRequest baseRequest) {
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        BaseRequest baseRequest = new BaseRequest();
+        baseRequest.setSearchKey(search);
+        baseRequest.setPageNo(page);
+        baseRequest.setPageSize(size);
         return appointmentService.getAllAppointments(baseRequest)
                 .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));

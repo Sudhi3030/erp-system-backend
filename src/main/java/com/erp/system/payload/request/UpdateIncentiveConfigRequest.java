@@ -32,4 +32,6 @@ public class UpdateIncentiveConfigRequest {
     private LocalDate effectiveDate;
 
     private Boolean active;
+
+    private UUID userId;
 }

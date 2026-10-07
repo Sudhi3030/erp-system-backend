@@ -35,4 +35,6 @@ public class CreateUserRequest {
     private Role role;
 
     private String photo;
+
+    private UUID userId;
 }

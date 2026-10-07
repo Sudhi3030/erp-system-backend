@@ -58,7 +58,6 @@ public class TaskServiceImpl implements TaskService {
     @Override
     public Mono<ApiResponse> createTask(CreateTaskRequest request) {
         TaskEntity task = taskMapper.toEntity(request);
-        task.setUuid(UUID.randomUUID());
         if (task.getPriority() == null || task.getPriority().trim().isEmpty()) {
             task.setPriority("Medium");
         }

@@ -51,4 +51,6 @@ public class UpdateConsultationRequest {
     private String status;
 
     private Boolean active;
+
+    private UUID userId;
 }

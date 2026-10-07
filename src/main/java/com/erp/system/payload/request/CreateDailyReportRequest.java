@@ -23,4 +23,6 @@ public class CreateDailyReportRequest {
     private Integer totalSocial;
     private BigDecimal totalBoxCash;
     private String summary;
+
+    private UUID userId;
 }

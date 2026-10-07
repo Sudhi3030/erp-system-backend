@@ -34,4 +34,6 @@ public class CreateIncentiveApprovalRequest {
     private BigDecimal calculatedIncentive;
 
     private String remarks;
+
+    private UUID userId;
 }

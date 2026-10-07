@@ -6,7 +6,6 @@ import com.erp.system.payload.response.TaskResponse;
 import com.erp.system.persistence.custom.builder.*;
 import com.erp.system.persistence.custom.constants.LikeOperator;
 import com.erp.system.persistence.entity.TaskEntity;
-import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -23,7 +22,6 @@ import java.util.UUID;
 
 @Component
 @Slf4j
-@NoArgsConstructor(force = true)
 public class TaskCustomRepository {
 
     private final DatabaseClient databaseClient;
