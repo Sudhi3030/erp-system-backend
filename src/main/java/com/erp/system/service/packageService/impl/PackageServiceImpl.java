@@ -84,6 +84,7 @@ public class PackageServiceImpl implements PackageService {
                         return Mono.error(new BadRequestException(MessageKeyConstants.PACKAGE_ALREADY_EXISTS));
                     }
                     PackageEntity pkg = packageMapper.toEntity(request);
+                    pkg.setUserId(request.getUserId());
                     pkg.setActive(request.getActive());
                     pkg.setIsDelete(false);
                     pkg.setCreatedAt(LocalDateTime.now());
@@ -124,6 +125,7 @@ public class PackageServiceImpl implements PackageService {
                                 return Mono.error(new BadRequestException(MessageKeyConstants.PACKAGE_ALREADY_EXISTS));
                             }
                             packageMapper.updateEntityFromRequest(request, existingPkg);
+                            existingPkg.setUserId(request.getUserId());
                             existingPkg.setModifiedAt(LocalDateTime.now());
                             return packageRepository.save(existingPkg)
                                     .flatMap(savedPkg -> packageTherapyRepository.deleteAllByPackageId(savedPkg.getUuid())

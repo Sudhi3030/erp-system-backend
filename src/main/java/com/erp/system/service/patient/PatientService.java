@@ -1,5 +1,6 @@
 package com.erp.system.service.patient;
 
+import com.erp.system.payload.request.BaseRequest;
 import com.erp.system.payload.request.CreatePatientRequest;
 import com.erp.system.payload.request.UpdatePatientRequest;
 import com.erp.system.payload.response.ApiGetResponse;
@@ -10,7 +11,7 @@ import java.util.UUID;
 
 public interface PatientService {
 
-    Mono<ApiGetResponse> getAllPatients(String search, int page, int size);
+    Mono<ApiGetResponse> getAllPatients(BaseRequest baseRequest);
 
     Mono<ApiGetResponse> getPatientById(UUID id);
 

@@ -77,6 +77,7 @@ public class ConsultationServiceImpl implements ConsultationService {
                     }
 
                     ConsultationEntity consultation = consultationMapper.toEntity(request);
+                    consultation.setUserId(request.getUserId());
                     if (consultation.getStatus() == null || consultation.getStatus().trim().isEmpty()) {
                         consultation.setStatus("Draft");
                     }
@@ -89,6 +90,7 @@ public class ConsultationServiceImpl implements ConsultationService {
                             .flatMap(savedConsultation -> {
                                 if (Boolean.TRUE.equals(request.getFollowUpNeeded())) {
                                     FollowUpEntity followUp = new FollowUpEntity();
+                                    followUp.setUserId(request.getUserId());
                                     followUp.setDueDate(request.getFollowUpDate());
                                     followUp.setPatientId(patient.getUuid());
                                     followUp.setPatientName(patient.getName());
@@ -125,12 +127,14 @@ public class ConsultationServiceImpl implements ConsultationService {
                             }
 
                             consultationMapper.updateEntityFromRequest(request, existingConsultation);
+                            existingConsultation.setUserId(request.getUserId());
                             existingConsultation.setModifiedAt(LocalDateTime.now());
 
                             return consultationRepository.save(existingConsultation)
                                     .flatMap(savedConsultation -> {
                                         if (Boolean.TRUE.equals(request.getFollowUpNeeded())) {
                                             FollowUpEntity followUp = new FollowUpEntity();
+                                            followUp.setUserId(request.getUserId());
                                             followUp.setDueDate(request.getFollowUpDate());
                                             followUp.setPatientId(patient.getUuid());
                                             followUp.setPatientName(patient.getName());

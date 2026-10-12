@@ -46,6 +46,8 @@ public class TherapyServiceImpl implements TherapyService {
                 .map(therapy -> com.erp.system.payload.response.TherapyDropdownResponse.builder()
                         .uuid(therapy.getUuid())
                         .name(therapy.getName())
+                        .price(therapy.getPrice())
+                        .duration(therapy.getDuration())
                         .build())
                 .collectList()
                 .map(dropdownList -> {
@@ -76,6 +78,7 @@ public class TherapyServiceImpl implements TherapyService {
                         return Mono.error(new BadRequestException(MessageKeyConstants.THERAPY_ALREADY_EXISTS));
                     }
                     TherapyEntity therapy = therapyMapper.toEntity(request);
+                    therapy.setUserId(request.getUserId());
                     therapy.setActive(request.getActive());
                     therapy.setIsDelete(false);
                     therapy.setCreatedAt(LocalDateTime.now());
@@ -96,6 +99,7 @@ public class TherapyServiceImpl implements TherapyService {
                                 return Mono.error(new BadRequestException(MessageKeyConstants.THERAPY_ALREADY_EXISTS));
                             }
                             therapyMapper.updateEntityFromRequest(request, existingTherapy);
+                            existingTherapy.setUserId(request.getUserId());
                             existingTherapy.setModifiedAt(LocalDateTime.now());
                             return therapyRepository.save(existingTherapy);
                         })

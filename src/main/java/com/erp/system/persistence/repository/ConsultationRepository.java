@@ -33,4 +33,5 @@ public interface ConsultationRepository extends R2dbcRepository<ConsultationEnti
            "OR LOWER(c.treatment_plan) LIKE LOWER(:search)) " +
            "AND c.is_delete = false")
     Mono<Long> countBySearch(UUID patientId, UUID doctorId, String search);
+    reactor.core.publisher.Mono<Long> countByIsDeleteFalse();
 }

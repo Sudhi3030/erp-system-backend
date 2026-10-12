@@ -35,4 +35,5 @@ public interface DoctorRepository extends R2dbcRepository<DoctorEntity, UUID> {
     Mono<DoctorResponse> findJoinedById(UUID id);
 
     Mono<DoctorEntity> findByUserId(UUID userId);
+    reactor.core.publisher.Mono<Long> countByIsDeleteFalse();
 }

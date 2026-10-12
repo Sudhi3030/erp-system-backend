@@ -38,4 +38,10 @@ public class UpdateUserRequest {
     private String photo;
 
     private UUID userId;
+
+    private String address;
+
+    private String speciality;
+
+    private String about;
 }

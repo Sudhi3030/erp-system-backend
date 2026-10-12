@@ -8,10 +8,19 @@
     {
       "name": "Get All Patients",
       "request": {
-        "method": "GET",
-        "header": [],
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"searchKey\": \"\",\n  \"pageNo\": 0,\n  \"pageSize\": 10,\n  \"userId\": \"{{doctorId}}\"\n}"
+        },
         "url": {
-          "raw": "{{baseUrl}}/api/v1/patients/all?search=Meena&page=0&size=10",
+          "raw": "{{baseUrl}}/api/v1/patients/all",
           "host": [
             "{{baseUrl}}"
           ],
@@ -20,20 +29,6 @@
             "v1",
             "patients",
             "all"
-          ],
-          "query": [
-            {
-              "key": "search",
-              "value": "Meena"
-            },
-            {
-              "key": "page",
-              "value": "0"
-            },
-            {
-              "key": "size",
-              "value": "10"
-            }
           ]
         }
       }

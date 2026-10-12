@@ -31,6 +31,7 @@ import com.erp.system.constants.MessageKeyConstants;
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
+    private final com.erp.system.persistence.repository.DoctorRepository doctorRepository;
     private final RolesRepository rolesRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
@@ -110,21 +111,35 @@ public class AuthServiceImpl implements AuthService {
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.USER_NOT_FOUND)))
                 .flatMap(user -> {
                     UserResponse userResponse = userMapper.toResponse(user);
+                    
+                    reactor.core.publisher.Mono<UserResponse> enrichedResponse = reactor.core.publisher.Mono.just(userResponse);
+                    
                     if (user.getRoleId() != null) {
-                        return rolesRepository.findById(user.getRoleId())
-                                .map(RolesEntity::getRoleName)
+                        enrichedResponse = rolesRepository.findById(user.getRoleId())
+                                .map(com.erp.system.persistence.entity.RolesEntity::getRoleName)
                                 .defaultIfEmpty("USER")
-                                .map(roleName -> {
+                                .flatMap(roleName -> {
                                     userResponse.setRoleName(roleName);
                                     userResponse.setRole(roleName);
-                                    ApiGetResponse apiGetResponse = new ApiGetResponse();
-                                    apiGetResponse.setResult(userResponse);
-                                    return apiGetResponse;
+                                    if ("DOCTOR".equalsIgnoreCase(roleName)) {
+                                        return doctorRepository.findByUserId(user.getId())
+                                                .map(doctor -> {
+                                                    userResponse.setAddress(doctor.getAddress1());
+                                                    userResponse.setSpeciality(doctor.getSpeciality());
+                                                    userResponse.setAbout(doctor.getAbout());
+                                                    return userResponse;
+                                                })
+                                                .defaultIfEmpty(userResponse);
+                                    }
+                                    return reactor.core.publisher.Mono.just(userResponse);
                                 });
                     }
-                    ApiGetResponse apiGetResponse = new ApiGetResponse();
-                    apiGetResponse.setResult(userResponse);
-                    return Mono.just(apiGetResponse);
+                    
+                    return enrichedResponse.map(resp -> {
+                        ApiGetResponse apiGetResponse = new ApiGetResponse();
+                        apiGetResponse.setResult(resp);
+                        return apiGetResponse;
+                    });
                 });
     }
 }

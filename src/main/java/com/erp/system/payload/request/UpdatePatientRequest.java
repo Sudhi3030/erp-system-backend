@@ -44,7 +44,6 @@ public class UpdatePatientRequest {
 
     private String leadSource;
 
-    @NotNull(message = MessageKeyConstants.DOCTOR_IS_REQUIRED)
     private UUID assignedDoctor;
 
     private Boolean active;

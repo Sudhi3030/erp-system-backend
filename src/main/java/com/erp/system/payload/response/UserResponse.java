@@ -34,4 +34,10 @@ public class UserResponse {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+    private String address;
+
+    private String speciality;
+
+    private String about;
 }

@@ -32,97 +32,109 @@ public class RevenueCustomRepository {
     }
 
     public Flux<DoctorRevenueResponse> getDoctorRevenueReport(UUID doctorId, String period) {
-        CriteriaBuilder cb = new CriteriaBuilder();
-        Root<AppointmentEntity> appointmentRoot = cb.from(AppointmentEntity.class);
-        Root<DoctorEntity> doctorRoot = cb.join(DoctorEntity.class, appointmentRoot.get(EntityConstants.DOCTOR_ID), EntityConstants.UUID, JoinType.JOIN);
-        Root<UserEntity> userRoot = cb.join(UserEntity.class, doctorRoot.get(EntityConstants.USER_ID), EntityConstants.ID, JoinType.LEFT_OUTER_JOIN);
-
-        List<Predicate> predicates = new ArrayList<>();
-        predicates.add(cb.equals(appointmentRoot.get(EntityConstants.IS_DELETE), false));
-        predicates.add(cb.equals(doctorRoot.get(EntityConstants.IS_DELETE), false));
-        predicates.add(cb.equals(cb.lower(appointmentRoot.get(EntityConstants.STATUS)), "completed"));
-
-        if (doctorId != null) {
-            predicates.add(cb.equals(appointmentRoot.get(EntityConstants.DOCTOR_ID), doctorId));
+        LocalDate[] range = getDateRangeForPeriod(period);
+        String appDateFilter = "";
+        String invDateFilter = "";
+        if (range[0] != null && range[1] != null) {
+            appDateFilter = String.format(" AND a.appointment_date BETWEEN '%s' AND '%s'", range[0], range[1]);
+            invDateFilter = String.format(" AND i.issue_date BETWEEN '%s' AND '%s'", range[0], range[1]);
+        } else if (range[0] != null) {
+            appDateFilter = String.format(" AND a.appointment_date = '%s'", range[0]);
+            invDateFilter = String.format(" AND i.issue_date = '%s'", range[0]);
         }
 
-        applyPeriodFilter(cb, appointmentRoot, predicates, period);
+        String doctorFilter = "";
+        if (doctorId != null) {
+            doctorFilter = String.format(" AND (d.uuid = '%s' OR d.user_id = '%s')", doctorId, doctorId);
+        }
 
-        Column doctorNameColumn = Column.builder()
-                .columnName("COALESCE(" + doctorRoot.get(EntityConstants.NAME).columnName() + ", " + userRoot.get(EntityConstants.NAME).columnName() + ")")
-                .alias("doctorName")
-                .build();
+        String sql = String.format(
+                "SELECT " +
+                "    d.uuid AS doctorId, " +
+                "    COALESCE(d.name, u.name, 'Doctor') AS doctorName, " +
+                "    COALESCE(app_stats.completedAppointments, 0) AS completedAppointments, " +
+                "    (COALESCE(app_stats.appRevenue, 0.00) + COALESCE(inv_stats.invRevenue, 0.00)) AS totalRevenue " +
+                "FROM doctor d " +
+                "LEFT JOIN users u ON d.user_id = u.id " +
+                "LEFT JOIN (" +
+                "    SELECT " +
+                "        a.doctor_id, " +
+                "        COUNT(a.uuid) AS completedAppointments, " +
+                "        COALESCE(SUM(doc.fees), 0.00) AS appRevenue " +
+                "    FROM appointment a " +
+                "    JOIN doctor doc ON a.doctor_id = doc.uuid " +
+                "    WHERE a.is_delete = false AND LOWER(a.status) = 'completed'%s " +
+                "    GROUP BY a.doctor_id " +
+                ") app_stats ON d.uuid = app_stats.doctor_id " +
+                "LEFT JOIN (" +
+                "    SELECT " +
+                "        p.assigned_doctor, " +
+                "        COALESCE(SUM(i.amount_paid), 0.00) AS invRevenue " +
+                "    FROM invoices i " +
+                "    JOIN patient p ON i.patient_id = p.uuid " +
+                "    WHERE i.is_delete = false AND (LOWER(i.status) = 'paid' OR i.amount_paid > 0)%s " +
+                "    GROUP BY p.assigned_doctor " +
+                ") inv_stats ON d.uuid = inv_stats.assigned_doctor " +
+                "WHERE d.is_delete = false%s " +
+                "ORDER BY totalRevenue DESC",
+                appDateFilter, invDateFilter, doctorFilter
+        );
 
-        Column completedCountColumn = Column.builder()
-                .columnName("COUNT(" + appointmentRoot.get(EntityConstants.UUID).columnName() + ")")
-                .alias("completedAppointments")
-                .build();
+        log.info("Doctor revenue query: {}", sql);
 
-        Column totalRevenueColumn = Column.builder()
-                .columnName("COALESCE(SUM(" + doctorRoot.get(EntityConstants.FEES).columnName() + "), 0.00)")
-                .alias("totalRevenue")
-                .build();
-
-        String query = cb.customQueryBuilder()
-                .select(cb.multiSelect(
-                        doctorRoot.get(EntityConstants.UUID, "doctorId"),
-                        doctorNameColumn,
-                        completedCountColumn,
-                        totalRevenueColumn
-                ))
-                .where(cb.and(predicates.toArray(Predicate[]::new)))
-                .getQuery() + " GROUP BY " + doctorRoot.get(EntityConstants.UUID).columnName() + ", " + doctorNameColumn.columnName();
-
-        log.info("Doctor revenue query: {}", query);
-
-        return databaseClient.sql(query)
+        return databaseClient.sql(sql)
                 .mapProperties(DoctorRevenueResponse.class)
                 .all()
                 .map(resp -> {
                     resp.setPeriod(period);
+                    resp.setRevenue(resp.getTotalRevenue());
+                    resp.setAttributionNote("TBD: Revenue currently attributed entirely to the assigning doctor of the invoice.");
                     return resp;
                 });
     }
 
     public Flux<RevenueComparisonResponse> getRevenueComparison(String period) {
-        CriteriaBuilder cb = new CriteriaBuilder();
-        Root<DoctorEntity> doctorRoot = cb.from(DoctorEntity.class);
-        Root<UserEntity> userRoot = cb.join(UserEntity.class, doctorRoot.get(EntityConstants.USER_ID), EntityConstants.ID, JoinType.LEFT_OUTER_JOIN);
-        Root<AppointmentEntity> appointmentRoot = cb.join(AppointmentEntity.class, doctorRoot.get(EntityConstants.UUID), EntityConstants.DOCTOR_ID, JoinType.LEFT_OUTER_JOIN);
-
-        LocalDate[] dateRange = getDateRangeForPeriod(period);
-        String appointmentDateCol = appointmentRoot.get(EntityConstants.APPOINTMENT_DATE).columnName();
-        String appointmentStatusCol = appointmentRoot.get(EntityConstants.STATUS).columnName();
-        String appointmentDeleteCol = appointmentRoot.get(EntityConstants.IS_DELETE).columnName();
-        String feesCol = doctorRoot.get(EntityConstants.FEES).columnName();
-        String doctorUuidCol = doctorRoot.get(EntityConstants.UUID).columnName();
-        String doctorNameCol = "COALESCE(" + doctorRoot.get(EntityConstants.NAME).columnName() + ", " + userRoot.get(EntityConstants.NAME).columnName() + ")";
-
-        String dateCondition = "";
-        if (dateRange[0] != null && dateRange[1] != null) {
-            dateCondition = String.format(" AND %s BETWEEN '%s' AND '%s'", appointmentDateCol, dateRange[0], dateRange[1]);
-        } else if (dateRange[0] != null) {
-            dateCondition = String.format(" AND %s = '%s'", appointmentDateCol, dateRange[0]);
+        LocalDate[] range = getDateRangeForPeriod(period);
+        String appDateFilter = "";
+        String invDateFilter = "";
+        if (range[0] != null && range[1] != null) {
+            appDateFilter = String.format(" AND a.appointment_date BETWEEN '%s' AND '%s'", range[0], range[1]);
+            invDateFilter = String.format(" AND i.issue_date BETWEEN '%s' AND '%s'", range[0], range[1]);
+        } else if (range[0] != null) {
+            appDateFilter = String.format(" AND a.appointment_date = '%s'", range[0]);
+            invDateFilter = String.format(" AND i.issue_date = '%s'", range[0]);
         }
 
         String sql = String.format(
-                "SELECT %s AS doctorId, %s AS doctorName, " +
-                "COUNT(CASE WHEN LOWER(%s) = 'completed' AND %s = false%s THEN 1 END) AS completedAppointments, " +
-                "COALESCE(SUM(CASE WHEN LOWER(%s) = 'completed' AND %s = false%s THEN %s ELSE 0 END), 0.00) AS generatedRevenue " +
-                "FROM doctor %s " +
-                "LEFT JOIN users %s ON %s.%s = %s.%s " +
-                "LEFT JOIN appointment %s ON %s.%s = %s.%s " +
-                "WHERE %s.%s = false " +
-                "GROUP BY %s, %s " +
+                "SELECT " +
+                "    d.uuid AS doctorId, " +
+                "    COALESCE(d.name, u.name, 'Doctor') AS doctorName, " +
+                "    COALESCE(app_stats.completedAppointments, 0) AS completedAppointments, " +
+                "    (COALESCE(app_stats.appRevenue, 0.00) + COALESCE(inv_stats.invRevenue, 0.00)) AS generatedRevenue " +
+                "FROM doctor d " +
+                "LEFT JOIN users u ON d.user_id = u.id " +
+                "LEFT JOIN (" +
+                "    SELECT " +
+                "        a.doctor_id, " +
+                "        COUNT(a.uuid) AS completedAppointments, " +
+                "        COALESCE(SUM(doc.fees), 0.00) AS appRevenue " +
+                "    FROM appointment a " +
+                "    JOIN doctor doc ON a.doctor_id = doc.uuid " +
+                "    WHERE a.is_delete = false AND LOWER(a.status) = 'completed'%s " +
+                "    GROUP BY a.doctor_id " +
+                ") app_stats ON d.uuid = app_stats.doctor_id " +
+                "LEFT JOIN (" +
+                "    SELECT " +
+                "        p.assigned_doctor, " +
+                "        COALESCE(SUM(i.amount_paid), 0.00) AS invRevenue " +
+                "    FROM invoices i " +
+                "    JOIN patient p ON i.patient_id = p.uuid " +
+                "    WHERE i.is_delete = false AND (LOWER(i.status) = 'paid' OR i.amount_paid > 0)%s " +
+                "    GROUP BY p.assigned_doctor " +
+                ") inv_stats ON d.uuid = inv_stats.assigned_doctor " +
+                "WHERE d.is_delete = false " +
                 "ORDER BY generatedRevenue DESC",
-                doctorUuidCol, doctorNameCol,
-                appointmentStatusCol, appointmentDeleteCol, dateCondition,
-                appointmentStatusCol, appointmentDeleteCol, dateCondition, feesCol,
-                doctorRoot.getAlias(),
-                userRoot.getAlias(), doctorRoot.getAlias(), EntityConstants.USER_ID, userRoot.getAlias(), EntityConstants.ID,
-                appointmentRoot.getAlias(), doctorRoot.getAlias(), EntityConstants.UUID, appointmentRoot.getAlias(), EntityConstants.DOCTOR_ID,
-                doctorRoot.getAlias(), EntityConstants.IS_DELETE,
-                doctorUuidCol, doctorNameCol
+                appDateFilter, invDateFilter
         );
 
         log.info("Revenue comparison query: {}", sql);

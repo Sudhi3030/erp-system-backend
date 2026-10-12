@@ -2,6 +2,7 @@ package com.erp.system.controller;
 
 import com.erp.system.common.util.CommonUtils;
 import com.erp.system.constants.MessageKeyConstants;
+import com.erp.system.payload.request.BaseRequest;
 import com.erp.system.payload.request.CreatePatientRequest;
 import com.erp.system.payload.request.UpdatePatientRequest;
 import com.erp.system.payload.response.ApiGetResponse;
@@ -25,12 +26,10 @@ public class PatientController {
     private final PatientService patientService;
     private final MessageSource messageSource;
 
-    @GetMapping("/all")
+    @PostMapping("/all")
     public Mono<ResponseEntity<ApiGetResponse>> getAllPatients(
-            @RequestParam(required = false) String search,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return patientService.getAllPatients(search, page, size)
+            @RequestBody BaseRequest baseRequest) {
+        return patientService.getAllPatients(baseRequest)
                 .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }

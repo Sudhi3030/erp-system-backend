@@ -95,6 +95,7 @@ public class PayrollServiceImpl implements PayrollService {
                             })
                             .switchIfEmpty(Mono.defer(() -> {
                                 PayrollEntity newEntity = payrollMapper.toEntity(request);
+                                newEntity.setUserId(request.getUserId());
                                 newEntity.setDoctorId(doctor.getUuid());
                                 newEntity.setPeriod(period);
                                 updatePayrollFields(newEntity, request, doctor);

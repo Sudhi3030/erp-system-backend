@@ -21,5 +21,6 @@ public class BasicEntity {
 
     private LocalDateTime modifiedAt = LocalDateTime.now();
 
+    @org.springframework.data.relational.core.mapping.Column("user_id")
     private UUID userId;
 }

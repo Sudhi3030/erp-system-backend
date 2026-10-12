@@ -4,6 +4,7 @@ import com.erp.system.constants.MessageKeyConstants;
 import com.erp.system.exception.BadRequestException;
 import com.erp.system.exception.ResourceNotFoundException;
 import com.erp.system.mapper.PatientMapper;
+import com.erp.system.payload.request.BaseRequest;
 import com.erp.system.payload.request.CreatePatientRequest;
 import com.erp.system.payload.request.UpdatePatientRequest;
 import com.erp.system.payload.response.ApiGetResponse;
@@ -45,23 +46,20 @@ public class PatientServiceImpl implements PatientService {
     private final PatientCustomRepository patientCustomRepository;
 
     @Override
-    public Mono<ApiGetResponse> getAllPatients(String search, int page, int size) {
+    public Mono<ApiGetResponse> getAllPatients(BaseRequest baseRequest) {
         return ReactiveSecurityContextHolder.getContext()
                 .map(SecurityContext::getAuthentication)
                 .flatMap(authentication -> {
                     boolean isAdmin = authentication.getAuthorities().stream()
                             .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
                     if (isAdmin) {
-                        return patientCustomRepository.getPatientList(search, page, size, null);
+                        baseRequest.setUserId(null);
+                        return patientCustomRepository.getPatientList(baseRequest, null);
                     } else {
-                        String email = authentication.getName();
-                        return userRepository.findByEmail(email)
-                                .flatMap(user -> doctorRepository.findByUserId(user.getId()))
-                                .flatMap(doctor -> patientCustomRepository.getPatientList(search, page, size, doctor.getUuid()))
-                                .switchIfEmpty(patientCustomRepository.getPatientList(search, page, size, null));
+                        return patientCustomRepository.getPatientList(baseRequest, null);
                     }
                 })
-                .switchIfEmpty(patientCustomRepository.getPatientList(search, page, size, null))
+                .switchIfEmpty(patientCustomRepository.getPatientList(baseRequest, null))
                 .map(pageData -> {
                     pageData.getContent().forEach(patient -> {
                         patient.setAge(calculateAge(patient.getDateOfBirth()));
@@ -115,8 +113,10 @@ public class PatientServiceImpl implements PatientService {
                             .defaultIfEmpty(prefix + "01")
                             .flatMap(generatedIdNumber -> {
                                 PatientEntity patient = patientMapper.toEntity(request);
+                                patient.setUserId(request.getUserId());
                                 patient.setIdNumber(generatedIdNumber);
                                 patient.setRegistrationDate(today);
+                                patient.setUserId(request.getUserId());
                                 patient.setAge(calculateAge(request.getDateOfBirth()));
                                 patient.setActive(true);
                                 patient.setIsDelete(false);
@@ -140,6 +140,7 @@ public class PatientServiceImpl implements PatientService {
                                                     java.util.List<FollowUpEntity> followUps = new java.util.ArrayList<>();
                                                     for (int i = 1; i <= savedPatient.getNumberOfSessions(); i++) {
                                                         FollowUpEntity followUp = new FollowUpEntity();
+                                                        followUp.setUserId(request.getUserId());
                                                         followUp.setDueDate(baseDate.plusDays((long) i * interval));
                                                         followUp.setPatientId(savedPatient.getUuid());
                                                         followUp.setPatientName(savedPatient.getName());
@@ -173,6 +174,7 @@ public class PatientServiceImpl implements PatientService {
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.PATIENT_NOT_FOUND)))
                 .flatMap(existingPatient -> {
                     patientMapper.updateEntityFromRequest(request, existingPatient);
+                    existingPatient.setUserId(request.getUserId());
                     existingPatient.setAge(calculateAge(request.getDateOfBirth()));
                     existingPatient.setModifiedAt(LocalDateTime.now());
                     return patientRepository.save(existingPatient);

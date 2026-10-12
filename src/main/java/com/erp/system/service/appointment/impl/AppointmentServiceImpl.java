@@ -46,6 +46,7 @@ public class AppointmentServiceImpl implements AppointmentService {
                         return Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND));
                     }
                     AppointmentEntity appointment = appointmentMapper.toEntity(request);
+                    appointment.setUserId(request.getUserId());
                     appointment.setStatus(AppointmentStatus.SCHEDULED);
                     appointment.setActive(true);
                     appointment.setIsDelete(false);
@@ -70,6 +71,7 @@ public class AppointmentServiceImpl implements AppointmentService {
                                 return Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND));
                             }
                             appointmentMapper.updateEntityFromRequest(request, existingAppointment);
+                            existingAppointment.setUserId(request.getUserId());
                             existingAppointment.setModifiedAt(LocalDateTime.now());
                             return appointmentRepository.save(existingAppointment);
                         })

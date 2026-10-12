@@ -58,6 +58,7 @@ public class TaskServiceImpl implements TaskService {
     @Override
     public Mono<ApiResponse> createTask(CreateTaskRequest request) {
         TaskEntity task = taskMapper.toEntity(request);
+        task.setUserId(request.getUserId());
         if (task.getPriority() == null || task.getPriority().trim().isEmpty()) {
             task.setPriority("Medium");
         }
@@ -84,6 +85,7 @@ public class TaskServiceImpl implements TaskService {
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.TASK_NOT_FOUND)))
                 .flatMap(existingTask -> {
                     taskMapper.updateEntityFromRequest(request, existingTask);
+                    existingTask.setUserId(request.getUserId());
                     existingTask.setModifiedAt(LocalDateTime.now());
                     return taskRepository.save(existingTask);
                 })

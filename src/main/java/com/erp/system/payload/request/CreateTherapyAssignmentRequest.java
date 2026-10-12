@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -23,6 +24,10 @@ public class CreateTherapyAssignmentRequest {
     private String assignmentType; // 'Standalone' or 'Package'
 
     private UUID therapyId;
+
+    private List<UUID> therapyIds;
+
+    private List<TherapyAssignmentItemRequest> items;
 
     private UUID packageId;
 

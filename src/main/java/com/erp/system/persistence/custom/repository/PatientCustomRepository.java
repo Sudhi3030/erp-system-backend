@@ -2,10 +2,13 @@ package com.erp.system.persistence.custom.repository;
 
 import com.erp.system.common.util.ValidateUtil;
 import com.erp.system.constants.EntityConstants;
+import com.erp.system.payload.request.BaseRequest;
 import com.erp.system.payload.response.PatientResponse;
 import com.erp.system.persistence.custom.builder.*;
+import com.erp.system.persistence.custom.constants.JoinType;
 import com.erp.system.persistence.custom.constants.LikeOperator;
 import com.erp.system.persistence.entity.PatientEntity;
+import com.erp.system.persistence.entity.UserEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -30,15 +33,20 @@ public class PatientCustomRepository {
         this.databaseClient = databaseClient;
     }
 
-    public Mono<Page<PatientResponse>> getPatientList(String search, int page, int size, UUID doctorId) {
+    public Mono<Page<PatientResponse>> getPatientList(BaseRequest baseRequest, UUID doctorId) {
         CriteriaBuilder cb = new CriteriaBuilder();
         Root<PatientEntity> patientEntityRoot = cb.from(PatientEntity.class);
+        Root<UserEntity> userEntityRoot = cb.join(UserEntity.class, patientEntityRoot.get(EntityConstants.USER_ID), EntityConstants.ID, JoinType.LEFT_OUTER_JOIN);
 
         List<Predicate> predicates = new ArrayList<>();
         predicates.add(cb.equals(patientEntityRoot.get(EntityConstants.IS_DELETE), false));
 
-        if (!ValidateUtil.isNullEmpty(search)) {
-            String searchTerm = search.toLowerCase();
+        if(!ValidateUtil.isNullEmpty(baseRequest.getUserId())) {
+            predicates.add(cb.equals(userEntityRoot.get(EntityConstants.ID), baseRequest.getUserId()));
+        }
+
+        if (!ValidateUtil.isNullEmpty(baseRequest.getSearchKey())) {
+            String searchTerm = baseRequest.getSearchKey().toLowerCase();
 
             predicates.add(
                     cb.or(
@@ -53,8 +61,8 @@ public class PatientCustomRepository {
             predicates.add(cb.equals(patientEntityRoot.get(EntityConstants.ASSIGNED_DOCTOR), doctorId));
         }
 
-        boolean isPagination = size > 0;
-        Pageable pageable = isPagination ? PageRequest.of(page, size) : Pageable.unpaged();
+        boolean isPagination = baseRequest.getPageSize() > 0;
+        Pageable pageable = isPagination ? PageRequest.of(baseRequest.getPageNo(), baseRequest.getPageSize()) : Pageable.unpaged();
 
         return Flux.just(cb.customQueryBuilder())
                 .doOnNext(customQuery -> customQuery.select(cb.multiSelect(

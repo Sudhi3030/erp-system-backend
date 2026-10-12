@@ -1,196 +1,652 @@
 {
   "info": {
-    "name": "Therapy Assignment API Collection",
-    "description": "Postman collection covering Therapy Assignment & Sessions CRUD endpoints.",
+    "name": "Therapy Assignment & Revenue Generation API",
+    "_postman_id": "b3e94471-a4b5-414b-9e2c-3520b78491c1",
+    "description": "Comprehensive Postman collection for assigning single or multiple therapies / packages to a patient with automated revenue generation (invoices & payments) and real-time revenue analytics for doctors (Today, This Week, This Month).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Assign Standalone Therapy",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"assignmentType\": \"Standalone\",\n  \"therapyId\": \"{{therapyId}}\",\n  \"assignedDate\": \"2026-08-31\"\n}"
+      "name": "0. Authentication",
+      "item": [
+        {
+          "name": "Login Doctor / Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData && jsonData.result && jsonData.result.token) {",
+                  "    pm.collectionVariables.set('jwtToken', jsonData.result.token);",
+                  "    console.log('Saved jwtToken');",
+                  "}",
+                  "if (jsonData && jsonData.result && (jsonData.result.userId || jsonData.result.uuid)) {",
+                  "    pm.collectionVariables.set('doctorId', jsonData.result.userId || jsonData.result.uuid);",
+                  "    console.log('Saved doctorId');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"doctor@aimnaturecure.com\",\n  \"password\": \"Doctor@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticates doctor or admin and automatically saves the JWT token into collection variables."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Lookups & Catalog",
+      "item": [
+        {
+          "name": "Get Therapies Dropdown (Price & Duration)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/therapies/all/dropdown",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "therapies",
+                "all",
+                "dropdown"
+              ]
+            },
+            "description": "Returns list of available therapies including their price and duration, used to populate therapy assignment options."
+          },
+          "response": []
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/therapy-assignments/assign",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "therapy-assignments",
-            "assign"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Assign Pre-defined Package",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"assignmentType\": \"Package\",\n  \"packageId\": \"{{packageId}}\",\n  \"assignedDate\": \"2026-08-31\"\n}"
+        {
+          "name": "Get Pre-defined Packages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/packages/all?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "packages",
+                "all"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Lists all pre-defined bundles/packages available for assignment."
+          },
+          "response": []
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/therapy-assignments/assign",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "therapy-assignments",
-            "assign"
-          ]
+        {
+          "name": "Get Patients List",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pageNo\": 0,\n  \"pageSize\": 10,\n  \"searchKey\": \"\",\n  \"userId\": \"{{doctorId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "all"
+              ]
+            },
+            "description": "Fetches list of patients assigned to doctor or all patients for admin."
+          },
+          "response": []
         }
-      }
+      ]
     },
     {
-      "name": "Get All Therapy Assignments",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/therapy-assignments/all?patientId={{patientId}}&search=Standalone&page=0&size=10",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "therapy-assignments",
-            "all"
-          ],
-          "query": [
-            {
-              "key": "patientId",
-              "value": "{{patientId}}"
+      "name": "2. Therapy Assignment (Multiple & Single)",
+      "item": [
+        {
+          "name": "Assign Multiple Therapies (Custom Sessions & Prices) [REVENUE GENERATING]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"assignmentType\": \"Standalone\",\n  \"items\": [\n    {\n      \"therapyId\": \"{{therapyId1}}\",\n      \"sessions\": 3,\n      \"price\": 500.00\n    },\n    {\n      \"therapyId\": \"{{therapyId2}}\",\n      \"sessions\": 2,\n      \"price\": 750.00\n    }\n  ],\n  \"assignedDate\": \"2026-10-12\",\n  \"userId\": \"{{doctorId}}\"\n}"
             },
-            {
-              "key": "search",
-              "value": "Standalone"
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/therapy-assignments/assign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "therapy-assignments",
+                "assign"
+              ]
             },
-            {
-              "key": "page",
-              "value": "0"
+            "description": "Assigns multiple therapies for a single patient with per-therapy session counts and prices. Total revenue (3*500 + 2*750 = 3000) is automatically calculated, generates sessions, and records a PAID Invoice and Payment attributed to the patient's assigned doctor."
+          },
+          "response": []
+        },
+        {
+          "name": "Assign Multiple Therapies (Simple UUIDs Array)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"assignmentType\": \"Standalone\",\n  \"therapyIds\": [\n    \"{{therapyId1}}\",\n    \"{{therapyId2}}\"\n  ],\n  \"assignedDate\": \"2026-10-12\",\n  \"userId\": \"{{doctorId}}\"\n}"
             },
-            {
-              "key": "size",
-              "value": "10"
-            }
-          ]
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/therapy-assignments/assign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "therapy-assignments",
+                "assign"
+              ]
+            },
+            "description": "Assigns multiple therapies using an array of therapy IDs with default 1 session each."
+          },
+          "response": []
+        },
+        {
+          "name": "Assign Pre-defined Package [REVENUE GENERATING]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"assignmentType\": \"Package\",\n  \"packageId\": \"{{packageId}}\",\n  \"assignedDate\": \"2026-10-12\",\n  \"userId\": \"{{doctorId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/therapy-assignments/assign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "therapy-assignments",
+                "assign"
+              ]
+            },
+            "description": "Assigns a pre-defined bundle/package with fixed package price and generates sessions plus doctor revenue."
+          },
+          "response": []
+        },
+        {
+          "name": "Assign Single Standalone Therapy (Legacy/Backward Compatible)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"assignmentType\": \"Standalone\",\n  \"therapyId\": \"{{therapyId1}}\",\n  \"assignedDate\": \"2026-10-12\",\n  \"userId\": \"{{doctorId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/therapy-assignments/assign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "therapy-assignments",
+                "assign"
+              ]
+            },
+            "description": "Assigns a single standalone therapy."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Therapy Assignments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/therapy-assignments/all?patientId={{patientId}}&page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "therapy-assignments",
+                "all"
+              ],
+              "query": [
+                {
+                  "key": "patientId",
+                  "value": "{{patientId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Lists all therapy assignments made for a patient."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Assignment By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/therapy-assignments/{{assignmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "therapy-assignments",
+                "{{assignmentId}}"
+              ]
+            },
+            "description": "Fetch details of an assignment by its UUID."
+          },
+          "response": []
         }
-      }
+      ]
     },
     {
-      "name": "Get All Therapy Sessions",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/therapy-sessions/all?patientId={{patientId}}&assignmentId={{assignmentId}}&status=Pending&page=0&size=10",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "therapy-sessions",
-            "all"
-          ],
-          "query": [
-            {
-              "key": "patientId",
-              "value": "{{patientId}}"
+      "name": "3. Sessions Tracking",
+      "item": [
+        {
+          "name": "Get Generated Therapy Sessions for Patient",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/therapy-sessions/all?patientId={{patientId}}&page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "therapy-sessions",
+                "all"
+              ],
+              "query": [
+                {
+                  "key": "patientId",
+                  "value": "{{patientId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
             },
-            {
-              "key": "assignmentId",
-              "value": "{{assignmentId}}"
+            "description": "Fetches individual therapy sessions generated from assignments."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Session Status (Completed / Missed / In-Progress)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/therapy-sessions/{{sessionId}}/status?status=Completed&remarks=Completed successfully&date=2026-10-12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "therapy-sessions",
+                "{{sessionId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Completed"
+                },
+                {
+                  "key": "remarks",
+                  "value": "Completed successfully"
+                },
+                {
+                  "key": "date",
+                  "value": "2026-10-12"
+                }
+              ]
             },
-            {
-              "key": "status",
-              "value": "Pending"
-            },
-            {
-              "key": "page",
-              "value": "0"
-            },
-            {
-              "key": "size",
-              "value": "10"
-            }
-          ]
+            "description": "Updates status of a therapy session."
+          },
+          "response": []
         }
-      }
+      ]
     },
     {
-      "name": "Update Therapy Session Status",
-      "request": {
-        "method": "PATCH",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/therapy-sessions/{{sessionId}}/status?status=Completed&remarks=Patient responded very well&date=2026-08-31",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "therapy-sessions",
-            "{{sessionId}}",
-            "status"
-          ],
-          "query": [
-            {
-              "key": "status",
-              "value": "Completed"
+      "name": "4. Revenue Analytics Verification",
+      "item": [
+        {
+          "name": "Doctor Revenue - Today",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/revenue/doctor?doctorId={{doctorId}}&period=today",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "revenue",
+                "doctor"
+              ],
+              "query": [
+                {
+                  "key": "doctorId",
+                  "value": "{{doctorId}}"
+                },
+                {
+                  "key": "period",
+                  "value": "today"
+                }
+              ]
             },
-            {
-              "key": "remarks",
-              "value": "Patient responded very well"
+            "description": "Verify that therapy assignment generated revenue reflects immediately under today's doctor revenue."
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor Revenue - This Week",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/revenue/doctor?doctorId={{doctorId}}&period=this_week",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "revenue",
+                "doctor"
+              ],
+              "query": [
+                {
+                  "key": "doctorId",
+                  "value": "{{doctorId}}"
+                },
+                {
+                  "key": "period",
+                  "value": "this_week"
+                }
+              ]
             },
-            {
-              "key": "date",
-              "value": "2026-08-31"
-            }
-          ]
+            "description": "Doctor's revenue for current week."
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor Revenue - This Month",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/revenue/doctor?doctorId={{doctorId}}&period=this_month",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "revenue",
+                "doctor"
+              ],
+              "query": [
+                {
+                  "key": "doctorId",
+                  "value": "{{doctorId}}"
+                },
+                {
+                  "key": "period",
+                  "value": "this_month"
+                }
+              ]
+            },
+            "description": "Doctor's revenue for current month."
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor Comparison Ranking",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/revenue/comparison?period=month",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "revenue",
+                "comparison"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "month"
+                }
+              ]
+            },
+            "description": "Comparative leaderboard of doctors by total revenue generated."
+          },
+          "response": []
+        },
+        {
+          "name": "Overall Clinic Revenue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/revenue/overall?period=all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "revenue",
+                "overall"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "all"
+                }
+              ]
+            },
+            "description": "Total clinic revenue aggregated across all doctors and assignments."
+          },
+          "response": []
         }
-      }
-    },
-    {
-      "name": "Delete Therapy Assignment",
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/therapy-assignments/{{assignmentId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "therapy-assignments",
-            "{{assignmentId}}"
-          ]
-        }
-      }
+      ]
     }
   ],
   "variable": [
@@ -200,13 +656,28 @@
       "type": "string"
     },
     {
+      "key": "jwtToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "ceafebb6-bcdb-4292-bda5-99bbc59d5584",
+      "type": "string"
+    },
+    {
       "key": "patientId",
       "value": "f5e6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b",
       "type": "string"
     },
     {
-      "key": "therapyId",
+      "key": "therapyId1",
       "value": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "type": "string"
+    },
+    {
+      "key": "therapyId2",
+      "value": "c7d8e9f0-1a2b-3c4d-5e6f-7a8b9c0d1e2f",
       "type": "string"
     },
     {

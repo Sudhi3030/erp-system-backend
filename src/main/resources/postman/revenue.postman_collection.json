@@ -1,0 +1,391 @@
+{
+  "info": {
+    "name": "Revenue API Collection",
+    "description": "Postman collection covering Doctor Revenue, Comparison, and Overall Revenue endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Doctor Revenue - Today",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}",
+            "type": "text",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/revenue/doctor?doctorId={{doctorId}}&period=today",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "revenue",
+            "doctor"
+          ],
+          "query": [
+            {
+              "key": "doctorId",
+              "value": "{{doctorId}}",
+              "description": "Doctor UUID or User ID"
+            },
+            {
+              "key": "period",
+              "value": "today",
+              "description": "Period filter: today"
+            }
+          ]
+        },
+        "description": "Fetch doctor's generated revenue from paid invoices and completed appointments for today."
+      },
+      "response": []
+    },
+    {
+      "name": "Doctor Revenue - This Week",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}",
+            "type": "text",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/revenue/doctor?doctorId={{doctorId}}&period=this_week",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "revenue",
+            "doctor"
+          ],
+          "query": [
+            {
+              "key": "doctorId",
+              "value": "{{doctorId}}",
+              "description": "Doctor UUID or User ID"
+            },
+            {
+              "key": "period",
+              "value": "this_week",
+              "description": "Period filter: this_week or week"
+            }
+          ]
+        },
+        "description": "Fetch doctor's generated revenue from paid invoices and completed appointments for the current week."
+      },
+      "response": []
+    },
+    {
+      "name": "Doctor Revenue - This Month",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}",
+            "type": "text",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/revenue/doctor?doctorId={{doctorId}}&period=this_month",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "revenue",
+            "doctor"
+          ],
+          "query": [
+            {
+              "key": "doctorId",
+              "value": "{{doctorId}}",
+              "description": "Doctor UUID or User ID"
+            },
+            {
+              "key": "period",
+              "value": "this_month",
+              "description": "Period filter: this_month or month"
+            }
+          ]
+        },
+        "description": "Fetch doctor's generated revenue from paid invoices and completed appointments for the current month."
+      },
+      "response": []
+    },
+    {
+      "name": "All Doctors Revenue - Today",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}",
+            "type": "text",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/revenue/doctor?period=today",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "revenue",
+            "doctor"
+          ],
+          "query": [
+            {
+              "key": "period",
+              "value": "today",
+              "description": "Period filter: today"
+            }
+          ]
+        },
+        "description": "Fetch revenue report for all doctors for today."
+      },
+      "response": []
+    },
+    {
+      "name": "All Doctors Revenue - This Week",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}",
+            "type": "text",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/revenue/doctor?period=this_week",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "revenue",
+            "doctor"
+          ],
+          "query": [
+            {
+              "key": "period",
+              "value": "this_week",
+              "description": "Period filter: this_week"
+            }
+          ]
+        },
+        "description": "Fetch revenue report for all doctors for the current week."
+      },
+      "response": []
+    },
+    {
+      "name": "All Doctors Revenue - This Month",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}",
+            "type": "text",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/revenue/doctor?period=this_month",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "revenue",
+            "doctor"
+          ],
+          "query": [
+            {
+              "key": "period",
+              "value": "this_month",
+              "description": "Period filter: this_month"
+            }
+          ]
+        },
+        "description": "Fetch revenue report for all doctors for the current month."
+      },
+      "response": []
+    },
+    {
+      "name": "Doctor Revenue Comparison - Month",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}",
+            "type": "text",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/revenue/comparison?period=month",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "revenue",
+            "comparison"
+          ],
+          "query": [
+            {
+              "key": "period",
+              "value": "month",
+              "description": "Comparison period: month, week, or day"
+            }
+          ]
+        },
+        "description": "Compare all doctors ranked by generated revenue for this month."
+      },
+      "response": []
+    },
+    {
+      "name": "Doctor Revenue Comparison - Week",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}",
+            "type": "text",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/revenue/comparison?period=week",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "revenue",
+            "comparison"
+          ],
+          "query": [
+            {
+              "key": "period",
+              "value": "week",
+              "description": "Comparison period: week"
+            }
+          ]
+        },
+        "description": "Compare all doctors ranked by generated revenue for this week."
+      },
+      "response": []
+    },
+    {
+      "name": "Doctor Revenue Comparison - Today",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}",
+            "type": "text",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/revenue/comparison?period=today",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "revenue",
+            "comparison"
+          ],
+          "query": [
+            {
+              "key": "period",
+              "value": "today",
+              "description": "Comparison period: today"
+            }
+          ]
+        },
+        "description": "Compare all doctors ranked by generated revenue for today."
+      },
+      "response": []
+    },
+    {
+      "name": "Overall Revenue Summary",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}",
+            "type": "text",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/revenue/overall?period=all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "revenue",
+            "overall"
+          ],
+          "query": [
+            {
+              "key": "period",
+              "value": "all",
+              "description": "all, month, week, or today"
+            }
+          ]
+        },
+        "description": "Get total overall clinic revenue across all doctors."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8088",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "ceafebb6-bcdb-4292-bda5-99bbc59d5584",
+      "type": "string"
+    },
+    {
+      "key": "jwtToken",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

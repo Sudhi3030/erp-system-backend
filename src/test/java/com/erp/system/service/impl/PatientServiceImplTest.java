@@ -86,10 +86,15 @@ class PatientServiceImplTest {
         org.springframework.data.domain.Page<PatientResponse> page =
                 new org.springframework.data.domain.PageImpl<>(List.of(patientResponse), org.springframework.data.domain.PageRequest.of(0, 10), 1L);
 
-        Mockito.when(patientCustomRepository.getPatientList(any(), Mockito.anyInt(), Mockito.anyInt()))
+        Mockito.when(patientCustomRepository.getPatientList(any(), any()))
                 .thenReturn(Mono.just(page));
 
-        StepVerifier.create(patientService.getAllPatients("John", 0, 10))
+        com.erp.system.payload.request.BaseRequest baseRequest = new com.erp.system.payload.request.BaseRequest();
+        baseRequest.setSearchKey("John");
+        baseRequest.setPageNo(0);
+        baseRequest.setPageSize(10);
+
+        StepVerifier.create(patientService.getAllPatients(baseRequest))
                 .assertNext(response -> {
                     assertNotNull(response);
                     assertNotNull(response.getResult());

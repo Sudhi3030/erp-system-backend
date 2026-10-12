@@ -32,6 +32,7 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final com.erp.system.persistence.repository.DoctorRepository doctorRepository;
     private final RolesRepository rolesRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
@@ -170,21 +171,48 @@ public class UserServiceImpl implements UserService {
 
     private Mono<UserEntity> performUpdate(UserEntity existingUser, UpdateUserRequest request) {
         userMapper.updateEntityFromRequest(request, existingUser);
+        
+        // Helper to update doctor entity if applicable
+        reactor.core.publisher.Mono<UserEntity> saveWithDoctorUpdate = userRepository.save(existingUser)
+            .flatMap(savedUser -> {
+                if (savedUser.getRoleId() != null) {
+                    return rolesRepository.findById(savedUser.getRoleId())
+                        .map(RolesEntity::getRoleName)
+                        .defaultIfEmpty("USER")
+                        .flatMap(roleName -> {
+                            if ("DOCTOR".equalsIgnoreCase(roleName)) {
+                                return doctorRepository.findByUserId(savedUser.getId())
+                                    .flatMap(doctor -> {
+                                        if (request.getAddress() != null) doctor.setAddress1(request.getAddress());
+                                        if (request.getSpeciality() != null) doctor.setSpeciality(request.getSpeciality());
+                                        if (request.getAbout() != null) doctor.setAbout(request.getAbout());
+                                        if (request.getName() != null) doctor.setName(request.getName());
+                                        if (request.getPhone() != null) doctor.setPhone(request.getPhone());
+                                        return doctorRepository.save(doctor);
+                                    })
+                                    .thenReturn(savedUser);
+                            }
+                            return reactor.core.publisher.Mono.just(savedUser);
+                        });
+                }
+                return reactor.core.publisher.Mono.just(savedUser);
+            });
+
         if (request.getRoleId() != null) {
             existingUser.setRoleId(request.getRoleId());
             existingUser.setUpdatedAt(LocalDateTime.now());
-            return userRepository.save(existingUser);
+            return saveWithDoctorUpdate;
         } else if (request.getRoleName() != null && !request.getRoleName().isBlank()) {
             return rolesRepository.findByRoleNameIgnoreCaseAndIsDeleteFalse(request.getRoleName().trim())
                     .map(RolesEntity::getUuid)
                     .flatMap(roleId -> {
                         existingUser.setRoleId(roleId);
                         existingUser.setUpdatedAt(LocalDateTime.now());
-                        return userRepository.save(existingUser);
+                        return saveWithDoctorUpdate;
                     })
                     .switchIfEmpty(Mono.defer(() -> {
                         existingUser.setUpdatedAt(LocalDateTime.now());
-                        return userRepository.save(existingUser);
+                        return saveWithDoctorUpdate;
                     }));
         } else if (request.getRole() != null) {
             return rolesRepository.findByRoleNameIgnoreCaseAndIsDeleteFalse(request.getRole().name())
@@ -192,15 +220,15 @@ public class UserServiceImpl implements UserService {
                     .flatMap(roleId -> {
                         existingUser.setRoleId(roleId);
                         existingUser.setUpdatedAt(LocalDateTime.now());
-                        return userRepository.save(existingUser);
+                        return saveWithDoctorUpdate;
                     })
                     .switchIfEmpty(Mono.defer(() -> {
                         existingUser.setUpdatedAt(LocalDateTime.now());
-                        return userRepository.save(existingUser);
+                        return saveWithDoctorUpdate;
                     }));
         }
         existingUser.setUpdatedAt(LocalDateTime.now());
-        return userRepository.save(existingUser);
+        return saveWithDoctorUpdate;
     }
 
     @Override

@@ -57,6 +57,12 @@ class TherapyAssignmentServiceImplTest {
     @MockBean
     private PackageTherapyRepository packageTherapyRepository;
 
+    @MockBean
+    private InvoiceRepository invoiceRepository;
+
+    @MockBean
+    private PaymentRepository paymentRepository;
+
     private TherapyAssignmentEntity assignmentEntity;
     private TherapySessionEntity sessionEntity;
     private PatientEntity patientEntity;
@@ -120,6 +126,12 @@ class TherapyAssignmentServiceImplTest {
         packageTherapyEntity.setTherapyId(therapyId);
         packageTherapyEntity.setQuantity(3);
         packageTherapyEntity.setIsDelete(false);
+
+        Mockito.when(invoiceRepository.save(any(InvoiceEntity.class)))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+        Mockito.when(paymentRepository.save(any(PaymentEntity.class)))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
     }
 
     @Test

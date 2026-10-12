@@ -13,4 +13,6 @@ import java.util.UUID;
 public class TherapyDropdownResponse {
     private UUID uuid;
     private String name;
+    private java.math.BigDecimal price;
+    private Integer duration;
 }
