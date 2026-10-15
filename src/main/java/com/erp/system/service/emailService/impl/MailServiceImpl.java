@@ -36,6 +36,17 @@ public class MailServiceImpl implements MailService {
     @org.springframework.beans.factory.annotation.Value("${spring.mail.username:noreply@erp-systems.com}")
     private String fromEmail;
 
+    @org.springframework.beans.factory.annotation.Value("${app.base-url:https://aim-nature-cure.vercel.app/}")
+    private String baseUrl;
+
+    private String getCleanBaseUrl() {
+        if (baseUrl == null || baseUrl.trim().isEmpty()) {
+            return "https://aim-nature-cure.vercel.app";
+        }
+        String trimmed = baseUrl.trim();
+        return trimmed.endsWith("/") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
+    }
+
     @Override
     public Mono<Void> sendEmail(String toEmail, String subject, String body) {
         return Mono.fromRunnable(() -> {
@@ -60,7 +71,7 @@ public class MailServiceImpl implements MailService {
 
     @Override
     public Mono<Void> sendPasswordResetEmail(String toEmail, String token) {
-        String resetUrl = "http://localhost:3000/reset-password?token=" + token;
+        String resetUrl = getCleanBaseUrl() + "/reset-password?token=" + token;
         String subject = "Password Reset Request";
         String body = "Click the following link to reset your password:\n" + resetUrl;
         return sendEmail(toEmail, subject, body);
@@ -146,13 +157,14 @@ public class MailServiceImpl implements MailService {
     @Override
     public Mono<Void> sendUserWelcomeEmail(String toEmail, String name, String roleName, String password) {
         return Mono.fromRunnable(() -> {
+            String loginUrl = getCleanBaseUrl() + "/login";
             try {
                 Map<String, Object> variables = new java.util.HashMap<>();
                 variables.put("name", name != null ? name : "User");
                 variables.put("email", toEmail);
                 variables.put("role", roleName != null ? roleName : "Staff");
                 variables.put("password", password != null ? password : "Set by Administrator");
-                variables.put("loginUrl", "http://localhost:3000/login");
+                variables.put("loginUrl", loginUrl);
 
                 String htmlContent = renderTemplate("user-welcome", variables);
 
@@ -178,7 +190,7 @@ public class MailServiceImpl implements MailService {
                         "Email: " + toEmail + "\n" +
                         "Role: " + (roleName != null ? roleName : "Staff") + "\n" +
                         "Password: " + (password != null ? password : "Set by Administrator") + "\n\n" +
-                        "Please login at http://localhost:3000/login and change your password.\n\n" +
+                        "Please login at " + loginUrl + " and change your password.\n\n" +
                         "Regards,\nERP Administration Team";
                 if (mailSender != null) {
                     try {
