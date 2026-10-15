@@ -1,0 +1,262 @@
+{
+  "info": {
+    "name": "Social Submission API Collection",
+    "description": "Postman collection covering Doctor Social Content Submissions, Review, Resubmit and CRUD endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get All Submissions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/social-submissions/all?search=&status=&contentType=&page=0&size=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "social-submissions",
+            "all"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": ""
+            },
+            {
+              "key": "status",
+              "value": ""
+            },
+            {
+              "key": "contentType",
+              "value": ""
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Submission By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/social-submissions/{{submissionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "social-submissions",
+            "{{submissionId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Submissions By Doctor ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/social-submissions/doctor/{{doctorId}}?search=&status=&page=0&size=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "social-submissions",
+            "doctor",
+            "{{doctorId}}"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": ""
+            },
+            {
+              "key": "status",
+              "value": ""
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create Social Submission",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"contentType\": \"Article\",\n  \"title\": \"Benefits of Ayurveda\",\n  \"description\": \"Comprehensive guide on how ayurvedic nutrition improves overall vitality.\",\n  \"contentCaption\": \"Discover how ancient wisdom blends with modern wellness in our latest feature on ayurvedic healing! #Ayurveda #Wellness #Health\",\n  \"urlLink\": \"https://example.com/article/ayurveda-benefits\",\n  \"linkDescription\": \"Reference article detailing clinical research on herbal remedies and gut health.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/social-submissions/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "social-submissions",
+            "create"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Update Social Submission",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"uuid\": \"{{submissionId}}\",\n  \"contentType\": \"Article\",\n  \"title\": \"Benefits of Ayurveda (Updated)\",\n  \"description\": \"Updated guide covering diet and stress relief practices.\",\n  \"contentCaption\": \"Updated caption with more tips on holistic wellness and natural recovery. #HolisticHealth\",\n  \"urlLink\": \"https://example.com/article/ayurveda-benefits-v2\",\n  \"linkDescription\": \"Updated clinical reference link.\",\n  \"active\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/social-submissions/update",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "social-submissions",
+            "update"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Resubmit Social Submission",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Acupuncture Myths Busted (Revised)\",\n  \"description\": \"Revised article addressing all feedback from previous review.\",\n  \"contentCaption\": \"Here are the top facts you need to know about acupuncture therapy! #Acupuncture #NaturalHealing\",\n  \"urlLink\": \"https://example.com/acupuncture-myths-revised\",\n  \"linkDescription\": \"Updated references and verified clinical citations.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/social-submissions/{{submissionId}}/resubmit",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "social-submissions",
+            "{{submissionId}}",
+            "resubmit"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Review Social Submission (Approve / Reject)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Approved\",\n  \"rejectionReason\": null,\n  \"reviewedBy\": \"{{adminId}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/social-submissions/{{submissionId}}/review",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "social-submissions",
+            "{{submissionId}}",
+            "review"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Delete Social Submission",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/social-submissions/{{submissionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "social-submissions",
+            "{{submissionId}}"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8088",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e",
+      "type": "string"
+    },
+    {
+      "key": "adminId",
+      "value": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "type": "string"
+    },
+    {
+      "key": "submissionId",
+      "value": "e5f6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b",
+      "type": "string"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome to ERP System</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            background-color: #ffffff;
+            margin: auto;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 15px;
+        }
+        .header h2 {
+            color: #1e3a8a;
+            margin: 0;
+            font-size: 24px;
+        }
+        .content {
+            margin-top: 20px;
+            color: #334155;
+            line-height: 1.6;
+        }
+        .welcome-badge {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 12px 16px;
+            margin: 15px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .details {
+            margin: 20px 0;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .details table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .details td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .details tr:last-child td {
+            border-bottom: none;
+        }
+        .label {
+            font-weight: bold;
+            color: #475569;
+            width: 35%;
+        }
+        .value {
+            color: #0f172a;
+        }
+        .btn-container {
+            text-align: center;
+            margin: 25px 0;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #2563eb;
+            color: #ffffff !important;
+            padding: 12px 28px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .security-note {
+            background-color: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #92400e;
+            margin: 15px 0;
+        }
+        .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #64748b;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>ERP System</h2>
+    </div>
+
+    <div class="content">
+        <p>Dear <strong>${name}</strong>,</p>
+
+        <div class="welcome-badge">
+            Your user account has been successfully created in the ERP System.
+        </div>
+
+        <p>Below are your account login credentials and details:</p>
+
+        <div class="details">
+            <table>
+                <tr>
+                    <td class="label">Email / Username</td>
+                    <td class="value"><strong>${email}</strong></td>
+                </tr>
+                <tr>
+                    <td class="label">Assigned Role</td>
+                    <td class="value">${role}</td>
+                </tr>
+                <tr>
+                    <td class="label">Password</td>
+                    <td class="value"><code>${password}</code></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="security-note">
+            <strong>Security Notice:</strong> Please change your temporary password after logging in for the first time.
+        </div>
+
+        <div class="btn-container">
+            <a href="${loginUrl}" class="btn">Login to ERP System</a>
+        </div>
+
+        <p>
+            If you have any questions or require assistance, please contact your system administrator.
+        </p>
+
+        <p>
+            Warm regards,<br>
+            <strong>ERP Administration Team</strong>
+        </p>
+    </div>
+
+    <div class="footer">
+        © 2025 ERP System. All rights reserved.
+    </div>
+</div>
+
+</body>
+</html>

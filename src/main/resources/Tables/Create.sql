@@ -1,1211 +1,335 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
-CREATE TABLE IF NOT EXISTS pets (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_id UUID NOT NULL,
-    pet_name VARCHAR(255),
-    breed_name VARCHAR(255),
-    weight VARCHAR(50),
-    gender VARCHAR(20),
-    date_of_birth VARCHAR(50),
-    price DECIMAL(19, 2),
-    certified BOOLEAN,
-    vaccinated BOOLEAN,
-    owner_name VARCHAR(255),
-    phone_number VARCHAR(20),
-    transportation BOOLEAN DEFAULT FALSE,
-    description TEXT,
-    listing_type VARCHAR(50),
-    status BOOLEAN,
-    category VARCHAR(50),
-    availability VARCHAR(50),
-    proven BOOLEAN DEFAULT FALSE,
+CREATE TABLE IF NOT EXISTS roles (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    role_name VARCHAR(255) NOT NULL UNIQUE,
+    description VARCHAR(255),
 
-    -- from BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-CREATE TABLE IF NOT EXISTS image_documents (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    user_id UUID ,
-    user_profile_id UUID,
-
-    pet_id UUID,
-    kennel_id UUID,
-    kennel_name VARCHAR(255),
-
-    hospital_id UUID,
-    boarding_service_id UUID,
-    grooming_id UUID,
-    walking_service_id UUID,
-    trainer_id UUID,
-
-    adoption_id UUID,
-    document_id UUID,
-    transport_id UUID,
-    agency_transport_id UUID,
-    dog_show_event_id UUID,
-    dog_show_id UUID,
-
-    image_path VARCHAR(500),
-    type VARCHAR(100),
-    file_name VARCHAR(255),
-
-    -- Common fields (BasicEntity)
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
     created_by UUID,
     modified_by UUID,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS adoption (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_id UUID NOT NULL,
-    -- Pet Information
-    breed VARCHAR(255),
-    gender VARCHAR(20),
-    age VARCHAR(50),
-    pet_location VARCHAR(255),
-    reason TEXT,
-    -- Person Details
-    full_name VARCHAR(255),
-    phone_number VARCHAR(20),
-    location VARCHAR(255),
-    -- from BasicEntity
-        active BOOLEAN DEFAULT TRUE,
-        is_delete BOOLEAN DEFAULT FALSE,
-        created_by UUID,
-        modified_by UUID,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+CREATE TABLE IF NOT EXISTS screens (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    screen_name VARCHAR(255) NOT NULL UNIQUE,
+    description VARCHAR(255),
 
-
-
-CREATE TABLE kennel (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_id UUID NOT NULL,
-    kennel_name VARCHAR(255) NOT NULL,
-    owner_name VARCHAR(255) NOT NULL,
-    phone_number VARCHAR(20) NOT NULL,
-    location VARCHAR(255) NOT NULL,
-    description TEXT NOT NULL,
-    active BOOLEAN DEFAULT TRUE ,
-    is_delete BOOLEAN DEFAULT FALSE ,
-    created_by UUID ,
-    modified_by UUID ,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE IF NOT EXISTS kennel_media (
-    uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    kennel_id UUID NOT NULL,
-    kennel_name VARCHAR(255),
-    image_key VARCHAR(255) NOT NULL,
-    is_certificate BOOLEAN DEFAULT FALSE,
-    is_banner BOOLEAN DEFAULT FALSE,
-    is_gallery BOOLEAN DEFAULT FALSE,
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
     created_by UUID,
     modified_by UUID,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS permissions (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    permission_name VARCHAR(255) NOT NULL,
+    screen_id UUID REFERENCES screens(uuid) ON DELETE CASCADE,
+    description VARCHAR(255),
+    role_id UUID REFERENCES roles(uuid) ON DELETE CASCADE,
 
-CREATE TABLE IF NOT EXISTS kennel_service (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    user_id UUID,
-    kennel_id UUID,
-
-    service_name VARCHAR(255) NOT NULL,
-    service_type VARCHAR(50),
-
-    hospital_id UUID,
-    grooming_id UUID,
-    walking_service_id UUID,
-    transport_id UUID,
-
-    duration_minutes INTEGER  CHECK (duration_minutes > 0),
-
-    price DECIMAL(10, 2) ,
-
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_by UUID,
-    modified_by UUID,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-CREATE TABLE IF NOT EXISTS kennel_timings (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    kennel_id UUID,
-    user_id UUID,
-    hospital_id UUID,
-    grooming_id UUID,
-    walking_service_id UUID,
-    boarding_service_id UUID,
-    trainer_id UUID,
-    transport_id UUID,
-    agency_transport_id UUID,
-
-    -- Days: 1 = Monday, 7 = Sunday
-    start_day SMALLINT,
-    end_day SMALLINT,
-
-    start_time TIME NOT NULL,
-    end_time TIME NOT NULL,
-
-    -- Weekly holidays (array of days)
-    weekly_holidays SMALLINT[],
-
-    -- Common fields (BasicEntity)
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
     created_by UUID,
     modified_by UUID,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS role_permissions_mapping (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    role_id UUID NOT NULL REFERENCES roles(uuid) ON DELETE CASCADE,
+    permission_id UUID NOT NULL REFERENCES permissions(uuid) ON DELETE CASCADE,
 
-
-CREATE TABLE IF NOT EXISTS grooming (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    user_id UUID NOT NULL,
-    kennel_id UUID,
-
-    shop_name VARCHAR(255),
-    owner_name VARCHAR(255),
-    shop_address VARCHAR(255),
-
-    max_price BIGINT,
-    min_price BIGINT,
-    price BIGINT,
-
-    phone_number VARCHAR(20),
-    email_address VARCHAR(255),
-
-
-    description TEXT,
-    contact_person VARCHAR(255),
-
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_by UUID,
-    modified_by UUID,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS my_pet (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    user_id UUID,
-    kennel_id UUID,
-
-    pet_name VARCHAR(255),
-    breed VARCHAR(255),
-    gender VARCHAR(20),
-    date_of_birth VARCHAR(50),
-
-    weight VARCHAR(50),
-    color VARCHAR(50),
-
-    description TEXT,
-    behavior TEXT,
-
-    microchip VARCHAR(100),
-
-    owner_name VARCHAR(255),
-    contact_number VARCHAR(50),
-
-    is_certified BOOLEAN DEFAULT FALSE,
-
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_by UUID,
-    modified_by UUID,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE IF NOT EXISTS pet_media (
-    uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-
-    pet_id UUID NOT NULL,
-    pet_name VARCHAR(255),
-
-    image_key VARCHAR(255) NOT NULL,
-
-    is_certificate BOOLEAN,
-    is_pet_image BOOLEAN,
-    is_gallery BOOLEAN,
-    is_kennel BOOLEAN DEFAULT FALSE,
-
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_by UUID,
-    modified_by UUID,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-CREATE TABLE IF NOT EXISTS pet_scheduler (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    pet_id UUID NOT NULL,
-    schedule_title VARCHAR(255) NOT NULL,
-    reminder_date DATE NOT NULL,
-    description TEXT,
-    email VARCHAR(255) NOT NULL,
-    email_sent BOOLEAN DEFAULT FALSE,
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
     created_by UUID,
     modified_by UUID,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
-
-
-
 
 CREATE TABLE IF NOT EXISTS users (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_name VARCHAR(255),
-    email VARCHAR(255),
-    phone_number VARCHAR(20),
-    otp_verified BOOLEAN,
-    sign_up_verified BOOLEAN DEFAULT FALSE,
-
-    -- BasicEntity fields
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS otp (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    otp_code VARCHAR(10) NOT NULL,
-    otp_expiry TIMESTAMP,
-    otp_verified BOOLEAN DEFAULT FALSE,
-    user_id UUID NOT NULL,
-
-    -- From BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE  IF NOT EXISTS roles (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    role_name VARCHAR(255) NOT NULL,
-    description TEXT,
-    default_role BOOLEAN DEFAULT FALSE,
-
-    -- From BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE  IF NOT EXISTS permissions (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    permission_name VARCHAR(255) NOT NULL,
-    module_id UUID,
-    module_name VARCHAR(255),
-    screen_id UUID,
-    screen_name VARCHAR(255),
-    submodule_name VARCHAR(255),
-    description TEXT,
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE
-);
-
-CREATE TABLE  IF NOT EXISTS screens (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    screen_name VARCHAR(255) NOT NULL,
-    description TEXT,
-    submodule_name VARCHAR(255),
-    module_id UUID,
-    module_name VARCHAR(255),
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE
-);
-
-CREATE TABLE  IF NOT EXISTS modules (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    module_name VARCHAR(255) NOT NULL,
-    description TEXT,
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE
-);
-
-CREATE TABLE  IF NOT EXISTS roles_and_permissions (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    role_id UUID NOT NULL,
-    role_name VARCHAR(255),
-    permission_id UUID NOT NULL,
-    permission_name VARCHAR(255),
-    screen_id UUID,
-    screen_name VARCHAR(255),
-    submodule_name VARCHAR(255),
-    module_name VARCHAR(255),
-    module_id UUID,
-
-    -- From BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE  IF NOT EXISTS user_role (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    role_id UUID NOT NULL,
-    role_name VARCHAR(255),
-    user_id UUID NOT NULL,
-    user_name VARCHAR(255),
-    login_role BOOLEAN,
-
-    -- from BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE IF NOT EXISTS jwt_tokens (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_id UUID NOT NULL,
-    token TEXT NOT NULL,
-    refresh_token TEXT NOT NULL,
-    token_expiry TIMESTAMP,
-    refresh_token_expiry TIMESTAMP,
-    is_revoked BOOLEAN DEFAULT FALSE,
-    token_type VARCHAR(50),
-
-    -- From BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE IF NOT EXISTS vaccination (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_id UUID,
-    pet_id UUID NOT NULL,
-    kennel_id UUID,
-
-    -- Vaccination Information
-    vaccine_name VARCHAR(255) NOT NULL,
-    taken_date DATE,
-    next_due_date DATE,
-    description TEXT,
-
-    -- Medical Information
-    medical_issue TEXT,
-    medicines TEXT,
-
-    -- Contact Information
-    email VARCHAR(255),
-    email_sent BOOLEAN DEFAULT FALSE,
-
-    -- from BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-CREATE TABLE agency_transport_service (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    user_id UUID NOT NULL,
-
-    transport_name VARCHAR(150) NOT NULL,
-    vehicle_type VARCHAR(100) NOT NULL,
-    capacity INT NOT NULL CHECK (capacity > 0),
-
-    description TEXT,
-    contact_person VARCHAR(150),
-
-    pricing_type VARCHAR(20) NOT NULL ,
-
-    email VARCHAR(150),
-    phone_number VARCHAR(20),
-    duration VARCHAR(100),
-
-
-    fixed_price NUMERIC(10,2),
-
-    start_location VARCHAR(150),
-    end_location VARCHAR(150),
-    start_boarding_point varchar(150) NULL,
-    end_boarding_point varchar(150) NULL,
-
-     active BOOLEAN DEFAULT TRUE,
-     is_delete BOOLEAN DEFAULT FALSE,
-     created_by UUID,
-     modified_by UUID,
-     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-CREATE TABLE IF NOT EXISTS agency_transport_stop (
-    uuid UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-
-    agency_transport_id UUID NOT NULL,
-
-    stop_name VARCHAR(150) NOT NULL,
-    stop_order INT NOT NULL,
-    stop_price NUMERIC(10,2) NOT NULL,
-
-    duration_time VARCHAR(255),
-
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE agency_transport_specialization (
-    uuid UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-
-    agency_transport_id UUID NOT NULL,
-
-    specialization_name VARCHAR(150) NOT NULL,
-    description TEXT,
-
-    -- Common audit columns
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-
-
-);
-
-CREATE TABLE appointment (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    user_id UUID NOT NULL,               -- customer who booked
-    shop_id UUID NOT NULL,   -- grooming / kennel / hospital / etc
-    shop_name VARCHAR(255) NOT NULL,
-
-    booking_date DATE NOT NULL,
-
-    start_time TIME NOT NULL,
-    end_time TIME NOT NULL,
-    duration_minutes INT NOT NULL,
-    service_start_time TIME NOT NULL,
-    service_end_time TIME NOT NULL,
-
-    booked BOOLEAN DEFAULT FALSE,          -- true = confirmed, false = cancelled
-    pending BOOLEAN DEFAULT TRUE,
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_by UUID,
-    modified_by UUID,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-CREATE TABLE appointment_service (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    appointment_id UUID NOT NULL,      -- FK to appointment
-    service_id UUID NOT NULL,          -- original service UUID
-
-    service_name VARCHAR(255) NOT NULL,
-    service_duration_minutes INT NOT NULL,
-    service_price NUMERIC(10,2) NOT NULL,
-
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_by UUID,
-    modified_by UUID,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-
-
-);
-
-
-
-CREATE TABLE appointment_payment (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    user_id UUID,
-    appointment_id UUID,
-    shop_id UUID,
-
-    total_payment NUMERIC(10, 2),
-
-    payed BOOLEAN DEFAULT TRUE,
-    failed BOOLEAN DEFAULT FALSE,
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-CREATE TABLE IF NOT EXISTS booking_manager (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    user_id UUID NOT NULL,               -- user who made the booking
-    shop_owner_id UUID NOT NULL,            -- shop owner user id
-    shop_id UUID NOT NUll,
-    name VARCHAR(255) NOT NULL,             -- user name
-    appointment_id UUID NOT  NULL,
-
-    booking_date DATE NOT NULL,             -- booking date
-    booking_time TIME NOT NULL,             -- booking time
-
-    location VARCHAR(255),                  -- service location
-    shop_name VARCHAR(255) NOT NULL,
-    service_name VARCHAR(255) NOT NULL,     -- name of the service
-    service_type VARCHAR(50),
-    service_id UUID NOT NULL,               -- reference to service
-
-    accepted BOOLEAN DEFAULT FALSE,          -- booking accepted
-    rejected BOOLEAN ,          -- booking rejected
-
-    -- Common audit columns
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE IF NOT EXISTS service_booking (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_id UUID NOT NULL,
-
-    grooming_id UUID,
-    walking_id UUID,
-
-    booking_date DATE NOT NULL,
-    booking_time TIME,
-
-    pickup BOOLEAN,
-    service_id UUID,
-    walker_id UUID,
-    service_price NUMERIC(10,2),
-
-    -- From BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-CREATE TABLE IF NOT EXISTS user_profile (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_id UUID NOT NULL ,         -- link to user
-    full_name VARCHAR(255) NOT NULL,     -- required
-    email VARCHAR(255),                   -- optional
-    address VARCHAR(500),                 -- optional
-
-    -- Common audit columns like BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE boarding_service (
-    uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    center_name VARCHAR(255),
-    location VARCHAR(255),
-    description TEXT,
-    user_id UUID,
-    price DECIMAL(10, 2),
-    capacity INTEGER,
-    unit VARCHAR(50),
-    contact VARCHAR(50),
-    email VARCHAR(255),
-
-   active BOOLEAN default true,
-                  is_delete BOOLEAN default false,
-                  created_by UUID,
-                  modified_by UUID,
-                  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                  modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE boarding_capacity (
-    uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-
-    boarding_id UUID,
-    boarding_name VARCHAR(255),
-
-    appointment_id UUID,
-
-    room_number VARCHAR(50),
-
-    date_start TIMESTAMP,
-    date_end TIMESTAMP,
-
-    booked BOOLEAN DEFAULT false,
-
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    phone VARCHAR(50),
+    password VARCHAR(255) NOT NULL,
+    role_id UUID REFERENCES roles(uuid) ON DELETE SET NULL,
+    photo VARCHAR(255),
     active BOOLEAN DEFAULT true,
-    is_delete BOOLEAN DEFAULT false,
-
-    created_by UUID,
-    modified_by UUID,
+    reset_token VARCHAR(255),
+    reset_token_expiry TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-
-
-CREATE TABLE boarding_amenity (
-        uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    boarding_service_id UUID,
-    service_name VARCHAR(255),
-    description TEXT,
-
-     active BOOLEAN default true,
-                      is_delete BOOLEAN default false,
-                      created_by UUID,
-                      modified_by UUID,
-                      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                      modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-CREATE TABLE dog_show_event (
-    uuid UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-
-    user_id UUID NOT NULL,
-
-    event_name VARCHAR(150) NOT NULL,
-    location VARCHAR(200) NOT NULL,
-    event_date DATE NOT NULL,
-
-    description TEXT,
-
-    -- Basic Fields (Same Pattern)
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE IF NOT EXISTS trainers (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_id UUID NOT NULL,
-
-    trainer_name VARCHAR(255),
-    location VARCHAR(255),
+CREATE TABLE IF NOT EXISTS doctor (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    speciality VARCHAR(255),
+    degree VARCHAR(255),
     experience VARCHAR(100),
-    about_trainer TEXT,
-
-    phone_number VARCHAR(20),
-    email VARCHAR(255),
-    is_certified BOOLEAN DEFAULT FALSE,
-
-    -- Training levels
-    basic BOOLEAN DEFAULT FALSE,
-    intermediate BOOLEAN DEFAULT FALSE,
-    advanced BOOLEAN DEFAULT FALSE,
-
-    -- Age groups
-    puppies BOOLEAN DEFAULT FALSE,
-    adult BOOLEAN DEFAULT FALSE,
-    senior BOOLEAN DEFAULT FALSE,
-
-    -- Breed sizes
-    small_breed BOOLEAN DEFAULT FALSE,
-    medium_breed BOOLEAN DEFAULT FALSE,
-    large_breed BOOLEAN DEFAULT FALSE,
-    giant_breed BOOLEAN DEFAULT FALSE,
-
-
-    -- BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-
-CREATE TABLE IF NOT EXISTS trainer_media (
-    uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    trainer_id UUID NOT NULL,
-    trainer_name VARCHAR(255),
-
-    image_key VARCHAR(255) NOT NULL,
-
-    is_certificate BOOLEAN DEFAULT FALSE,
-    is_banner BOOLEAN DEFAULT FALSE,
-    is_profile BOOLEAN DEFAULT FALSE,
-
-
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_by UUID,
-    modified_by UUID,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-CREATE TABLE IF NOT EXISTS trainer_packages (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    trainer_id UUID NOT NULL,
-
-    mode VARCHAR(50),            -- online / offline / both
-    summary TEXT,
-    duration VARCHAR(100),
-
-    online_price DECIMAL(19, 2),
-    offline_price DECIMAL(19, 2),
-
-     -- BasicEntity
-        active BOOLEAN DEFAULT TRUE,
-        is_delete BOOLEAN DEFAULT FALSE,
-        created_by UUID,
-        modified_by UUID,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-
-
-CREATE TABLE IF NOT EXISTS user_documents (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    user_id UUID NOT NULL,
-
-    document_name VARCHAR(255) NOT NULL,
-    document_date DATE NOT NULL,
-
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_by UUID,
-    modified_by UUID,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-
-
-
-
-
-CREATE TABLE walking_service (
-    uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    user_id UUID NOT NULL,
-    service_name VARCHAR(255) NOT NULL,
+    fees NUMERIC(10,2),
+    salary NUMERIC(10,2),
+    address1 VARCHAR(255),
+    address2 VARCHAR(255),
     about TEXT,
-    location VARCHAR(255),
-    pick_up BOOLEAN,
 
+    available BOOLEAN DEFAULT true,
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS patient (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_number VARCHAR(100) UNIQUE,
+    registration_date DATE DEFAULT CURRENT_DATE,
+    name VARCHAR(255) NOT NULL,
     email VARCHAR(255),
     phone_number VARCHAR(20),
+    date_of_birth DATE,
+    gender VARCHAR(50),
+    occupation VARCHAR(255),
+    address TEXT,
+    lead_source VARCHAR(255),
+    assigned_doctor UUID,
+    reasons TEXT,
+    number_of_sessions INTEGER,
+    follow_up_interval INTEGER,
 
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
     created_by UUID,
     modified_by UUID,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE walkers (
-    uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    name VARCHAR(255) NOT NULL,
-    location VARCHAR(255),
-    experience VARCHAR(255),
-    walking_service_id UUID REFERENCES walking_service(uuid),
+CREATE TABLE IF NOT EXISTS appointment (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID NOT NULL REFERENCES patient(uuid) ON DELETE CASCADE,
+    doctor_id UUID NOT NULL REFERENCES doctor(uuid) ON DELETE CASCADE,
+    appointment_date DATE NOT NULL,
+    appointment_time TIME NOT NULL,
+    status VARCHAR(50) NOT NULL DEFAULT 'SCHEDULED',
+    cancel_reason TEXT,
+    delete_reason TEXT,
 
-    active BOOLEAN default true,
-               is_delete BOOLEAN default false,
-               created_by UUID,
-               modified_by UUID,
-               created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-               modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE IF NOT EXISTS breed (
-    id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    description TEXT,
-    group_name VARCHAR(255),
-    active BOOLEAN DEFAULT TRUE,
-    is_popular BOOLEAN DEFAULT FALSE
-);
-
-
-CREATE TABLE IF NOT EXISTS about_dog (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-
-    name VARCHAR(100) NOT NULL,
-    image_path VARCHAR(500),
-    description TEXT,
-    weight VARCHAR(50),
-    lifespan VARCHAR(50),
-    training_level VARCHAR(20),
-
-    overview TEXT,
-    temperament VARCHAR(100),
-    good_with_kids BOOLEAN,
-
-    common_health_issues TEXT,
-    grooming_requirements TEXT,
-    exercise_needs TEXT,
-    training_tips TEXT
-);
-
-
-
-CREATE TABLE pre_book (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    pet_id UUID NOT NULL,
-    user_id UUID NOT NULL,
-    accept BOOLEAN DEFAULT FALSE,
-    reject BOOLEAN DEFAULT FALSE,
-    link_to_list BOOLEAN DEFAULT FALSE,
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
     created_by UUID,
     modified_by UUID,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE subscription_service (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    service_name VARCHAR(255),
-    description TEXT,
-    duration_month VARCHAR(50),
-    price NUMERIC(10, 2),
-    paypal_plan_id VARCHAR(255),
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
+CREATE TABLE IF NOT EXISTS case_sheet (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID NOT NULL REFERENCES patient(uuid),
+    visit_date DATE DEFAULT CURRENT_DATE,
+
+    present_complaints TEXT,
+
+    height NUMERIC(5,2),
+    weight NUMERIC(5,2),
+    blood_pressure VARCHAR(50),
+    heart_rate INTEGER,
+    respiratory_rate INTEGER,
+    temperature NUMERIC(4,1),
+
+    obg_history TEXT,
+
+    appetite VARCHAR(100),
+    sleep VARCHAR(100),
+    bowel VARCHAR(100),
+    micturition VARCHAR(100),
+    thirst VARCHAR(100),
+    addiction VARCHAR(255),
+
+    gpe TEXT,
+    systemic_examination TEXT,
+
+    pulse_lu VARCHAR(255),
+    pulse_li VARCHAR(255),
+    pulse_st VARCHAR(255),
+    pulse_sp VARCHAR(255),
+    pulse_tw VARCHAR(255),
+    pulse_pc VARCHAR(255),
+    pulse_ht VARCHAR(255),
+    pulse_si VARCHAR(255),
+    pulse_liv VARCHAR(255),
+    pulse_gb VARCHAR(255),
+    pulse_ub VARCHAR(255),
+    pulse_kid VARCHAR(255),
+
+    final_diagnosis TEXT,
+    doctor_signature VARCHAR(255),
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
     created_by UUID,
     modified_by UUID,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS user_subscriptions (
-    uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    user_id UUID NOT NULL,
-    service_id UUID NOT NULL,
-    paypal_subscription_id VARCHAR(255),
-    status VARCHAR(50),
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
+CREATE TABLE IF NOT EXISTS therapy (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL UNIQUE,
+    duration INTEGER NOT NULL,
+    price NUMERIC(10,2) NOT NULL,
+    active BOOLEAN NOT NULL DEFAULT true,
+
+    is_delete BOOLEAN DEFAULT false,
     created_by UUID,
     modified_by UUID,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE hospital (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS package (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    package_name VARCHAR(255) NOT NULL UNIQUE,
+    price NUMERIC(10,2) NOT NULL,
+    active BOOLEAN NOT NULL DEFAULT true,
+
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS package_therapy (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    package_id UUID NOT NULL REFERENCES package(uuid) ON DELETE CASCADE,
+    therapy_id UUID NOT NULL REFERENCES therapy(uuid) ON DELETE CASCADE,
+    quantity INTEGER NOT NULL DEFAULT 1,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS follow_ups (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    due_date DATE NOT NULL,
+    patient_id UUID NOT NULL REFERENCES patient(uuid) ON DELETE CASCADE,
+    patient_name VARCHAR(255) NOT NULL,
+    doctor_id UUID REFERENCES users(id),
+    doctor_name VARCHAR(255),
+    type VARCHAR(100),
+    priority VARCHAR(50) DEFAULT 'Medium',
+    status VARCHAR(50) DEFAULT 'Pending',
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE IF NOT EXISTS tasks (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    task_description TEXT NOT NULL,
+    priority VARCHAR(50) NOT NULL DEFAULT 'Medium',
+    status VARCHAR(50) NOT NULL DEFAULT 'Pending',
+    task_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    user_id UUID REFERENCES users(id),
+
+    active BOOLEAN NOT NULL DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS consultation (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID NOT NULL REFERENCES patient(uuid) ON DELETE CASCADE,
+    doctor_id UUID REFERENCES users(id),
+    chief_complaint TEXT NOT NULL,
+    hpi TEXT,
+    observations TEXT NOT NULL,
+    diagnosis VARCHAR(500) NOT NULL,
+    treatment_plan TEXT NOT NULL,
+    
+    follow_up_needed BOOLEAN DEFAULT false,
+    follow_up_date DATE,
+    follow_up_type VARCHAR(100),
+    priority VARCHAR(50),
+    follow_up_notes TEXT,
+    
+    status VARCHAR(50) DEFAULT 'Draft',
+
+    active BOOLEAN NOT NULL DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS therapy_assignment (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID NOT NULL REFERENCES patient(uuid) ON DELETE CASCADE,
+    assignment_type VARCHAR(50) NOT NULL,
+    therapy_id UUID REFERENCES therapy(uuid) ON DELETE SET NULL,
+    package_id UUID REFERENCES package(uuid) ON DELETE SET NULL,
+    assigned_date DATE DEFAULT CURRENT_DATE,
+    status VARCHAR(50) DEFAULT 'Active',
+
+    active BOOLEAN NOT NULL DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS therapy_session (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID NOT NULL REFERENCES patient(uuid) ON DELETE CASCADE,
+    therapy_assignment_id UUID NOT NULL REFERENCES therapy_assignment(uuid) ON DELETE CASCADE,
+    therapy_id UUID NOT NULL REFERENCES therapy(uuid) ON DELETE CASCADE,
+    session_number INTEGER NOT NULL,
+    session_date DATE,
+    status VARCHAR(50) DEFAULT 'Pending',
+    remarks TEXT,
+
+    active BOOLEAN NOT NULL DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID,
-    hospital_name VARCHAR(255),
-    owner_name VARCHAR(255),
-    contact_number VARCHAR(50),
-    location VARCHAR(255),
-    about_us TEXT,
-
-    -- inherited from BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-CREATE TABLE IF NOT EXISTS boarding_appointment_booking (
-    uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_id UUID,
-    shop_id UUID,
-    shop_name VARCHAR(255),
-    from_date TIMESTAMP,
-    to_date TIMESTAMP,
-    number_of_dogs INTEGER,
-    special_instruction TEXT,
-    -- from BasicEntity
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-
-CREATE TABLE meals (
-       uuid UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-       user_id UUID,
-       meal_name VARCHAR(255),
-       price NUMERIC(10, 2),
-       description TEXT,
-
-       active BOOLEAN DEFAULT TRUE,
-       is_delete BOOLEAN DEFAULT FALSE,
-       created_by UUID,
-       modified_by UUID,
-       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-       modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE ingredients (
-       uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-       meal_id UUID NOT NULL,
-       name VARCHAR(255) NOT NULL,
-       description TEXT,
-
-       active BOOLEAN DEFAULT TRUE,
-       is_delete BOOLEAN DEFAULT FALSE,
-
-       created_by UUID,
-       modified_by UUID,
-       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-       modified_at TIMESTAMP
-
-);
-
-CREATE TABLE food_images (
-      uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      user_id UUID,
-      meal_image_id UUID,
-      image_path VARCHAR(500),
-      file_name VARCHAR(255),
-      type VARCHAR(100),
-
-      active BOOLEAN DEFAULT TRUE,
-      is_delete BOOLEAN DEFAULT FALSE,
-
-      created_by UUID,
-      modified_by UUID,
-
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE cart (
-    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL,
-    order_status VARCHAR(50),
-
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_by UUID,
-    modified_by UUID,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE cart_items (
-    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-
-    cart_id UUID NOT NULL,
-    meal_id UUID NOT NULL,
-
-    quantity INT NOT NULL,
-    price NUMERIC(10,2),
-    total_price NUMERIC(10,2),
-
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_by UUID,
-    modified_by UUID,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE trainer_appointments (
-    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-
-    user_id UUID NOT NULL,
-    trainer_id UUID NOT NULL,
-
-    trainer_name VARCHAR(255),
-
-    package_id UUID,
-    training_mode VARCHAR(255),
-    package_duration VARCHAR(100),
-
-    training_start_date DATE,
-
-    breed VARCHAR(255),
-    pet_name VARCHAR(255),
-
-    instruction TEXT,
-
-    price NUMERIC(10,2),
-
-    active BOOLEAN DEFAULT TRUE,
-    is_delete BOOLEAN DEFAULT FALSE,
-
-    created_by UUID,
-    modified_by UUID,
-
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE orders (
-                        uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                        user_id UUID,
-                        address_id UUID,
-                        total_amount NUMERIC(10,2),
-                        status VARCHAR(50),
-                        payment_status VARCHAR(50),
-                        preferred_start_time TIMESTAMP,
-                        preferred_end_time TIMESTAMP,
-                        is_weekly BOOLEAN,
-                        instructions TEXT,
-                        final_amount NUMERIC(10,2),
-                        delivery_charge NUMERIC(10,2),
-                        discount_amount NUMERIC(10,2),
-
-                        active BOOLEAN default true,
-                        is_delete BOOLEAN default false,
-                        created_by UUID,
-                        modified_by UUID,
-                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                        modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE payment (
-                         uuid UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-
-                         user_id UUID NOT NULL,
-                         order_id UUID NOT NULL,
-
-                         amount NUMERIC(10,2) NOT NULL,
-                         payment_status VARCHAR(50),
-                         paypal_order_id VARCHAR(255),
-                         active BOOLEAN default true,
-                         is_delete BOOLEAN default false,
-                         created_by UUID,
-                         modified_by UUID,
-                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                         modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE subscription_coupons (
-    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    subscription_id UUID,
-    coupon_code VARCHAR(100),
-    discount_percentage NUMERIC(5,2),
-    expiry_date TIMESTAMP,
+    title VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    type VARCHAR(100) DEFAULT 'FOLLOW_UP_REMINDER',
+    reference_id UUID,
+    due_date DATE,
+    is_read BOOLEAN DEFAULT false,
 
     active BOOLEAN DEFAULT true,
     is_delete BOOLEAN DEFAULT false,
@@ -1215,37 +339,18 @@ CREATE TABLE subscription_coupons (
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE user_subscription_purchases (
+ALTER TABLE follow_ups ADD COLUMN IF NOT EXISTS doctor_id UUID;
+ALTER TABLE follow_ups ADD COLUMN IF NOT EXISTS doctor_name VARCHAR(255);
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS number_of_sessions INTEGER;
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS follow_up_interval INTEGER;
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS salary NUMERIC(10,2);
+
+CREATE TABLE IF NOT EXISTS incentive_config (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-
-    user_id UUID,
-    subscription_id UUID,
-    plan_id UUID,
-    coupon_id UUID,
-
-    original_price NUMERIC(10,2),
-    discount_amount NUMERIC(10,2),
-    final_price NUMERIC(10,2),
-
-    payment_status VARCHAR(50), -- PENDING, COMPLETED, FAILED
-    purchase_date TIMESTAMP,
-
-    -- Fields from BasicEntity (assumed based on your coupon table)
-    active BOOLEAN DEFAULT true,
-    is_delete BOOLEAN DEFAULT false,
-    created_by UUID,
-    modified_by UUID,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-
-CREATE TABLE subscription_plans (
-    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    subscription_id UUID,
-    plan_name VARCHAR(150),
-    duration_month VARCHAR(50),
-    price NUMERIC(10,2),
+    doctor_id UUID NOT NULL REFERENCES doctor(uuid) ON DELETE CASCADE,
+    target_amount NUMERIC(12,2) NOT NULL,
+    incentive_percentage NUMERIC(5,2) NOT NULL,
+    effective_date DATE NOT NULL,
 
     active BOOLEAN DEFAULT true,
     is_delete BOOLEAN DEFAULT false,
@@ -1255,11 +360,18 @@ CREATE TABLE subscription_plans (
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE admin_subscriptions (
+CREATE TABLE IF NOT EXISTS incentive_approval (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-
-    name VARCHAR(150),
-    description TEXT,
+    doctor_id UUID NOT NULL REFERENCES doctor(uuid) ON DELETE CASCADE,
+    period VARCHAR(50) NOT NULL,
+    total_revenue NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    target_amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    incentive_percentage NUMERIC(5,2) DEFAULT 0.00,
+    calculated_incentive NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    status VARCHAR(50) NOT NULL DEFAULT 'PENDING',
+    remarks TEXT,
+    action_by UUID,
+    action_date TIMESTAMP,
 
     active BOOLEAN DEFAULT true,
     is_delete BOOLEAN DEFAULT false,
@@ -1268,3 +380,96 @@ CREATE TABLE admin_subscriptions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS social_submission (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    doctor_id UUID NOT NULL REFERENCES doctor(uuid) ON DELETE CASCADE,
+    content_type VARCHAR(100) NOT NULL, -- e.g. 'Article', 'Video', 'Testimonial', 'Post'
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    content_caption TEXT NOT NULL,
+    url_link TEXT,
+    link_description TEXT,
+    status VARCHAR(50) NOT NULL DEFAULT 'Pending', -- 'Pending', 'Approved', 'Rejected'
+    rejection_reason TEXT,
+    submission_date DATE DEFAULT CURRENT_DATE,
+    reviewed_by UUID,
+    reviewed_at TIMESTAMP,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS name VARCHAR(255);
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS email VARCHAR(255);
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS photo VARCHAR(255);
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS salary NUMERIC(10,2);
+
+CREATE TABLE IF NOT EXISTS daily_report (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    report_date DATE NOT NULL,
+    doctor_id UUID REFERENCES doctor(uuid) ON DELETE SET NULL,
+    doctors_submitted INTEGER DEFAULT 0,
+    total_patients INTEGER DEFAULT 0,
+    total_consultations INTEGER DEFAULT 0,
+    total_therapies INTEGER DEFAULT 0,
+    total_follow_ups INTEGER DEFAULT 0,
+    total_social INTEGER DEFAULT 0,
+    total_box_cash NUMERIC(12,2) DEFAULT 0.00,
+    status VARCHAR(50) DEFAULT 'Pending Review',
+    summary TEXT,
+    reviewed_by UUID,
+    reviewed_at TIMESTAMP,
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS payroll (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    doctor_id UUID NOT NULL REFERENCES doctor(uuid) ON DELETE CASCADE,
+    period VARCHAR(50) NOT NULL,
+    base_salary NUMERIC(12,2) DEFAULT 0.00,
+    total_incentive NUMERIC(12,2) DEFAULT 0.00,
+    gross_earnings NUMERIC(12,2) DEFAULT 0.00,
+    
+    consultation_revenue NUMERIC(12,2) DEFAULT 0.00,
+    consultation_incentive NUMERIC(12,2) DEFAULT 0.00,
+    treatment_revenue NUMERIC(12,2) DEFAULT 0.00,
+    treatment_incentive NUMERIC(12,2) DEFAULT 0.00,
+    package_revenue NUMERIC(12,2) DEFAULT 0.00,
+    package_incentive NUMERIC(12,2) DEFAULT 0.00,
+    total_revenue_incentive NUMERIC(12,2) DEFAULT 0.00,
+    
+    follow_up_count INTEGER DEFAULT 0,
+    follow_up_incentive NUMERIC(12,2) DEFAULT 0.00,
+    social_count INTEGER DEFAULT 0,
+    social_incentive NUMERIC(12,2) DEFAULT 0.00,
+    total_activity_incentive NUMERIC(12,2) DEFAULT 0.00,
+    
+    status VARCHAR(50) DEFAULT 'Pending Review',
+    generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    generated_by VARCHAR(255) DEFAULT 'System',
+
+    active BOOLEAN DEFAULT true,
+    is_delete BOOLEAN DEFAULT false,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
+
+
+

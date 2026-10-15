@@ -1,5 +1,6 @@
 package com.erp.system.config;
 
+import com.erp.system.constants.ErpConstants;
 import io.r2dbc.spi.ConnectionFactories;
 import io.r2dbc.spi.ConnectionFactory;
 import io.r2dbc.spi.ConnectionFactoryOptions;
@@ -42,11 +43,11 @@ public class DBConfig {
         initializer.setConnectionFactory(connectionFactory);
         ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
 
-        if (databaseConfig.equalsIgnoreCase("create")) {
+        if (databaseConfig.equalsIgnoreCase(ErpConstants.CREATE)) {
             populator.addScript(new ClassPathResource("DropTables/DropTable.sql"));
             populator.addScript(new ClassPathResource("Tables/Create.sql"));
             populator.addScript(new ClassPathResource("Tables/MasterDatas/MasterData.sql"));
-        } else if (databaseConfig.equalsIgnoreCase("update")) {
+        } else if (databaseConfig.equalsIgnoreCase(ErpConstants.UPDATE)) {
             populator.addScript(new ClassPathResource("UpdateTables/UpdateTable.sql"));
         } else{
             //nothing to do
