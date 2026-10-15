@@ -33,5 +33,7 @@ public class CreateTherapyAssignmentRequest {
 
     private LocalDate assignedDate;
 
+    private java.time.LocalTime assignedTime;
+
     private UUID userId;
 }

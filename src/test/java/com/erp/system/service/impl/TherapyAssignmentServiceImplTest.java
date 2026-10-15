@@ -279,7 +279,7 @@ class TherapyAssignmentServiceImplTest {
 
     @Test
     void testGetAllSessions() {
-        Mockito.when(therapySessionRepository.findAllBySearchAndPagination(any(UUID.class), any(UUID.class), anyString(), anyInt(), anyLong()))
+        Mockito.when(therapySessionRepository.findAllBySearchAndPagination(any(UUID.class), any(UUID.class), anyString(), any(), anyInt(), anyLong()))
                 .thenReturn(Flux.just(sessionEntity));
 
         Mockito.when(patientRepository.findById(patientId))
@@ -288,7 +288,7 @@ class TherapyAssignmentServiceImplTest {
         Mockito.when(therapyRepository.findById(therapyId))
                 .thenReturn(Mono.just(therapyEntity));
 
-        Mockito.when(therapySessionRepository.countBySearch(any(UUID.class), any(UUID.class), anyString()))
+        Mockito.when(therapySessionRepository.countBySearch(any(UUID.class), any(UUID.class), anyString(), any()))
                 .thenReturn(Mono.just(1L));
 
         StepVerifier.create(therapySessionService.getAllSessions(patientId, assignmentId, "Pending", 0, 10))

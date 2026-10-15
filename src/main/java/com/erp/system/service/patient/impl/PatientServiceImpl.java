@@ -61,11 +61,26 @@ public class PatientServiceImpl implements PatientService {
                 })
                 .switchIfEmpty(patientCustomRepository.getPatientList(baseRequest, null))
                 .map(pageData -> {
-                    pageData.getContent().forEach(patient -> {
+                    java.util.List<PatientResponse> patients = new java.util.ArrayList<>(pageData.getContent());
+                    patients.forEach(patient -> {
                         patient.setAge(calculateAge(patient.getDateOfBirth()));
                     });
+                    patients.sort((p1, p2) -> {
+                        if (p1.getCreatedAt() != null && p2.getCreatedAt() != null) {
+                            int cmp = p2.getCreatedAt().compareTo(p1.getCreatedAt());
+                            if (cmp != 0) return cmp;
+                        } else if (p1.getCreatedAt() == null && p2.getCreatedAt() != null) {
+                            return 1;
+                        } else if (p1.getCreatedAt() != null && p2.getCreatedAt() == null) {
+                            return -1;
+                        }
+                        if (p2.getIdNumber() != null && p1.getIdNumber() != null) {
+                            return p2.getIdNumber().compareTo(p1.getIdNumber());
+                        }
+                        return 0;
+                    });
                     ApiGetResponse apiGetResponse = new ApiGetResponse();
-                    apiGetResponse.setResult(pageData.getContent());
+                    apiGetResponse.setResult(patients);
                     apiGetResponse.setTotalElements(pageData.getTotalElements());
                     apiGetResponse.setNoOfElements(pageData.getNumberOfElements());
                     apiGetResponse.setNoOfPages(pageData.getTotalPages());

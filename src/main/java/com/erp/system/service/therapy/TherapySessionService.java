@@ -9,7 +9,11 @@ import java.util.UUID;
 
 public interface TherapySessionService {
 
-    Mono<ApiGetResponse> getAllSessions(UUID patientId, UUID assignmentId, String status, int page, int size);
+    default Mono<ApiGetResponse> getAllSessions(UUID patientId, UUID assignmentId, String status, int page, int size) {
+        return getAllSessions(patientId, assignmentId, status, null, page, size);
+    }
+
+    Mono<ApiGetResponse> getAllSessions(UUID patientId, UUID assignmentId, String status, UUID userId, int page, int size);
 
     Mono<ApiResponse> updateSessionStatus(UUID id, String status, String remarks, LocalDate date);
 }

@@ -27,6 +27,7 @@ public class TherapySessionEntity extends BasicEntity {
     private Integer sessionNumber;
 
     private LocalDate sessionDate;
+    private java.time.LocalTime sessionTime;
 
     private String status; // 'Pending', 'Completed', 'Cancelled'
 

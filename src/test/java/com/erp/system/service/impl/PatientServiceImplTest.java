@@ -106,6 +106,41 @@ class PatientServiceImplTest {
     }
 
     @Test
+    void testGetAllPatients_SortedRecentlyAddedFirst() {
+        PatientResponse olderPatient = PatientResponse.builder()
+                .uuid(UUID.randomUUID())
+                .idNumber("AIM2601001")
+                .name("Older Patient")
+                .createdAt(java.time.LocalDateTime.now().minusDays(5))
+                .build();
+
+        PatientResponse newerPatient = PatientResponse.builder()
+                .uuid(UUID.randomUUID())
+                .idNumber("AIM2601002")
+                .name("Newer Patient")
+                .createdAt(java.time.LocalDateTime.now())
+                .build();
+
+        org.springframework.data.domain.Page<PatientResponse> page =
+                new org.springframework.data.domain.PageImpl<>(List.of(olderPatient, newerPatient), org.springframework.data.domain.PageRequest.of(0, 10), 2L);
+
+        Mockito.when(patientCustomRepository.getPatientList(any(), any()))
+                .thenReturn(Mono.just(page));
+
+        com.erp.system.payload.request.BaseRequest baseRequest = new com.erp.system.payload.request.BaseRequest();
+
+        StepVerifier.create(patientService.getAllPatients(baseRequest))
+                .assertNext(response -> {
+                    assertNotNull(response);
+                    List<PatientResponse> list = (List<PatientResponse>) response.getResult();
+                    assertEquals(2, list.size());
+                    assertEquals("Newer Patient", list.get(0).getName());
+                    assertEquals("Older Patient", list.get(1).getName());
+                })
+                .verifyComplete();
+    }
+
+    @Test
     void testGetPatientById_Success() {
         Mockito.when(patientRepository.findById(patientId))
                 .thenReturn(Mono.just(patientEntity));

@@ -23,6 +23,8 @@ public class TherapyAssignmentResponse {
     private UUID packageId;
     private String packageName;
     private LocalDate assignedDate;
+    private java.time.LocalTime assignedTime;
+    private UUID userId;
     private String status;
     private Boolean active;
     private LocalDateTime createdAt;

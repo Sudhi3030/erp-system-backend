@@ -25,6 +25,7 @@ import reactor.core.publisher.Mono;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -52,6 +53,7 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.PATIENT_NOT_FOUND)))
                 .flatMap(patient -> {
                     LocalDate assignedDate = request.getAssignedDate() != null ? request.getAssignedDate() : LocalDate.now();
+                    LocalTime assignedTime = request.getAssignedTime() != null ? request.getAssignedTime() : LocalTime.now().withNano(0);
                     
                     if ("Standalone".equalsIgnoreCase(request.getAssignmentType())) {
                         List<TherapyAssignmentItemRequest> items = new ArrayList<>();
@@ -71,17 +73,18 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                 .concatMap(item -> therapyRepository.findById(item.getTherapyId())
                                         .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.THERAPY_NOT_FOUND)))
                                         .flatMap(therapy -> {
-                                            TherapyAssignmentEntity assignment = new TherapyAssignmentEntity();
-                                            assignment.setPatientId(patient.getUuid());
-                                            assignment.setAssignmentType("Standalone");
-                                            assignment.setTherapyId(therapy.getUuid());
-                                            assignment.setUserId(request.getUserId());
-                                            assignment.setStatus("Active");
-                                            assignment.setAssignedDate(assignedDate);
-                                            assignment.setActive(true);
-                                            assignment.setIsDelete(false);
-                                            assignment.setCreatedAt(LocalDateTime.now());
-                                            assignment.setModifiedAt(LocalDateTime.now());
+                                             TherapyAssignmentEntity assignment = new TherapyAssignmentEntity();
+                                             assignment.setPatientId(patient.getUuid());
+                                             assignment.setAssignmentType("Standalone");
+                                             assignment.setTherapyId(therapy.getUuid());
+                                             assignment.setUserId(request.getUserId());
+                                             assignment.setStatus("Active");
+                                             assignment.setAssignedDate(assignedDate);
+                                             assignment.setAssignedTime(assignedTime);
+                                             assignment.setActive(true);
+                                             assignment.setIsDelete(false);
+                                             assignment.setCreatedAt(LocalDateTime.now());
+                                             assignment.setModifiedAt(LocalDateTime.now());
 
                                             int sessionCount = item.getSessions() != null && item.getSessions() > 0 ? item.getSessions() : 1;
                                             BigDecimal unitPrice = item.getPrice() != null ? item.getPrice() : (therapy.getPrice() != null ? therapy.getPrice() : BigDecimal.ZERO);
@@ -97,6 +100,8 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                                             session.setTherapyId(therapy.getUuid());
                                                             session.setSessionNumber(i);
                                                             session.setSessionDate(assignedDate);
+                                                            session.setSessionTime(assignedTime);
+                                                            session.setUserId(request.getUserId());
                                                             session.setStatus("Pending");
                                                             session.setActive(true);
                                                             session.setIsDelete(false);
@@ -124,6 +129,7 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                     assignment.setUserId(request.getUserId());
                                     assignment.setStatus("Active");
                                     assignment.setAssignedDate(assignedDate);
+                                    assignment.setAssignedTime(assignedTime);
                                     assignment.setActive(true);
                                     assignment.setIsDelete(false);
                                     assignment.setCreatedAt(LocalDateTime.now());
@@ -145,6 +151,8 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                                                 session.setTherapyId(mapping.getTherapyId());
                                                                 session.setSessionNumber(i);
                                                                 session.setSessionDate(assignedDate);
+                                                                session.setSessionTime(assignedTime);
+                                                                session.setUserId(request.getUserId());
                                                                 session.setStatus("Pending");
                                                                 session.setActive(true);
                                                                 session.setIsDelete(false);
@@ -209,8 +217,8 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
     }
 
     @Override
-    public Mono<ApiGetResponse> getAllAssignments(UUID patientId, String search, int page, int size) {
-        return therapyAssignmentCustomRepository.getAssignmentList(patientId, search, page, size)
+    public Mono<ApiGetResponse> getAllAssignments(UUID patientId, String search, UUID userId, int page, int size) {
+        return therapyAssignmentCustomRepository.getAssignmentList(patientId, search, userId, page, size)
                 .map(pageData -> {
                     ApiGetResponse apiGetResponse = new ApiGetResponse();
                     apiGetResponse.setResult(pageData.getContent());

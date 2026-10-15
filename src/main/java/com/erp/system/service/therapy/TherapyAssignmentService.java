@@ -11,7 +11,11 @@ public interface TherapyAssignmentService {
 
     Mono<ApiResponse> assignTherapyOrPackage(CreateTherapyAssignmentRequest request);
 
-    Mono<ApiGetResponse> getAllAssignments(UUID patientId, String search, int page, int size);
+    default Mono<ApiGetResponse> getAllAssignments(UUID patientId, String search, int page, int size) {
+        return getAllAssignments(patientId, search, null, page, size);
+    }
+
+    Mono<ApiGetResponse> getAllAssignments(UUID patientId, String search, UUID userId, int page, int size);
 
     Mono<ApiGetResponse> getAssignmentById(UUID id);
 

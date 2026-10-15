@@ -30,11 +30,11 @@ public class TherapySessionServiceImpl implements TherapySessionService {
     private final TherapyRepository therapyRepository;
 
     @Override
-    public Mono<ApiGetResponse> getAllSessions(UUID patientId, UUID assignmentId, String status, int page, int size) {
+    public Mono<ApiGetResponse> getAllSessions(UUID patientId, UUID assignmentId, String status, UUID userId, int page, int size) {
         int limit = size;
         long offset = (long) page * size;
 
-        return therapySessionRepository.findAllBySearchAndPagination(patientId, assignmentId, status, limit, offset)
+        return therapySessionRepository.findAllBySearchAndPagination(patientId, assignmentId, status, userId, limit, offset)
                 .flatMap(ts -> Mono.zip(
                         patientRepository.findById(ts.getPatientId()).map(patient -> patient.getName()).defaultIfEmpty(""),
                         therapyRepository.findById(ts.getTherapyId()).map(therapy -> therapy.getName()).defaultIfEmpty("")
@@ -42,10 +42,14 @@ public class TherapySessionServiceImpl implements TherapySessionService {
                     TherapySessionResponse resp = therapySessionMapper.toResponse(ts);
                     resp.setPatientName(tuple.getT1());
                     resp.setTherapyName(tuple.getT2());
+                    resp.setUserId(ts.getUserId());
+                    if (ts.getSessionTime() != null) {
+                        resp.setSessionTime(ts.getSessionTime());
+                    }
                     return resp;
                 }))
                 .collectList()
-                .flatMap(list -> therapySessionRepository.countBySearch(patientId, assignmentId, status)
+                .flatMap(list -> therapySessionRepository.countBySearch(patientId, assignmentId, status, userId)
                         .map(total -> {
                             ApiGetResponse response = new ApiGetResponse();
                             response.setResult(list);

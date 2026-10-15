@@ -35,9 +35,10 @@ public class TherapyAssignmentController {
     public Mono<ResponseEntity<ApiGetResponse>> getAllAssignments(
             @RequestParam(required = false) UUID patientId,
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) UUID userId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return therapyAssignmentService.getAllAssignments(patientId, search, page, size)
+        return therapyAssignmentService.getAllAssignments(patientId, search, userId, page, size)
                 .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }

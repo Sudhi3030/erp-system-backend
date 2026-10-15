@@ -27,6 +27,7 @@ public class TherapyAssignmentEntity extends BasicEntity {
     private UUID packageId;
 
     private LocalDate assignedDate;
+    private java.time.LocalTime assignedTime;
 
     private String status;
 

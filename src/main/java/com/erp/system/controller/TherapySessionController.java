@@ -29,9 +29,10 @@ public class TherapySessionController {
             @RequestParam(required = false) UUID patientId,
             @RequestParam(required = false) UUID assignmentId,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) UUID userId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return therapySessionService.getAllSessions(patientId, assignmentId, status, page, size)
+        return therapySessionService.getAllSessions(patientId, assignmentId, status, userId, page, size)
                 .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }

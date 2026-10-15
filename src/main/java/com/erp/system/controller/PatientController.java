@@ -28,7 +28,24 @@ public class PatientController {
 
     @PostMapping("/all")
     public Mono<ResponseEntity<ApiGetResponse>> getAllPatients(
-            @RequestBody BaseRequest baseRequest) {
+            @RequestBody(required = false) BaseRequest baseRequest) {
+        BaseRequest req = baseRequest != null ? baseRequest : new BaseRequest();
+        return patientService.getAllPatients(req)
+                .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
+                .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
+    }
+
+    @GetMapping("/all")
+    public Mono<ResponseEntity<ApiGetResponse>> getAllPatientsGet(
+            @RequestParam(required = false) String searchKey,
+            @RequestParam(defaultValue = "0") int pageNo,
+            @RequestParam(defaultValue = "10") int pageSize,
+            @RequestParam(required = false) UUID userId) {
+        BaseRequest baseRequest = new BaseRequest();
+        baseRequest.setSearchKey(searchKey);
+        baseRequest.setPageNo(pageNo);
+        baseRequest.setPageSize(pageSize);
+        baseRequest.setUserId(userId);
         return patientService.getAllPatients(baseRequest)
                 .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));

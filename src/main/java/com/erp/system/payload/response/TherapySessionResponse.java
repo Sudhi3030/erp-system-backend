@@ -22,6 +22,8 @@ public class TherapySessionResponse {
     private String therapyName;
     private Integer sessionNumber;
     private LocalDate sessionDate;
+    private java.time.LocalTime sessionTime;
+    private UUID userId;
     private String status;
     private String remarks;
     private LocalDateTime createdAt;

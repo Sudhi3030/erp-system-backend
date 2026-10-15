@@ -87,7 +87,8 @@ public class PatientCustomRepository {
                 )))
                 .doOnNext(customQuery -> customQuery.where(cb.and(predicates.toArray(Predicate[]::new))))
                 .doOnNext(customQuery -> customQuery.orderBy(
-                        cb.desc(patientEntityRoot.get(EntityConstants.CREATED_AT))
+                        cb.desc(patientEntityRoot.get(EntityConstants.CREATED_AT)),
+                        cb.desc(patientEntityRoot.get(EntityConstants.ID_NUMBER))
                 ))
                 .doOnNext(customQuery -> {
                     if (isPagination) customQuery.limit(pageable.getPageSize()).offset(pageable.getOffset());

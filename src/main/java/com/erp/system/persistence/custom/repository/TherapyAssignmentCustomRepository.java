@@ -35,6 +35,10 @@ public class TherapyAssignmentCustomRepository {
     }
 
     public Mono<Page<TherapyAssignmentResponse>> getAssignmentList(UUID patientId, String search, int page, int size) {
+        return getAssignmentList(patientId, search, null, page, size);
+    }
+
+    public Mono<Page<TherapyAssignmentResponse>> getAssignmentList(UUID patientId, String search, UUID userId, int page, int size) {
         CriteriaBuilder cb = new CriteriaBuilder();
         Root<TherapyAssignmentEntity> therapyAssignmentRoot = cb.from(TherapyAssignmentEntity.class);
         Root<PatientEntity> patientEntityRoot = cb.join(PatientEntity.class, therapyAssignmentRoot.get(EntityConstants.PATIENT_ID), EntityConstants.UUID, JoinType.LEFT_OUTER_JOIN);
@@ -46,6 +50,10 @@ public class TherapyAssignmentCustomRepository {
 
         if (patientId != null) {
             predicates.add(cb.equals(therapyAssignmentRoot.get(EntityConstants.PATIENT_ID), patientId));
+        }
+
+        if (userId != null) {
+            predicates.add(cb.equals(therapyAssignmentRoot.get(EntityConstants.USER_ID), userId));
         }
 
         if (!ValidateUtil.isNullEmpty(search)) {
@@ -76,6 +84,8 @@ public class TherapyAssignmentCustomRepository {
                         therapyAssignmentRoot.get(EntityConstants.PACKAGE_ID, "packageId"),
                         packageEntityRoot.get(EntityConstants.PACKAGE_NAME, "packageName"),
                         therapyAssignmentRoot.get(EntityConstants.ASSIGNED_DATE, "assignedDate"),
+                        therapyAssignmentRoot.get(EntityConstants.ASSIGNED_TIME, "assignedTime"),
+                        therapyAssignmentRoot.get(EntityConstants.USER_ID, "userId"),
                         therapyAssignmentRoot.get(EntityConstants.STATUS, "status"),
                         therapyAssignmentRoot.get(EntityConstants.ACTIVE, "active"),
                         therapyAssignmentRoot.get(EntityConstants.CREATED_AT, "createdAt")
