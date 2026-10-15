@@ -34,7 +34,7 @@ public class OAuth2AuthenticationSuccessHandler implements ServerAuthenticationS
     private final PasswordEncoder passwordEncoder;
     private final ServerRedirectStrategy redirectStrategy = new DefaultServerRedirectStrategy();
 
-    @Value("${app.oauth2.redirect-uri:http://localhost:3000/oauth2/callback}")
+    @Value("${app.oauth2.redirect-uri:https://aim-nature-cure.vercel.app/oauth2/callback}")
     private String redirectUri;
 
     @Override
