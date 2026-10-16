@@ -48,7 +48,7 @@ app:
     redirect-uri: ${OAUTH2_REDIRECT_URI:https://aim-nature-cure.vercel.app/oauth2/callback}
 
 erp-system:
-  dbConfig: update
+  dbConfig: create
 
 messages:
   basename: messages
