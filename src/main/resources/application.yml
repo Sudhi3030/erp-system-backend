@@ -1,31 +1,36 @@
+
 server:
-  port: 8088
+  port: ${PORT:8088}
 
 spring:
   application:
     name: erp-systems
+
   r2dbc:
-    url: r2dbc:postgresql://postgres:postgres@localhost:5432/erp-system
-    username: postgres
-    password: postgres
+    url: ${SPRING_R2DBC_URL:r2dbc:postgresql://localhost:5432/erp-system}
+    username: ${SPRING_R2DBC_USERNAME:postgres}
+    password: ${SPRING_R2DBC_PASSWORD:postgres}
+
   sql:
     init:
-      mode: always
+      mode: ${SPRING_SQL_INIT_MODE:always}
+
   security:
     oauth2:
       client:
         registration:
           google:
-            client-id: 986588416506-5vh299v67ncbm23pe1dpfsq0v1nkr6qk.apps.googleusercontent.com
-            client-secret: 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
+            client-id: ${GOOGLE_CLIENT_ID:}
+            client-secret: ${GOOGLE_CLIENT_SECRET:}
             scope:
               - email
               - profile
+
   mail:
     host: ${SPRING_MAIL_HOST:smtp.gmail.com}
     port: ${SPRING_MAIL_PORT:587}
-    username: sudhiksha3030@gmail.com
-    password: eump tayl durj fiye
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -38,9 +43,9 @@ spring:
           writetimeout: 5000
 
 app:
-  base-url: https://aim-nature-cure.vercel.app/
+  base-url: ${APP_BASE_URL:https://aim-nature-cure.vercel.app/}
   oauth2:
-    redirect-uri: https://aim-nature-cure.vercel.app/oauth2/callback
+    redirect-uri: ${OAUTH2_REDIRECT_URI:https://aim-nature-cure.vercel.app/oauth2/callback}
 
 erp-system:
   dbConfig: update
@@ -48,4 +53,3 @@ erp-system:
 messages:
   basename: messages
   fallback-to-system-locale: true
-
