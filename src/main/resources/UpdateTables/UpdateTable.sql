@@ -1,3 +1,40 @@
+-- Doctor table fixes
+ALTER TABLE doctor ALTER COLUMN user_id DROP NOT NULL;
+ALTER TABLE doctor DROP CONSTRAINT IF EXISTS doctor_user_id_key;
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS name VARCHAR(255);
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS email VARCHAR(255);
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS photo VARCHAR(255);
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS salary NUMERIC(10,2);
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS created_by UUID;
+ALTER TABLE doctor ADD COLUMN IF NOT EXISTS modified_by UUID;
+
+-- Backfill doctor details from users if missing
+UPDATE doctor d
+SET name = COALESCE(d.name, u.name),
+    email = COALESCE(d.email, u.email),
+    phone = COALESCE(d.phone, u.phone),
+    photo = COALESCE(d.photo, u.photo)
+FROM users u
+WHERE d.user_id = u.id AND (d.name IS NULL OR d.email IS NULL OR d.phone IS NULL);
+
+-- Patient table fixes
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS created_by UUID;
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS modified_by UUID;
+ALTER TABLE patient ALTER COLUMN phone_number TYPE VARCHAR(50);
+ALTER TABLE patient DROP CONSTRAINT IF EXISTS patient_phone_number_key;
+ALTER TABLE patient DROP CONSTRAINT IF EXISTS patient_email_key;
+
+-- Roles table user_id
+ALTER TABLE roles ADD COLUMN IF NOT EXISTS user_id UUID;
+
+-- Indexes for per-user duplicate checking
+CREATE INDEX IF NOT EXISTS idx_patient_user_email ON patient (user_id, LOWER(email)) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_patient_user_phone ON patient (user_id, phone_number) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_doctor_created_by_email ON doctor (created_by, LOWER(email)) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_doctor_created_by_phone ON doctor (created_by, phone) WHERE is_delete = false;
+
 ALTER TABLE patient DROP CONSTRAINT IF EXISTS patient_assigned_doctor_fkey;
 
 ALTER TABLE patient ADD COLUMN IF NOT EXISTS user_id UUID;
