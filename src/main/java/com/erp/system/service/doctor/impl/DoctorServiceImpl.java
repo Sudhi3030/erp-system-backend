@@ -71,31 +71,40 @@ public class DoctorServiceImpl implements DoctorService {
 
     @Override
     public Mono<ApiResponse> createDoctor(CreateDoctorRequest request) {
-        return userRepository.existsByEmail(request.getEmail())
-                .flatMap(exists -> {
-                    if (exists) {
-                        return Mono.error(new BadRequestException(MessageKeyConstants.USER_ALREADY_EXISTS));
+        return doctorRepository.existsByUserIdAndEmailOrPhone(request.getUserId(), request.getEmail(), request.getPhone())
+                .flatMap(doctorExists -> {
+                    if (doctorExists) {
+                        return Mono.error(new BadRequestException(MessageKeyConstants.DOCTOR_ALREADY_EXISTS));
                     }
-                    return rolesRepository.findByRoleNameIgnoreCaseAndIsDeleteFalse("DOCTOR")
-                            .map(role -> role.getUuid())
-                            .defaultIfEmpty(UUID.randomUUID())
-                            .flatMap(roleId -> {
-                                UserEntity user = new UserEntity();
-                                user.setName(request.getName());
-                                user.setEmail(request.getEmail());
-                                user.setPhone(request.getPhone());
-                                user.setPassword(passwordEncoder.encode("Doctor@123"));
-                                user.setRoleId(roleId);
-                                user.setPhoto(request.getPhoto());
-                                user.setActive(true);
-                                user.setCreatedAt(LocalDateTime.now());
-                                user.setUpdatedAt(LocalDateTime.now());
-                                return userRepository.save(user);
+                    return userRepository.existsByEmail(request.getEmail())
+                            .flatMap(exists -> {
+                                if (exists) {
+                                    return Mono.error(new BadRequestException(MessageKeyConstants.USER_ALREADY_EXISTS));
+                                }
+                                return rolesRepository.findByRoleNameIgnoreCaseAndIsDeleteFalse("DOCTOR")
+                                        .map(role -> role.getUuid())
+                                        .defaultIfEmpty(UUID.randomUUID())
+                                        .flatMap(roleId -> {
+                                            UserEntity user = new UserEntity();
+                                            user.setName(request.getName());
+                                            user.setEmail(request.getEmail());
+                                            user.setPhone(request.getPhone());
+                                            user.setPassword(passwordEncoder.encode("Doctor@123"));
+                                            user.setRoleId(roleId);
+                                            user.setPhoto(request.getPhoto());
+                                            user.setActive(true);
+                                            user.setCreatedAt(LocalDateTime.now());
+                                            user.setUpdatedAt(LocalDateTime.now());
+                                            return userRepository.save(user);
+                                        });
                             });
                 })
                 .flatMap(savedUser -> {
                     DoctorEntity doctor = new DoctorEntity();
                     doctor.setUserId(savedUser.getId());
+                    if (request.getUserId() != null) {
+                        doctor.setCreatedBy(request.getUserId());
+                    }
                     doctor.setName(request.getName());
                     doctor.setEmail(request.getEmail());
                     doctor.setPhone(request.getPhone());
@@ -120,23 +129,29 @@ public class DoctorServiceImpl implements DoctorService {
 
     @Override
     public Mono<ApiResponse> updateDoctor(UpdateDoctorRequest request) {
-        return doctorRepository.findById(request.getUuid())
-                .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
-                .flatMap(existingDoctor -> userRepository.findById(existingDoctor.getUserId())
-                        .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.USER_NOT_FOUND)))
-                        .flatMap(existingUser -> {
-                            if (!existingUser.getEmail().equalsIgnoreCase(request.getEmail())) {
-                                return userRepository.existsByEmail(request.getEmail())
-                                        .flatMap(exists -> {
-                                            if (exists) {
-                                                return Mono.error(new BadRequestException(
-                                                        MessageKeyConstants.USER_ALREADY_EXISTS));
-                                            }
-                                            return performUserAndUpdate(existingUser, request, existingDoctor);
-                                        });
-                            }
-                            return performUserAndUpdate(existingUser, request, existingDoctor);
-                        }));
+        return doctorRepository.existsByUserIdAndEmailOrPhoneExcludingUuid(request.getUserId(), request.getEmail(), request.getPhone(), request.getUuid())
+                .flatMap(doctorExists -> {
+                    if (doctorExists) {
+                        return Mono.error(new BadRequestException(MessageKeyConstants.DOCTOR_ALREADY_EXISTS));
+                    }
+                    return doctorRepository.findById(request.getUuid())
+                            .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.DOCTOR_NOT_FOUND)))
+                            .flatMap(existingDoctor -> userRepository.findById(existingDoctor.getUserId())
+                                    .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.USER_NOT_FOUND)))
+                                    .flatMap(existingUser -> {
+                                        if (!existingUser.getEmail().equalsIgnoreCase(request.getEmail())) {
+                                            return userRepository.existsByEmail(request.getEmail())
+                                                    .flatMap(exists -> {
+                                                        if (exists) {
+                                                            return Mono.error(new BadRequestException(
+                                                                    MessageKeyConstants.USER_ALREADY_EXISTS));
+                                                        }
+                                                        return performUserAndUpdate(existingUser, request, existingDoctor);
+                                                    });
+                                        }
+                                        return performUserAndUpdate(existingUser, request, existingDoctor);
+                                    }));
+                });
     }
 
     private Mono<ApiResponse> performUserAndUpdate(UserEntity existingUser, UpdateDoctorRequest request,

@@ -34,6 +34,29 @@ public interface DoctorRepository extends R2dbcRepository<DoctorEntity, UUID> {
            "WHERE d.uuid = :id AND d.is_delete = false")
     Mono<DoctorResponse> findJoinedById(UUID id);
 
+
+    @Query("SELECT COUNT(*) > 0 FROM doctor " +
+           "WHERE (:userId::uuid IS NULL OR created_by IS NULL OR created_by = :userId::uuid) " +
+           "AND is_delete = false " +
+           "AND (" +
+           "  (:email IS NOT NULL AND :email <> '' AND LOWER(email) = LOWER(:email)) " +
+           "  OR " +
+           "  (:phone IS NOT NULL AND :phone <> '' AND phone = :phone)" +
+           ")")
+    Mono<Boolean> existsByUserIdAndEmailOrPhone(UUID userId, String email, String phone);
+
+    @Query("SELECT COUNT(*) > 0 FROM doctor " +
+           "WHERE (:userId::uuid IS NULL OR created_by IS NULL OR created_by = :userId::uuid) " +
+           "AND uuid <> :excludeUuid " +
+           "AND is_delete = false " +
+           "AND (" +
+           "  (:email IS NOT NULL AND :email <> '' AND LOWER(email) = LOWER(:email)) " +
+           "  OR " +
+           "  (:phone IS NOT NULL AND :phone <> '' AND phone = :phone)" +
+           ")")
+    Mono<Boolean> existsByUserIdAndEmailOrPhoneExcludingUuid(UUID userId, String email, String phone, UUID excludeUuid);
+
     Mono<DoctorEntity> findByUserId(UUID userId);
+
     reactor.core.publisher.Mono<Long> countByIsDeleteFalse();
 }

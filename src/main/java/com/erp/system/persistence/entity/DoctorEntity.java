@@ -18,8 +18,6 @@ public class DoctorEntity extends BasicEntity {
     @Id
     private UUID uuid;
 
-    private UUID userId;
-
     private String name;
 
     private String email;

@@ -59,6 +59,10 @@ class DoctorServiceImplTest {
     void setUp() {
         Mockito.when(rolesRepository.findByRoleNameIgnoreCaseAndIsDeleteFalse(anyString()))
                 .thenReturn(Mono.just(com.erp.system.persistence.entity.RolesEntity.builder().uuid(UUID.randomUUID()).roleName("DOCTOR").build()));
+        Mockito.when(doctorRepository.existsByUserIdAndEmailOrPhone(any(), any(), any()))
+                .thenReturn(Mono.just(false));
+        Mockito.when(doctorRepository.existsByUserIdAndEmailOrPhoneExcludingUuid(any(), any(), any(), any()))
+                .thenReturn(Mono.just(false));
 
         doctorId = UUID.randomUUID();
         userId = UUID.randomUUID();

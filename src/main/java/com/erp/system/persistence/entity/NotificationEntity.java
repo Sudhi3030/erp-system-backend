@@ -18,8 +18,6 @@ public class NotificationEntity extends BasicEntity {
     @Id
     private UUID uuid;
 
-    private UUID userId;
-
     private String title;
 
     private String message;

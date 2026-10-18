@@ -16,7 +16,30 @@ public interface PatientRepository extends R2dbcRepository<PatientEntity, UUID> 
     @Query("SELECT COUNT(*) FROM patient WHERE (:search IS NULL OR :search = '' OR LOWER(name) LIKE LOWER(:search) OR LOWER(phone_number) LIKE LOWER(:search) OR LOWER(email) LIKE LOWER(:search)) AND is_delete = false")
     Mono<Long> countBySearch(String search);
 
+
+    @Query("SELECT COUNT(*) > 0 FROM patient " +
+           "WHERE (:userId::uuid IS NULL OR user_id IS NULL OR user_id = :userId::uuid) " +
+           "AND is_delete = false " +
+           "AND (" +
+           "  (:email IS NOT NULL AND :email <> '' AND LOWER(email) = LOWER(:email)) " +
+           "  OR " +
+           "  (:phoneNumber IS NOT NULL AND :phoneNumber <> '' AND phone_number = :phoneNumber)" +
+           ")")
+    Mono<Boolean> existsByUserIdAndEmailOrPhone(UUID userId, String email, String phoneNumber);
+
+    @Query("SELECT COUNT(*) > 0 FROM patient " +
+           "WHERE (:userId::uuid IS NULL OR user_id IS NULL OR user_id = :userId::uuid) " +
+           "AND uuid <> :excludeUuid " +
+           "AND is_delete = false " +
+           "AND (" +
+           "  (:email IS NOT NULL AND :email <> '' AND LOWER(email) = LOWER(:email)) " +
+           "  OR " +
+           "  (:phoneNumber IS NOT NULL AND :phoneNumber <> '' AND phone_number = :phoneNumber)" +
+           ")")
+    Mono<Boolean> existsByUserIdAndEmailOrPhoneExcludingUuid(UUID userId, String email, String phoneNumber, UUID excludeUuid);
+
     Mono<Boolean> existsByPhoneNumberAndIsDeleteFalse(String phoneNumber);
+
 
     Mono<Boolean> existsByEmailAndIsDeleteFalse(String email);
 

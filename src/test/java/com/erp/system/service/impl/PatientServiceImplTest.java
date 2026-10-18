@@ -158,6 +158,10 @@ class PatientServiceImplTest {
     void testCreatePatient_Success() {
         Mockito.when(patientRepository.existsByPhoneNumberAndIsDeleteFalse("9876543210"))
                 .thenReturn(Mono.just(false));
+        Mockito.when(patientRepository.existsByUserIdAndEmailOrPhone(any(), any(), any()))
+                .thenReturn(Mono.just(false));
+        Mockito.when(patientRepository.existsByUserIdAndEmailOrPhoneExcludingUuid(any(), any(), any(), any()))
+                .thenReturn(Mono.just(false));
 
         Mockito.when(patientRepository.findLatestIdNumberByPrefix(anyString()))
                 .thenReturn(Mono.empty());
@@ -198,6 +202,10 @@ class PatientServiceImplTest {
         String expectedNextId = "AIM" + year2Digit + "0" + month2Digit + "08";
 
         Mockito.when(patientRepository.existsByPhoneNumberAndIsDeleteFalse("9876543210"))
+                .thenReturn(Mono.just(false));
+        Mockito.when(patientRepository.existsByUserIdAndEmailOrPhone(any(), any(), any()))
+                .thenReturn(Mono.just(false));
+        Mockito.when(patientRepository.existsByUserIdAndEmailOrPhoneExcludingUuid(any(), any(), any(), any()))
                 .thenReturn(Mono.just(false));
 
         Mockito.when(patientRepository.findLatestIdNumberByPrefix(anyString()))

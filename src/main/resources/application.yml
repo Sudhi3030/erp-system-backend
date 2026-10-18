@@ -1,6 +1,6 @@
 
 server:
-  port: ${PORT:8088}
+  port: ${PORT:8084}
 
 spring:
   application:

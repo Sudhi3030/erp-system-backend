@@ -104,7 +104,7 @@ public class PatientServiceImpl implements PatientService {
     @Transactional
     @Override
     public Mono<ApiResponse> createPatient(CreatePatientRequest request) {
-        return patientRepository.existsByPhoneNumberAndIsDeleteFalse(request.getPhoneNumber())
+        return patientRepository.existsByUserIdAndEmailOrPhone(request.getUserId(), request.getEmail(), request.getPhoneNumber())
                 .flatMap(exists -> {
                     if (exists) {
                         return Mono.error(new BadRequestException(MessageKeyConstants.PATIENT_ALREADY_EXISTS));
@@ -185,16 +185,22 @@ public class PatientServiceImpl implements PatientService {
 
     @Override
     public Mono<ApiResponse> updatePatient(UpdatePatientRequest request) {
-        return patientRepository.findById(request.getUuid())
-                .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.PATIENT_NOT_FOUND)))
-                .flatMap(existingPatient -> {
-                    patientMapper.updateEntityFromRequest(request, existingPatient);
-                    existingPatient.setUserId(request.getUserId());
-                    existingPatient.setAge(calculateAge(request.getDateOfBirth()));
-                    existingPatient.setModifiedAt(LocalDateTime.now());
-                    return patientRepository.save(existingPatient);
-                })
-                .thenReturn(new ApiResponse());
+        return patientRepository.existsByUserIdAndEmailOrPhoneExcludingUuid(request.getUserId(), request.getEmail(), request.getPhoneNumber(), request.getUuid())
+                .flatMap(exists -> {
+                    if (exists) {
+                        return Mono.error(new BadRequestException(MessageKeyConstants.PATIENT_ALREADY_EXISTS));
+                    }
+                    return patientRepository.findById(request.getUuid())
+                            .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.PATIENT_NOT_FOUND)))
+                            .flatMap(existingPatient -> {
+                                patientMapper.updateEntityFromRequest(request, existingPatient);
+                                existingPatient.setUserId(request.getUserId());
+                                existingPatient.setAge(calculateAge(request.getDateOfBirth()));
+                                existingPatient.setModifiedAt(LocalDateTime.now());
+                                return patientRepository.save(existingPatient);
+                            })
+                            .thenReturn(new ApiResponse());
+                });
     }
 
     @Override

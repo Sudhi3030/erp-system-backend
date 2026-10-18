@@ -59,14 +59,24 @@ public class PatientController {
     }
 
     @PostMapping("/create")
-    public Mono<ResponseEntity<ApiResponse>> createPatient(@Valid @RequestBody CreatePatientRequest request) {
+    public Mono<ResponseEntity<ApiResponse>> createPatient(
+            @RequestHeader(value = "userId", required = false) UUID headerUserId,
+            @Valid @RequestBody CreatePatientRequest request) {
+        if (request.getUserId() == null && headerUserId != null) {
+            request.setUserId(headerUserId);
+        }
         return patientService.createPatient(request)
                 .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }
 
     @PutMapping("/update")
-    public Mono<ResponseEntity<ApiResponse>> updatePatient(@Valid @RequestBody UpdatePatientRequest request) {
+    public Mono<ResponseEntity<ApiResponse>> updatePatient(
+            @RequestHeader(value = "userId", required = false) UUID headerUserId,
+            @Valid @RequestBody UpdatePatientRequest request) {
+        if (request.getUserId() == null && headerUserId != null) {
+            request.setUserId(headerUserId);
+        }
         return patientService.updatePatient(request)
                 .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));

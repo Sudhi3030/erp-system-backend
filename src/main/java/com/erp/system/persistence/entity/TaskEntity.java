@@ -26,7 +26,5 @@ public class TaskEntity extends BasicEntity {
 
     private LocalDate taskDate;
 
-    private UUID userId;
-
     private Boolean active;
 }

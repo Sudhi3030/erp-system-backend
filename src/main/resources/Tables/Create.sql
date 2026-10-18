@@ -4,6 +4,8 @@ CREATE TABLE IF NOT EXISTS roles (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     role_name VARCHAR(255) NOT NULL UNIQUE,
     description VARCHAR(255),
+    user_id UUID UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+
 
     active BOOLEAN DEFAULT true,
     is_delete BOOLEAN DEFAULT false,
