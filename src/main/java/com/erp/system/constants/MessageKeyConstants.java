@@ -20,7 +20,7 @@ public class MessageKeyConstants {
     public static final String FILE_SIZE_EXCEEDS_LIMIT = "file.size.exceeded";
     public static final String SUCCESS = "success";
     public static final String USER_NOT_FOUND = "user.not.found";
-    public static final String USER_ALREADY_EXISTS = "user.alread";
+    public static final String USER_ALREADY_EXISTS = "user.already.exists";
     public static final String UUID_IS_REQUIRED = "uuid.is.required";
     public static final String NAME_IS_REQUIRED = "name.is.required";
     public static final String EMAIL_IS_REQUIRED = "email.is.required";

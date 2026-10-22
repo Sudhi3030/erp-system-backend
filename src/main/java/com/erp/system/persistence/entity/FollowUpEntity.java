@@ -34,6 +34,8 @@ public class FollowUpEntity extends BasicEntity {
 
     private String status;
 
+    private String description;
+
     private Boolean active;
 
 }

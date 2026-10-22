@@ -8,6 +8,8 @@ ALTER TABLE doctor ADD COLUMN IF NOT EXISTS photo VARCHAR(255);
 ALTER TABLE doctor ADD COLUMN IF NOT EXISTS salary NUMERIC(10,2);
 ALTER TABLE doctor ADD COLUMN IF NOT EXISTS created_by UUID;
 ALTER TABLE doctor ADD COLUMN IF NOT EXISTS modified_by UUID;
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS user_id UUID;
+
 
 -- Backfill doctor details from users if missing
 UPDATE doctor d
@@ -43,6 +45,7 @@ ALTER TABLE therapy ADD COLUMN IF NOT EXISTS user_id UUID;
 ALTER TABLE appointment ADD COLUMN IF NOT EXISTS user_id UUID;
 ALTER TABLE case_sheet ADD COLUMN IF NOT EXISTS user_id UUID;
 ALTER TABLE follow_ups ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE follow_ups ADD COLUMN IF NOT EXISTS description TEXT;
 ALTER TABLE package ADD COLUMN IF NOT EXISTS user_id UUID;
 ALTER TABLE package_therapy ADD COLUMN IF NOT EXISTS user_id UUID;
 ALTER TABLE therapy_assignment ADD COLUMN IF NOT EXISTS user_id UUID;
@@ -94,3 +97,20 @@ CREATE TABLE IF NOT EXISTS payments (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Backfill follow_ups doctor from consultation or patient
+UPDATE follow_ups f
+SET doctor_id = COALESCE(f.doctor_id, c.doctor_id, p.assigned_doctor),
+    doctor_name = COALESCE(f.doctor_name, d.name, u.name, 'Doctor')
+FROM patient p
+LEFT JOIN doctor d ON d.uuid = p.assigned_doctor OR d.user_id = p.assigned_doctor
+LEFT JOIN users u ON u.id = p.assigned_doctor OR u.id = d.user_id
+LEFT JOIN (
+    SELECT DISTINCT ON (patient_id) patient_id, doctor_id 
+    FROM consultation 
+    WHERE is_delete = false AND doctor_id IS NOT NULL 
+    ORDER BY patient_id, created_at DESC
+) c ON c.patient_id = p.uuid
+WHERE f.patient_id = p.uuid 
+  AND (f.doctor_name IS NULL OR f.doctor_name = '' OR f.doctor_id IS NULL);
+

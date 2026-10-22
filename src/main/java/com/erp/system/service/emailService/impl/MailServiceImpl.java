@@ -39,12 +39,49 @@ public class MailServiceImpl implements MailService {
     @org.springframework.beans.factory.annotation.Value("${app.base-url:https://aim-nature-cure.vercel.app/}")
     private String baseUrl;
 
+    @jakarta.annotation.PostConstruct
+    public void init() {
+        if (mailSender instanceof org.springframework.mail.javamail.JavaMailSenderImpl impl) {
+            if (impl.getPassword() != null) {
+                impl.setPassword(impl.getPassword().replaceAll("\\s+", ""));
+            }
+            if (impl.getUsername() != null) {
+                impl.setUsername(impl.getUsername().trim());
+            }
+        }
+    }
+
+    private String getFromEmail() {
+        if (fromEmail != null && !fromEmail.trim().isEmpty()) {
+            return fromEmail.trim();
+        }
+        return "noreply@erp-systems.com";
+    }
+
     private String getCleanBaseUrl() {
         if (baseUrl == null || baseUrl.trim().isEmpty()) {
             return "https://aim-nature-cure.vercel.app";
         }
         String trimmed = baseUrl.trim();
         return trimmed.endsWith("/") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
+    }
+
+    private boolean isAuthenticationError(Throwable t) {
+        if (t == null) {
+            return false;
+        }
+        if (t instanceof org.springframework.mail.MailAuthenticationException
+                || t instanceof jakarta.mail.AuthenticationFailedException) {
+            return true;
+        }
+        String msg = t.getMessage();
+        if (msg != null) {
+            String lower = msg.toLowerCase();
+            if (lower.contains("authentication") || lower.contains("535") || lower.contains("username and password not accepted")) {
+                return true;
+            }
+        }
+        return isAuthenticationError(t.getCause());
     }
 
     @Override
@@ -54,14 +91,18 @@ public class MailServiceImpl implements MailService {
             if (mailSender != null) {
                 try {
                     SimpleMailMessage message = new SimpleMailMessage();
-                    message.setFrom(fromEmail);
+                    message.setFrom(getFromEmail());
                     message.setTo(toEmail);
                     message.setSubject(subject);
                     message.setText(body);
                     mailSender.send(message);
                     log.info("Email sent successfully to {}", toEmail);
                 } catch (Exception e) {
-                    log.error("Failed to send email to {} via SMTP", toEmail, e);
+                    if (isAuthenticationError(e)) {
+                        log.error("Failed to send email to {} via SMTP: Authentication failed. Please configure SPRING_MAIL_PASSWORD.", toEmail);
+                    } else {
+                        log.error("Failed to send email to {} via SMTP: {}", toEmail, e.getMessage());
+                    }
                 }
             } else {
                 log.warn("JavaMailSender is not configured. Logged content instead:\nSubject: {}\nBody: {}", subject, body);
@@ -103,7 +144,7 @@ public class MailServiceImpl implements MailService {
                     MimeMessage message = mailSender.createMimeMessage();
                     MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-                    helper.setFrom(fromEmail);
+                    helper.setFrom(getFromEmail());
                     helper.setTo(emailRequest.getToMail());
                     helper.setSubject(emailRequest.getSubject());
                     helper.setText(htmlContent, true);
@@ -115,7 +156,11 @@ public class MailServiceImpl implements MailService {
                             emailRequest.getToMail(), emailRequest.getSubject(), htmlContent);
                 }
             } catch (Exception e) {
-                log.error("Email failed: {}", e.getMessage(), e);
+                if (isAuthenticationError(e)) {
+                    log.error("Failed to send email to {}: SMTP Authentication failed. Please configure SPRING_MAIL_PASSWORD.", emailRequest.getToMail());
+                } else {
+                    log.error("Email failed: {}", e.getMessage(), e);
+                }
                 throw new RuntimeException("Email failed: " + e.getMessage());
             }
         }).subscribeOn(Schedulers.boundedElastic()).then();
@@ -129,7 +174,7 @@ public class MailServiceImpl implements MailService {
                     MimeMessage message = mailSender.createMimeMessage();
                     MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-                    helper.setFrom(fromEmail);
+                    helper.setFrom(getFromEmail());
                     helper.setTo(request.getToMail());
                     helper.setSubject(request.getSubject());
                     helper.setText(request.getContent(), true);
@@ -148,7 +193,11 @@ public class MailServiceImpl implements MailService {
                             attachments != null ? attachments.stream().map(FileAttachment::getFilename).toList() : "None");
                 }
             } catch (Exception e) {
-                log.error("Email with attachments failed: {}", e.getMessage(), e);
+                if (isAuthenticationError(e)) {
+                    log.error("Failed to send email with attachments to {}: SMTP Authentication failed. Please configure SPRING_MAIL_PASSWORD.", request.getToMail());
+                } else {
+                    log.error("Email with attachments failed: {}", e.getMessage(), e);
+                }
                 throw new RuntimeException("Email with attachments failed: " + e.getMessage());
             }
         }).subscribeOn(Schedulers.boundedElastic()).then();
@@ -172,7 +221,7 @@ public class MailServiceImpl implements MailService {
                     MimeMessage message = mailSender.createMimeMessage();
                     MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-                    helper.setFrom(fromEmail);
+                    helper.setFrom(getFromEmail());
                     helper.setTo(toEmail);
                     helper.setSubject("Welcome to ERP System - Account Created");
                     helper.setText(htmlContent, true);
@@ -184,6 +233,10 @@ public class MailServiceImpl implements MailService {
                             toEmail, htmlContent);
                 }
             } catch (Exception e) {
+                if (isAuthenticationError(e)) {
+                    log.error("Failed to send welcome email to {}: SMTP Authentication failed. Please configure SPRING_MAIL_PASSWORD (Google App Password).", toEmail);
+                    return;
+                }
                 log.error("Failed to send HTML welcome email to {}: {}, attempting fallback simple email", toEmail, e.getMessage());
                 String fallbackBody = "Dear " + (name != null ? name : "User") + ",\n\n" +
                         "Your ERP System account has been created successfully.\n\n" +
@@ -195,14 +248,14 @@ public class MailServiceImpl implements MailService {
                 if (mailSender != null) {
                     try {
                         SimpleMailMessage message = new SimpleMailMessage();
-                        message.setFrom(fromEmail);
+                        message.setFrom(getFromEmail());
                         message.setTo(toEmail);
                         message.setSubject("Welcome to ERP System - Account Created");
                         message.setText(fallbackBody);
                         mailSender.send(message);
                         log.info("Fallback welcome email sent successfully to {}", toEmail);
                     } catch (Exception ex) {
-                        log.error("Fallback welcome email also failed for {}", toEmail, ex);
+                        log.error("Fallback welcome email also failed for {}: {}", toEmail, ex.getMessage());
                     }
                 } else {
                     log.warn("JavaMailSender is not configured. Logged fallback welcome email:\n{}", fallbackBody);

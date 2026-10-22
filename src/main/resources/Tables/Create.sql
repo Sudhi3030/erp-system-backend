@@ -234,6 +234,7 @@ CREATE TABLE IF NOT EXISTS follow_ups (
     type VARCHAR(100),
     priority VARCHAR(50) DEFAULT 'Medium',
     status VARCHAR(50) DEFAULT 'Pending',
+    description TEXT,
 
     active BOOLEAN DEFAULT true,
     is_delete BOOLEAN DEFAULT false,

@@ -44,7 +44,8 @@ public class FollowUpCustomRepository {
                             cb.like(cb.lower(followUpEntityRoot.get(EntityConstants.PATIENT_NAME)), searchTerm, LikeOperator.ALL),
                             cb.like(cb.lower(followUpEntityRoot.get(EntityConstants.TYPE)), searchTerm, LikeOperator.ALL),
                             cb.like(cb.lower(followUpEntityRoot.get(EntityConstants.STATUS)), searchTerm, LikeOperator.ALL),
-                            cb.like(cb.lower(followUpEntityRoot.get(EntityConstants.PRIORITY)), searchTerm, LikeOperator.ALL)
+                            cb.like(cb.lower(followUpEntityRoot.get(EntityConstants.PRIORITY)), searchTerm, LikeOperator.ALL),
+                            cb.like(cb.lower(followUpEntityRoot.get(EntityConstants.DESCRIPTION)), searchTerm, LikeOperator.ALL)
                     )
             );
         }
@@ -63,6 +64,7 @@ public class FollowUpCustomRepository {
                         followUpEntityRoot.get(EntityConstants.TYPE, "type"),
                         followUpEntityRoot.get(EntityConstants.PRIORITY, "priority"),
                         followUpEntityRoot.get(EntityConstants.STATUS, "status"),
+                        followUpEntityRoot.get(EntityConstants.DESCRIPTION, "description"),
                         followUpEntityRoot.get(EntityConstants.CREATED_AT, "createdAt"),
                         followUpEntityRoot.get(EntityConstants.MODIFIED_AT, "modifiedAt")
                 )))

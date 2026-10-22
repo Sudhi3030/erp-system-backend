@@ -46,6 +46,12 @@ class ConsultationServiceImplTest {
     private FollowUpRepository followUpRepository;
 
     @MockBean
+    private com.erp.system.persistence.repository.DoctorRepository doctorRepository;
+
+    @MockBean
+    private com.erp.system.persistence.repository.UserRepository userRepository;
+
+    @MockBean
     private com.erp.system.persistence.custom.repository.ConsultationCustomRepository consultationCustomRepository;
 
     private ConsultationEntity consultationEntity;

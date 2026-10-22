@@ -23,7 +23,11 @@ public class FollowUpResponse {
     private String type;
     private String priority;
     private String status;
+    private String description;
     private LocalDateTime createdAt;
     private LocalDateTime modifiedAt;
 
+    public String getNotes() {
+        return description;
+    }
 }

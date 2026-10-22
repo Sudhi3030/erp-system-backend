@@ -12,7 +12,9 @@ public interface FollowUpService {
 
     Mono<ApiGetResponse> getFollowUpById(UUID id);
 
-    Mono<ApiResponse> updateFollowUpStatus(UUID id, String status);
+    Mono<ApiGetResponse> updateFollowUpStatus(UUID id, String status);
+
+    Mono<ApiGetResponse> updateFollowUpStatus(UUID id, String status, String description);
 
     Mono<ApiResponse> deleteFollowUp(UUID id);
 }

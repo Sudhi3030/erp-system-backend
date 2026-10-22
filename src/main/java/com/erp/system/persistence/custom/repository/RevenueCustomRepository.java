@@ -33,14 +33,38 @@ public class RevenueCustomRepository {
 
     public Flux<DoctorRevenueResponse> getDoctorRevenueReport(UUID doctorId, String period) {
         LocalDate[] range = getDateRangeForPeriod(period);
-        String appDateFilter = "";
+        String actDateFilter = "";
         String invDateFilter = "";
         if (range[0] != null && range[1] != null) {
-            appDateFilter = String.format(" AND a.appointment_date BETWEEN '%s' AND '%s'", range[0], range[1]);
-            invDateFilter = String.format(" AND i.issue_date BETWEEN '%s' AND '%s'", range[0], range[1]);
+            actDateFilter = String.format(" AND ca.act_date BETWEEN '%s' AND '%s'", range[0], range[1]);
+            invDateFilter = String.format(
+                    " AND (" +
+                    "     i.issue_date BETWEEN '%1$s' AND '%2$s'" +
+                    "     OR DATE(i.created_at) BETWEEN '%1$s' AND '%2$s'" +
+                    "     OR EXISTS (" +
+                    "         SELECT 1 FROM payments pay" +
+                    "         WHERE pay.invoice_id = i.uuid" +
+                    "           AND pay.is_delete = false" +
+                    "           AND DATE(pay.payment_date) BETWEEN '%1$s' AND '%2$s'" +
+                    "     )" +
+                    " )",
+                    range[0], range[1]
+            );
         } else if (range[0] != null) {
-            appDateFilter = String.format(" AND a.appointment_date = '%s'", range[0]);
-            invDateFilter = String.format(" AND i.issue_date = '%s'", range[0]);
+            actDateFilter = String.format(" AND ca.act_date = '%s'", range[0]);
+            invDateFilter = String.format(
+                    " AND (" +
+                    "     i.issue_date = '%1$s'" +
+                    "     OR DATE(i.created_at) = '%1$s'" +
+                    "     OR EXISTS (" +
+                    "         SELECT 1 FROM payments pay" +
+                    "         WHERE pay.invoice_id = i.uuid" +
+                    "           AND pay.is_delete = false" +
+                    "           AND DATE(pay.payment_date) = '%1$s'" +
+                    "     )" +
+                    " )",
+                    range[0]
+            );
         }
 
         String doctorFilter = "";
@@ -51,33 +75,51 @@ public class RevenueCustomRepository {
         String sql = String.format(
                 "SELECT " +
                 "    d.uuid AS doctorId, " +
-                "    COALESCE(d.name, u.name, 'Doctor') AS doctorName, " +
+                "    COALESCE(NULLIF(d.name, ''), NULLIF(u.name, ''), 'Doctor') AS doctorName, " +
                 "    COALESCE(app_stats.completedAppointments, 0) AS completedAppointments, " +
                 "    (COALESCE(app_stats.appRevenue, 0.00) + COALESCE(inv_stats.invRevenue, 0.00)) AS totalRevenue " +
                 "FROM doctor d " +
                 "LEFT JOIN users u ON d.user_id = u.id " +
                 "LEFT JOIN (" +
                 "    SELECT " +
-                "        a.doctor_id, " +
-                "        COUNT(a.uuid) AS completedAppointments, " +
-                "        COALESCE(SUM(doc.fees), 0.00) AS appRevenue " +
-                "    FROM appointment a " +
-                "    JOIN doctor doc ON a.doctor_id = doc.uuid " +
-                "    WHERE a.is_delete = false AND LOWER(a.status) = 'completed'%s " +
-                "    GROUP BY a.doctor_id " +
+                "        ca.doctor_id, " +
+                "        COUNT(ca.act_id) AS completedAppointments, " +
+                "        COALESCE(SUM(ca.fee), 0.00) AS appRevenue " +
+                "    FROM (" +
+                "        SELECT " +
+                "            d_app.uuid AS doctor_id, " +
+                "            a.uuid AS act_id, " +
+                "            a.appointment_date AS act_date, " +
+                "            COALESCE(d_app.fees, 0.00) AS fee " +
+                "        FROM appointment a " +
+                "        JOIN doctor d_app ON (a.doctor_id = d_app.uuid OR a.doctor_id = d_app.user_id) " +
+                "        WHERE a.is_delete = false AND LOWER(a.status) = 'completed' " +
+                "        UNION ALL " +
+                "        SELECT " +
+                "            d_con.uuid AS doctor_id, " +
+                "            c.uuid AS act_id, " +
+                "            DATE(c.created_at) AS act_date, " +
+                "            0.00 AS fee " +
+                "        FROM consultation c " +
+                "        JOIN doctor d_con ON (c.doctor_id = d_con.uuid OR c.doctor_id = d_con.user_id OR (c.doctor_id IS NULL AND c.user_id = d_con.user_id)) " +
+                "        WHERE c.is_delete = false AND LOWER(COALESCE(c.status, '')) != 'cancelled' " +
+                "    ) ca " +
+                "    WHERE 1=1%s " +
+                "    GROUP BY ca.doctor_id " +
                 ") app_stats ON d.uuid = app_stats.doctor_id " +
                 "LEFT JOIN (" +
                 "    SELECT " +
-                "        p.assigned_doctor, " +
+                "        d_inv.uuid AS doctor_id, " +
                 "        COALESCE(SUM(i.amount_paid), 0.00) AS invRevenue " +
                 "    FROM invoices i " +
                 "    JOIN patient p ON i.patient_id = p.uuid " +
+                "    JOIN doctor d_inv ON (p.assigned_doctor = d_inv.uuid OR p.assigned_doctor = d_inv.user_id) " +
                 "    WHERE i.is_delete = false AND (LOWER(i.status) = 'paid' OR i.amount_paid > 0)%s " +
-                "    GROUP BY p.assigned_doctor " +
-                ") inv_stats ON d.uuid = inv_stats.assigned_doctor " +
+                "    GROUP BY d_inv.uuid " +
+                ") inv_stats ON d.uuid = inv_stats.doctor_id " +
                 "WHERE d.is_delete = false%s " +
                 "ORDER BY totalRevenue DESC",
-                appDateFilter, invDateFilter, doctorFilter
+                actDateFilter, invDateFilter, doctorFilter
         );
 
         log.info("Doctor revenue query: {}", sql);
@@ -95,46 +137,88 @@ public class RevenueCustomRepository {
 
     public Flux<RevenueComparisonResponse> getRevenueComparison(String period) {
         LocalDate[] range = getDateRangeForPeriod(period);
-        String appDateFilter = "";
+        String actDateFilter = "";
         String invDateFilter = "";
         if (range[0] != null && range[1] != null) {
-            appDateFilter = String.format(" AND a.appointment_date BETWEEN '%s' AND '%s'", range[0], range[1]);
-            invDateFilter = String.format(" AND i.issue_date BETWEEN '%s' AND '%s'", range[0], range[1]);
+            actDateFilter = String.format(" AND ca.act_date BETWEEN '%s' AND '%s'", range[0], range[1]);
+            invDateFilter = String.format(
+                    " AND (" +
+                    "     i.issue_date BETWEEN '%1$s' AND '%2$s'" +
+                    "     OR DATE(i.created_at) BETWEEN '%1$s' AND '%2$s'" +
+                    "     OR EXISTS (" +
+                    "         SELECT 1 FROM payments pay" +
+                    "         WHERE pay.invoice_id = i.uuid" +
+                    "           AND pay.is_delete = false" +
+                    "           AND DATE(pay.payment_date) BETWEEN '%1$s' AND '%2$s'" +
+                    "     )" +
+                    " )",
+                    range[0], range[1]
+            );
         } else if (range[0] != null) {
-            appDateFilter = String.format(" AND a.appointment_date = '%s'", range[0]);
-            invDateFilter = String.format(" AND i.issue_date = '%s'", range[0]);
+            actDateFilter = String.format(" AND ca.act_date = '%s'", range[0]);
+            invDateFilter = String.format(
+                    " AND (" +
+                    "     i.issue_date = '%1$s'" +
+                    "     OR DATE(i.created_at) = '%1$s'" +
+                    "     OR EXISTS (" +
+                    "         SELECT 1 FROM payments pay" +
+                    "         WHERE pay.invoice_id = i.uuid" +
+                    "           AND pay.is_delete = false" +
+                    "           AND DATE(pay.payment_date) = '%1$s'" +
+                    "     )" +
+                    " )",
+                    range[0]
+            );
         }
 
         String sql = String.format(
                 "SELECT " +
                 "    d.uuid AS doctorId, " +
-                "    COALESCE(d.name, u.name, 'Doctor') AS doctorName, " +
+                "    COALESCE(NULLIF(d.name, ''), NULLIF(u.name, ''), 'Doctor') AS doctorName, " +
                 "    COALESCE(app_stats.completedAppointments, 0) AS completedAppointments, " +
                 "    (COALESCE(app_stats.appRevenue, 0.00) + COALESCE(inv_stats.invRevenue, 0.00)) AS generatedRevenue " +
                 "FROM doctor d " +
                 "LEFT JOIN users u ON d.user_id = u.id " +
                 "LEFT JOIN (" +
                 "    SELECT " +
-                "        a.doctor_id, " +
-                "        COUNT(a.uuid) AS completedAppointments, " +
-                "        COALESCE(SUM(doc.fees), 0.00) AS appRevenue " +
-                "    FROM appointment a " +
-                "    JOIN doctor doc ON a.doctor_id = doc.uuid " +
-                "    WHERE a.is_delete = false AND LOWER(a.status) = 'completed'%s " +
-                "    GROUP BY a.doctor_id " +
+                "        ca.doctor_id, " +
+                "        COUNT(ca.act_id) AS completedAppointments, " +
+                "        COALESCE(SUM(ca.fee), 0.00) AS appRevenue " +
+                "    FROM (" +
+                "        SELECT " +
+                "            d_app.uuid AS doctor_id, " +
+                "            a.uuid AS act_id, " +
+                "            a.appointment_date AS act_date, " +
+                "            COALESCE(d_app.fees, 0.00) AS fee " +
+                "        FROM appointment a " +
+                "        JOIN doctor d_app ON (a.doctor_id = d_app.uuid OR a.doctor_id = d_app.user_id) " +
+                "        WHERE a.is_delete = false AND LOWER(a.status) = 'completed' " +
+                "        UNION ALL " +
+                "        SELECT " +
+                "            d_con.uuid AS doctor_id, " +
+                "            c.uuid AS act_id, " +
+                "            DATE(c.created_at) AS act_date, " +
+                "            0.00 AS fee " +
+                "        FROM consultation c " +
+                "        JOIN doctor d_con ON (c.doctor_id = d_con.uuid OR c.doctor_id = d_con.user_id OR (c.doctor_id IS NULL AND c.user_id = d_con.user_id)) " +
+                "        WHERE c.is_delete = false AND LOWER(COALESCE(c.status, '')) != 'cancelled' " +
+                "    ) ca " +
+                "    WHERE 1=1%s " +
+                "    GROUP BY ca.doctor_id " +
                 ") app_stats ON d.uuid = app_stats.doctor_id " +
                 "LEFT JOIN (" +
                 "    SELECT " +
-                "        p.assigned_doctor, " +
+                "        d_inv.uuid AS doctor_id, " +
                 "        COALESCE(SUM(i.amount_paid), 0.00) AS invRevenue " +
                 "    FROM invoices i " +
                 "    JOIN patient p ON i.patient_id = p.uuid " +
+                "    JOIN doctor d_inv ON (p.assigned_doctor = d_inv.uuid OR p.assigned_doctor = d_inv.user_id) " +
                 "    WHERE i.is_delete = false AND (LOWER(i.status) = 'paid' OR i.amount_paid > 0)%s " +
-                "    GROUP BY p.assigned_doctor " +
-                ") inv_stats ON d.uuid = inv_stats.assigned_doctor " +
+                "    GROUP BY d_inv.uuid " +
+                ") inv_stats ON d.uuid = inv_stats.doctor_id " +
                 "WHERE d.is_delete = false " +
                 "ORDER BY generatedRevenue DESC",
-                appDateFilter, invDateFilter
+                actDateFilter, invDateFilter
         );
 
         log.info("Revenue comparison query: {}", sql);

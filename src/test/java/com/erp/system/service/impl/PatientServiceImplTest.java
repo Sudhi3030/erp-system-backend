@@ -239,6 +239,9 @@ class PatientServiceImplTest {
 
     @Test
     void testUpdatePatient_Success() {
+        Mockito.when(patientRepository.existsByUserIdAndEmailOrPhoneExcludingUuid(any(), any(), any(), any()))
+                .thenReturn(Mono.just(false));
+
         Mockito.when(patientRepository.findById(patientId))
                 .thenReturn(Mono.just(patientEntity));
 

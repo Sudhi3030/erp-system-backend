@@ -10,10 +10,14 @@ import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.ConsultationResponse;
 import com.erp.system.persistence.entity.ConsultationEntity;
+import com.erp.system.persistence.entity.DoctorEntity;
 import com.erp.system.persistence.entity.FollowUpEntity;
+import com.erp.system.persistence.entity.UserEntity;
 import com.erp.system.persistence.repository.ConsultationRepository;
+import com.erp.system.persistence.repository.DoctorRepository;
 import com.erp.system.persistence.repository.FollowUpRepository;
 import com.erp.system.persistence.repository.PatientRepository;
+import com.erp.system.persistence.repository.UserRepository;
 import com.erp.system.service.consultation.ConsultationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,14 +28,31 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
 public class ConsultationServiceImpl implements ConsultationService {
 
     private final ConsultationRepository consultationRepository;
     private final ConsultationMapper consultationMapper;
     private final PatientRepository patientRepository;
     private final FollowUpRepository followUpRepository;
+    private final DoctorRepository doctorRepository;
+    private final UserRepository userRepository;
     private final com.erp.system.persistence.custom.repository.ConsultationCustomRepository consultationCustomRepository;
+
+    public ConsultationServiceImpl(ConsultationRepository consultationRepository,
+                                   ConsultationMapper consultationMapper,
+                                   PatientRepository patientRepository,
+                                   FollowUpRepository followUpRepository,
+                                   DoctorRepository doctorRepository,
+                                   UserRepository userRepository,
+                                   com.erp.system.persistence.custom.repository.ConsultationCustomRepository consultationCustomRepository) {
+        this.consultationRepository = consultationRepository;
+        this.consultationMapper = consultationMapper;
+        this.patientRepository = patientRepository;
+        this.followUpRepository = followUpRepository;
+        this.doctorRepository = doctorRepository;
+        this.userRepository = userRepository;
+        this.consultationCustomRepository = consultationCustomRepository;
+    }
 
     @Override
     public Mono<ApiGetResponse> getAllConsultations(UUID patientId, UUID doctorId, String search, int page, int size) {
@@ -99,12 +120,18 @@ public class ConsultationServiceImpl implements ConsultationService {
                                     followUp.setPriority(request.getPriority() != null && !request.getPriority().trim().isEmpty() 
                                             ? request.getPriority() : "Normal");
                                     followUp.setStatus("Pending");
+                                    followUp.setDescription(request.getFollowUpNotes());
                                     followUp.setActive(true);
                                     followUp.setIsDelete(false);
                                     followUp.setCreatedAt(LocalDateTime.now());
                                     followUp.setModifiedAt(LocalDateTime.now());
                                     
-                                    return followUpRepository.save(followUp)
+                                    return resolveDoctor(request.getDoctorId(), patient.getAssignedDoctor(), request.getUserId())
+                                            .flatMap(docInfo -> {
+                                                followUp.setDoctorId(docInfo.getId());
+                                                followUp.setDoctorName(docInfo.getName());
+                                                return followUpRepository.save(followUp);
+                                            })
                                             .thenReturn(savedConsultation);
                                 }
                                 return Mono.just(savedConsultation);
@@ -143,12 +170,18 @@ public class ConsultationServiceImpl implements ConsultationService {
                                             followUp.setPriority(request.getPriority() != null && !request.getPriority().trim().isEmpty() 
                                                     ? request.getPriority() : "Normal");
                                             followUp.setStatus("Pending");
+                                            followUp.setDescription(request.getFollowUpNotes());
                                             followUp.setActive(true);
                                             followUp.setIsDelete(false);
                                             followUp.setCreatedAt(LocalDateTime.now());
                                             followUp.setModifiedAt(LocalDateTime.now());
                                             
-                                            return followUpRepository.save(followUp)
+                                            return resolveDoctor(request.getDoctorId(), patient.getAssignedDoctor(), request.getUserId())
+                                                    .flatMap(docInfo -> {
+                                                        followUp.setDoctorId(docInfo.getId());
+                                                        followUp.setDoctorName(docInfo.getName());
+                                                        return followUpRepository.save(followUp);
+                                                    })
                                                     .thenReturn(savedConsultation);
                                         }
                                         return Mono.just(savedConsultation);
@@ -171,4 +204,64 @@ public class ConsultationServiceImpl implements ConsultationService {
                 })
                 .thenReturn(new ApiResponse());
     }
+
+    private Mono<DoctorInfo> resolveDoctor(UUID doctorId, UUID patientAssignedDoctor, UUID userId) {
+        UUID candidateId = doctorId != null ? doctorId : (patientAssignedDoctor != null ? patientAssignedDoctor : userId);
+        if (candidateId == null) {
+            return Mono.just(new DoctorInfo(null, null));
+        }
+        if (doctorRepository == null) {
+            return Mono.just(new DoctorInfo(candidateId, "Doctor"));
+        }
+        Mono<DoctorEntity> docMono = doctorRepository.findById(candidateId);
+        if (docMono == null) {
+            docMono = doctorRepository.findByUserId(candidateId);
+        }
+        if (docMono == null) {
+            return Mono.just(new DoctorInfo(candidateId, "Doctor"));
+        }
+        return docMono
+                .flatMap(doc -> {
+                    if (doc.getName() != null && !doc.getName().trim().isEmpty()) {
+                        return Mono.just(new DoctorInfo(doc.getUuid(), doc.getName()));
+                    }
+                    if (doc.getUserId() != null && userRepository != null) {
+                        Mono<UserEntity> userMono = userRepository.findById(doc.getUserId());
+                        if (userMono != null) {
+                            return userMono.map(u -> new DoctorInfo(doc.getUuid(), u.getName()))
+                                    .defaultIfEmpty(new DoctorInfo(doc.getUuid(), "Doctor"));
+                        }
+                    }
+                    return Mono.just(new DoctorInfo(doc.getUuid(), "Doctor"));
+                })
+                .switchIfEmpty(Mono.<DoctorInfo>defer(() -> {
+                    if (userRepository != null) {
+                        Mono<UserEntity> uMono = userRepository.findById(candidateId);
+                        if (uMono != null) {
+                            return uMono.map(u -> new DoctorInfo(u.getId(), u.getName()));
+                        }
+                    }
+                    return Mono.just(new DoctorInfo(candidateId, "Doctor"));
+                }))
+                .defaultIfEmpty(new DoctorInfo(candidateId, "Doctor"));
+    }
+
+    private static class DoctorInfo {
+        private final UUID id;
+        private final String name;
+
+        public DoctorInfo(UUID id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        public UUID getId() {
+            return id;
+        }
+
+        public String getName() {
+            return name;
+        }
+    }
 }
+

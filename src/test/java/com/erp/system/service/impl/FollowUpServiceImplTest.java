@@ -46,6 +46,12 @@ class FollowUpServiceImplTest {
     private com.erp.system.persistence.repository.UserRepository userRepository;
 
     @MockBean
+    private com.erp.system.persistence.repository.DoctorRepository doctorRepository;
+
+    @MockBean
+    private com.erp.system.persistence.repository.ConsultationRepository consultationRepository;
+
+    @MockBean
     private NotificationService notificationService;
 
     @MockBean
@@ -128,6 +134,23 @@ class FollowUpServiceImplTest {
         StepVerifier.create(followUpService.updateFollowUpStatus(followUpId, "Completed"))
                 .assertNext(response -> {
                     assertNotNull(response);
+                    assertNotNull(response.getResult());
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void testUpdateFollowUpStatus_WithDescription_Success() {
+        Mockito.when(followUpRepository.findById(followUpId))
+                .thenReturn(Mono.just(followUpEntity));
+
+        Mockito.when(followUpRepository.save(any(FollowUpEntity.class)))
+                .thenReturn(Mono.just(followUpEntity));
+
+        StepVerifier.create(followUpService.updateFollowUpStatus(followUpId, "Completed", "Patient completed therapy sessions."))
+                .assertNext(response -> {
+                    assertNotNull(response);
+                    assertNotNull(response.getResult());
                 })
                 .verifyComplete();
     }
@@ -159,6 +182,10 @@ class FollowUpServiceImplTest {
         patientEntity.setIsDelete(false);
 
         Mockito.when(patientRepository.existsByPhoneNumberAndIsDeleteFalse("9876543210"))
+                .thenReturn(Mono.just(false));
+        Mockito.when(patientRepository.existsByUserIdAndEmailOrPhone(any(), any(), any()))
+                .thenReturn(Mono.just(false));
+        Mockito.when(patientRepository.existsByUserIdAndEmailOrPhoneExcludingUuid(any(), any(), any(), any()))
                 .thenReturn(Mono.just(false));
 
         Mockito.when(patientRepository.findLatestIdNumberByPrefix(anyString()))

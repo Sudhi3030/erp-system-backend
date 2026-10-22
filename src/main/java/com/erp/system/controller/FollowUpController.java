@@ -34,18 +34,48 @@ public class FollowUpController {
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(value = {"/{id}", "/{id}/status"})
     public Mono<ResponseEntity<ApiGetResponse>> getFollowUpById(@PathVariable UUID id) {
         return followUpService.getFollowUpById(id)
                 .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }
 
-    @PutMapping("/{id}/status")
-    public Mono<ResponseEntity<ApiResponse>> updateFollowUpStatus(
+    @RequestMapping(value = {"/{id}/status", "/{id}"}, method = {RequestMethod.PUT, RequestMethod.PATCH})
+    public Mono<ResponseEntity<ApiGetResponse>> updateFollowUpStatus(
             @PathVariable UUID id,
-            @Valid @RequestBody UpdateFollowUpStatusRequest request) {
-        return followUpService.updateFollowUpStatus(id, request.getStatus())
+            @RequestBody(required = false) UpdateFollowUpStatusRequest request,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String description,
+            @RequestParam(required = false) String notes,
+            @RequestParam(required = false) String remarks) {
+
+        String finalStatus = (request != null && request.getStatus() != null && !request.getStatus().trim().isEmpty())
+                ? request.getStatus().trim()
+                : (status != null && !status.trim().isEmpty() ? status.trim() : null);
+
+        String finalDesc = (request != null && request.getDescription() != null && !request.getDescription().trim().isEmpty())
+                ? request.getDescription().trim()
+                : (description != null && !description.trim().isEmpty()
+                        ? description.trim()
+                        : (notes != null && !notes.trim().isEmpty() ? notes.trim() : (remarks != null && !remarks.trim().isEmpty() ? remarks.trim() : null)));
+
+        return followUpService.updateFollowUpStatus(id, finalStatus, finalDesc)
+                .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
+                .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
+    }
+
+    @PatchMapping("/update/status/{id}/{status}")
+    public Mono<ResponseEntity<ApiGetResponse>> updateFollowUpStatusByPath(
+            @PathVariable UUID id,
+            @PathVariable String status,
+            @RequestParam(required = false) String description,
+            @RequestParam(required = false) String notes,
+            @RequestParam(required = false) String remarks) {
+        String finalDesc = description != null && !description.trim().isEmpty()
+                ? description.trim()
+                : (notes != null && !notes.trim().isEmpty() ? notes.trim() : (remarks != null && !remarks.trim().isEmpty() ? remarks.trim() : null));
+        return followUpService.updateFollowUpStatus(id, status, finalDesc)
                 .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }

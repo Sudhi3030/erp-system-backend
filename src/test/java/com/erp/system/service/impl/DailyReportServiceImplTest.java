@@ -43,6 +43,9 @@ class DailyReportServiceImplTest {
     @Mock
     private DoctorRepository doctorRepository;
 
+    @Mock
+    private com.erp.system.mapper.DailyReportMapper dailyReportMapper;
+
     @InjectMocks
     private DailyReportServiceImpl dailyReportService;
 
@@ -149,6 +152,9 @@ class DailyReportServiceImplTest {
 
         Mockito.when(dailyReportRepository.save(any(DailyReportEntity.class)))
                 .thenReturn(Mono.just(reportEntity));
+
+        Mockito.when(dailyReportMapper.toEntity(any(CreateDailyReportRequest.class)))
+                .thenReturn(reportEntity);
 
         CreateDailyReportRequest request = CreateDailyReportRequest.builder()
                 .reportDate(reportDate)

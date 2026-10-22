@@ -58,6 +58,26 @@
       }
     },
     {
+      "name": "Get Follow-Up Status By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/follow-ups/{{followUpId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "follow-ups",
+            "{{followUpId}}",
+            "status"
+          ]
+        }
+      }
+    },
+    {
       "name": "Update Follow-Up Status",
       "request": {
         "method": "PUT",
@@ -69,7 +89,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"status\": \"Completed\"\n}"
+          "raw": "{\n  \"status\": \"Completed\",\n  \"description\": \"Patient confirmed full recovery after therapy.\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/v1/follow-ups/{{followUpId}}/status",

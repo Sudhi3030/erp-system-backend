@@ -152,7 +152,7 @@ public class CustomExceptionHandler {
     private Mono<ApiResponse> getResponse(Exception ex) {
         return Mono.just(ex.getStackTrace())
                 .map(stackTraceElements -> Arrays.stream(stackTraceElements)
-                        .filter(s -> s.getClassName().toUpperCase().contains("service.impl".toUpperCase()))
+                        .filter(s -> s.getClassName().toLowerCase().contains("service") && s.getClassName().toLowerCase().contains("impl"))
                         .findFirst().orElse(new StackTraceElement("", "", "", 0)))
                 .doOnNext(st -> {
                     if (!ValidateUtil.isNullEmpty(ex.getCause())) log.error(ex.getCause().getMessage());

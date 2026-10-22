@@ -221,10 +221,10 @@ class TherapyAssignmentServiceImplTest {
                 1L
         );
 
-        Mockito.when(therapyAssignmentCustomRepository.getAssignmentList(any(UUID.class), anyString(), anyInt(), anyInt()))
+        Mockito.when(therapyAssignmentCustomRepository.getAssignmentList(any(), any(), any(), anyInt(), anyInt()))
                 .thenReturn(Mono.just(pageData));
 
-        StepVerifier.create(therapyAssignmentService.getAllAssignments(patientId, "Standalone", 0, 10))
+        StepVerifier.create(therapyAssignmentService.getAllAssignments(patientId, "Standalone", null, 0, 10))
                 .assertNext(response -> {
                     assertNotNull(response);
                     List<TherapyAssignmentResponse> list = (List<TherapyAssignmentResponse>) response.getResult();

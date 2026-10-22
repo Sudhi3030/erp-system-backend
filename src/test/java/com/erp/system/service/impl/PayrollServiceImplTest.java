@@ -42,6 +42,9 @@ class PayrollServiceImplTest {
     @Mock
     private DoctorRepository doctorRepository;
 
+    @Mock
+    private com.erp.system.mapper.PayrollMapper payrollMapper;
+
     @InjectMocks
     private PayrollServiceImpl payrollService;
 
@@ -179,6 +182,9 @@ class PayrollServiceImplTest {
 
         Mockito.when(payrollRepository.save(any(PayrollEntity.class)))
                 .thenReturn(Mono.just(payrollEntity));
+
+        Mockito.when(payrollMapper.toEntity(any(CreatePayrollRequest.class)))
+                .thenReturn(payrollEntity);
 
         CreatePayrollRequest request = CreatePayrollRequest.builder()
                 .doctorId(doctorId)

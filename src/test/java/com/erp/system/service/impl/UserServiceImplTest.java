@@ -37,6 +37,9 @@ class UserServiceImplTest {
     private UserRepository userRepository;
 
     @Mock
+    private com.erp.system.persistence.repository.DoctorRepository doctorRepository;
+
+    @Mock
     private RolesRepository rolesRepository;
 
     @Mock
@@ -176,6 +179,45 @@ class UserServiceImplTest {
 
         verify(userRepository, never()).save(any());
         verify(mailService, never()).sendUserWelcomeEmail(any(), any(), any(), any());
+    }
+
+    @Test
+    void testCreateUser_DeactivatedUser_ReactivatesSuccessfully() {
+        CreateUserRequest request = CreateUserRequest.builder()
+                .name("New Name")
+                .email("deactivated@example.com")
+                .phone("9999999999")
+                .password("NewPass@123")
+                .roleName("DOCTOR")
+                .build();
+
+        UserEntity deactivatedUser = new UserEntity();
+        deactivatedUser.setId(UUID.randomUUID());
+        deactivatedUser.setName("Old Name");
+        deactivatedUser.setEmail("deactivated@example.com");
+        deactivatedUser.setActive(false);
+
+        RolesEntity doctorRole = RolesEntity.builder()
+                .uuid(UUID.randomUUID())
+                .roleName("DOCTOR")
+                .build();
+
+        when(userRepository.findByEmail("deactivated@example.com")).thenReturn(Mono.just(deactivatedUser));
+        when(rolesRepository.findByRoleNameIgnoreCaseAndIsDeleteFalse("DOCTOR")).thenReturn(Mono.just(doctorRole));
+        when(passwordEncoder.encode("NewPass@123")).thenReturn("encodedPassword");
+        when(userRepository.save(any(UserEntity.class))).thenAnswer(i -> Mono.just(i.getArgument(0)));
+        when(mailService.sendUserWelcomeEmail(eq("deactivated@example.com"), eq("New Name"), eq("DOCTOR"), eq("NewPass@123")))
+                .thenReturn(Mono.empty());
+
+        StepVerifier.create(userService.createUser(request))
+                .expectNextMatches(apiResponse -> apiResponse != null)
+                .verifyComplete();
+
+        assertTrue(deactivatedUser.getActive());
+        assertEquals("New Name", deactivatedUser.getName());
+        assertEquals("9999999999", deactivatedUser.getPhone());
+        verify(userRepository).save(deactivatedUser);
+        verify(mailService).sendUserWelcomeEmail(eq("deactivated@example.com"), eq("New Name"), eq("DOCTOR"), eq("NewPass@123"));
     }
 
     @Test
