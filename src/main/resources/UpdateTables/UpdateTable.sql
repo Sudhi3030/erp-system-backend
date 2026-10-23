@@ -114,3 +114,12 @@ LEFT JOIN (
 WHERE f.patient_id = p.uuid 
   AND (f.doctor_name IS NULL OR f.doctor_name = '' OR f.doctor_id IS NULL);
 
+-- Patient table new columns
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS patient_id VARCHAR(100);
+ALTER TABLE patient ADD COLUMN IF NOT EXISTS age INTEGER;
+
+-- Case sheet table new columns
+ALTER TABLE case_sheet ADD COLUMN IF NOT EXISTS general_diagnosis TEXT;
+
+
+

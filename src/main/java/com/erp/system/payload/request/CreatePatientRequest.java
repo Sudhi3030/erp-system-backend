@@ -17,6 +17,8 @@ import java.util.UUID;
 @ToString
 public class CreatePatientRequest {
 
+    private String patientId;
+
     @NotBlank(message = MessageKeyConstants.NAME_IS_REQUIRED)
     private String name;
 
@@ -26,8 +28,9 @@ public class CreatePatientRequest {
     @NotBlank(message = MessageKeyConstants.PHONE_IS_REQUIRED)
     private String phoneNumber;
 
-    @NotNull(message = MessageKeyConstants.DOB_IS_REQUIRED)
     private LocalDate dateOfBirth;
+
+    private Integer age;
 
     private String gender;
 

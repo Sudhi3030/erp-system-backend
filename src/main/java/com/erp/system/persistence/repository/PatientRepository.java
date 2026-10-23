@@ -10,10 +10,10 @@ import java.util.UUID;
 
 public interface PatientRepository extends R2dbcRepository<PatientEntity, UUID> {
 
-    @Query("SELECT * FROM patient WHERE (:search IS NULL OR :search = '' OR LOWER(name) LIKE LOWER(:search) OR LOWER(phone_number) LIKE LOWER(:search) OR LOWER(email) LIKE LOWER(:search)) AND is_delete = false ORDER BY created_at DESC LIMIT :limit OFFSET :offset")
+    @Query("SELECT * FROM patient WHERE (:search IS NULL OR :search = '' OR LOWER(name) LIKE LOWER(:search) OR LOWER(phone_number) LIKE LOWER(:search) OR LOWER(email) LIKE LOWER(:search) OR LOWER(patient_id) LIKE LOWER(:search) OR LOWER(id_number) LIKE LOWER(:search)) AND is_delete = false ORDER BY created_at DESC LIMIT :limit OFFSET :offset")
     Flux<PatientEntity> findAllBySearchAndPagination(String search, int limit, long offset);
 
-    @Query("SELECT COUNT(*) FROM patient WHERE (:search IS NULL OR :search = '' OR LOWER(name) LIKE LOWER(:search) OR LOWER(phone_number) LIKE LOWER(:search) OR LOWER(email) LIKE LOWER(:search)) AND is_delete = false")
+    @Query("SELECT COUNT(*) FROM patient WHERE (:search IS NULL OR :search = '' OR LOWER(name) LIKE LOWER(:search) OR LOWER(phone_number) LIKE LOWER(:search) OR LOWER(email) LIKE LOWER(:search) OR LOWER(patient_id) LIKE LOWER(:search) OR LOWER(id_number) LIKE LOWER(:search)) AND is_delete = false")
     Mono<Long> countBySearch(String search);
 
 
@@ -45,5 +45,9 @@ public interface PatientRepository extends R2dbcRepository<PatientEntity, UUID> 
 
     @Query("SELECT id_number FROM patient WHERE id_number LIKE :prefixPattern ORDER BY id_number DESC LIMIT 1")
     Mono<String> findLatestIdNumberByPrefix(String prefixPattern);
+
+    @Query("SELECT * FROM patient WHERE (patient_id = :identifier OR id_number = :identifier) AND is_delete = false LIMIT 1")
+    Mono<PatientEntity> findByPatientIdOrIdNumber(String identifier);
+
     reactor.core.publisher.Mono<Long> countByIsDeleteFalse();
 }

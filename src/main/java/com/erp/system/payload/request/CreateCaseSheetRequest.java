@@ -1,0 +1,78 @@
+package com.erp.system.payload.request;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
+public class CreateCaseSheetRequest {
+
+    private UUID patientId;
+
+    private String patientIdentifier; // allows passing custom patientId e.g. "001"
+
+    private LocalDate visitDate;
+
+    private String presentComplaints;
+
+    private BigDecimal height;
+
+    private BigDecimal weight;
+
+    private String bloodPressure;
+
+    private Integer heartRate;
+
+    private Integer respiratoryRate;
+
+    private BigDecimal temperature;
+
+    private String obgHistory;
+
+    private String appetite;
+
+    private String sleep;
+
+    private String bowel;
+
+    private String micturition;
+
+    private String thirst;
+
+    private String addiction;
+
+    private String gpe;
+
+    private String systemicExamination;
+
+    // Field above Pulse Diagnosis
+    private String generalDiagnosis;
+
+    // Pulse Diagnosis
+    private String pulseLu;
+    private String pulseLi;
+    private String pulseSt;
+    private String pulseSp;
+    private String pulseTw;
+    private String pulsePc;
+    private String pulseHt;
+    private String pulseSi;
+    private String pulseLiv;
+    private String pulseGb;
+    private String pulseUb;
+    private String pulseKid;
+
+    private String finalDiagnosis;
+
+    private String doctorSignature;
+
+    private UUID userId;
+}

@@ -15,6 +15,8 @@ public interface PatientService {
 
     Mono<ApiGetResponse> getPatientById(UUID id);
 
+    Mono<ApiGetResponse> getPatientByIdentifier(String identifier);
+
     Mono<ApiResponse> createPatient(CreatePatientRequest request);
 
     Mono<ApiResponse> updatePatient(UpdatePatientRequest request);

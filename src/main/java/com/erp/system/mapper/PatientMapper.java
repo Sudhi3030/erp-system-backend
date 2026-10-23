@@ -13,12 +13,13 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface PatientMapper {
 
+    @Mapping(target = "doctorName", ignore = true)
+    @Mapping(target = "assignedDoctorName", ignore = true)
     PatientResponse toResponse(PatientEntity patient);
 
     @Mapping(target = "uuid", ignore = true)
     @Mapping(target = "idNumber", ignore = true)
     @Mapping(target = "registrationDate", ignore = true)
-    @Mapping(target = "age", ignore = true) // Computed dynamically in service implementation if needed
     @Mapping(target = "active", ignore = true)
     @Mapping(target = "isDelete", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
@@ -30,7 +31,6 @@ public interface PatientMapper {
     @Mapping(target = "uuid", ignore = true)
     @Mapping(target = "idNumber", ignore = true)
     @Mapping(target = "registrationDate", ignore = true)
-    @Mapping(target = "age", ignore = true)
     @Mapping(target = "isDelete", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "modifiedBy", ignore = true)

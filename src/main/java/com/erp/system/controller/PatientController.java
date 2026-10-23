@@ -52,10 +52,17 @@ public class PatientController {
     }
 
     @GetMapping("/{id}")
-    public Mono<ResponseEntity<ApiGetResponse>> getPatientById(@PathVariable UUID id) {
-        return patientService.getPatientById(id)
-                .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
-                .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
+    public Mono<ResponseEntity<ApiGetResponse>> getPatientById(@PathVariable String id) {
+        try {
+            UUID uuid = UUID.fromString(id);
+            return patientService.getPatientById(uuid)
+                    .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
+                    .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
+        } catch (IllegalArgumentException e) {
+            return patientService.getPatientByIdentifier(id)
+                    .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
+                    .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
+        }
     }
 
     @PostMapping("/create")

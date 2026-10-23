@@ -41,6 +41,9 @@ class PatientServiceImplTest {
     private com.erp.system.persistence.repository.UserRepository userRepository;
 
     @MockBean
+    private com.erp.system.persistence.repository.DoctorRepository doctorRepository;
+
+    @MockBean
     private NotificationService notificationService;
 
     @MockBean
@@ -55,8 +58,14 @@ class PatientServiceImplTest {
         patientId = UUID.randomUUID();
         doctorId = UUID.randomUUID();
 
+        com.erp.system.persistence.entity.DoctorEntity doctor = new com.erp.system.persistence.entity.DoctorEntity();
+        doctor.setUuid(doctorId);
+        doctor.setName("Dr. Smith");
+        Mockito.when(doctorRepository.findById(doctorId)).thenReturn(Mono.just(doctor));
+
         patientEntity = new PatientEntity();
         patientEntity.setUuid(patientId);
+        patientEntity.setPatientId("PID-001");
         patientEntity.setIdNumber("PAT-12345");
         patientEntity.setName("John Doe");
         patientEntity.setEmail("john.doe@example.com");
@@ -76,10 +85,12 @@ class PatientServiceImplTest {
     void testGetAllPatients() {
         PatientResponse patientResponse = PatientResponse.builder()
                 .uuid(patientId)
+                .patientId("PID-001")
                 .idNumber("PAT-12345")
                 .name("John Doe")
                 .email("john.doe@example.com")
                 .phoneNumber("9876543210")
+                .assignedDoctor(doctorId)
                 .active(true)
                 .build();
 
@@ -101,6 +112,8 @@ class PatientServiceImplTest {
                     List<PatientResponse> list = (List<PatientResponse>) response.getResult();
                     assertEquals(1, list.size());
                     assertEquals("John Doe", list.get(0).getName());
+                    assertEquals("Dr. Smith", list.get(0).getDoctorName());
+                    assertEquals("PID-001", list.get(0).getPatientId());
                 })
                 .verifyComplete();
     }
@@ -150,6 +163,50 @@ class PatientServiceImplTest {
                     assertNotNull(response);
                     PatientResponse patientResponse = (PatientResponse) response.getResult();
                     assertEquals("John Doe", patientResponse.getName());
+                    assertEquals("Dr. Smith", patientResponse.getDoctorName());
+                    assertEquals("PID-001", patientResponse.getPatientId());
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void testCreatePatient_WithPatientIdAndAgeWithoutDob() {
+        Mockito.when(patientRepository.existsByPhoneNumberAndIsDeleteFalse("9876543210"))
+                .thenReturn(Mono.just(false));
+        Mockito.when(patientRepository.existsByUserIdAndEmailOrPhone(any(), any(), any()))
+                .thenReturn(Mono.just(false));
+        Mockito.when(patientRepository.existsByUserIdAndEmailOrPhoneExcludingUuid(any(), any(), any(), any()))
+                .thenReturn(Mono.just(false));
+
+        Mockito.when(patientRepository.findLatestIdNumberByPrefix(anyString()))
+                .thenReturn(Mono.empty());
+
+        Mockito.when(patientRepository.save(any(PatientEntity.class)))
+                .thenAnswer(invocation -> {
+                    PatientEntity entity = invocation.getArgument(0);
+                    assertEquals("CUSTOM-PID-99", entity.getPatientId());
+                    assertEquals(45, entity.getAge());
+                    assertNull(entity.getDateOfBirth());
+                    return Mono.just(entity);
+                });
+
+        CreatePatientRequest request = CreatePatientRequest.builder()
+                .patientId("CUSTOM-PID-99")
+                .name("Alex NoDob")
+                .email("alex@example.com")
+                .phoneNumber("9876543210")
+                .dateOfBirth(null)
+                .age(45)
+                .gender("Male")
+                .occupation("Engineer")
+                .address("123 Main St")
+                .leadSource("Google")
+                .assignedDoctor(doctorId)
+                .build();
+
+        StepVerifier.create(patientService.createPatient(request))
+                .assertNext(response -> {
+                    assertNotNull(response);
                 })
                 .verifyComplete();
     }

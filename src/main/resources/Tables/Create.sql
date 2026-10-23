@@ -92,12 +92,14 @@ CREATE TABLE IF NOT EXISTS doctor (
 
 CREATE TABLE IF NOT EXISTS patient (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id VARCHAR(100),
     id_number VARCHAR(100) UNIQUE,
     registration_date DATE DEFAULT CURRENT_DATE,
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255),
     phone_number VARCHAR(20),
     date_of_birth DATE,
+    age INTEGER,
     gender VARCHAR(50),
     occupation VARCHAR(255),
     address TEXT,
@@ -158,6 +160,7 @@ CREATE TABLE IF NOT EXISTS case_sheet (
 
     gpe TEXT,
     systemic_examination TEXT,
+    general_diagnosis TEXT,
 
     pulse_lu VARCHAR(255),
     pulse_li VARCHAR(255),

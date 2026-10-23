@@ -20,6 +20,8 @@ public class UpdatePatientRequest {
     @NotNull(message = MessageKeyConstants.UUID_IS_REQUIRED)
     private UUID uuid;
 
+    private String patientId;
+
     private String idNumber;
 
     private LocalDate registrationDate;
@@ -33,8 +35,9 @@ public class UpdatePatientRequest {
     @NotBlank(message = MessageKeyConstants.PHONE_IS_REQUIRED)
     private String phoneNumber;
 
-    @NotNull(message = MessageKeyConstants.DOB_IS_REQUIRED)
     private LocalDate dateOfBirth;
+
+    private Integer age;
 
     private String gender;
 

@@ -7,6 +7,7 @@ import com.erp.system.payload.response.PatientResponse;
 import com.erp.system.persistence.custom.builder.*;
 import com.erp.system.persistence.custom.constants.JoinType;
 import com.erp.system.persistence.custom.constants.LikeOperator;
+import com.erp.system.persistence.entity.DoctorEntity;
 import com.erp.system.persistence.entity.PatientEntity;
 import com.erp.system.persistence.entity.UserEntity;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +38,8 @@ public class PatientCustomRepository {
         CriteriaBuilder cb = new CriteriaBuilder();
         Root<PatientEntity> patientEntityRoot = cb.from(PatientEntity.class);
         Root<UserEntity> userEntityRoot = cb.join(UserEntity.class, patientEntityRoot.get(EntityConstants.USER_ID), EntityConstants.ID, JoinType.LEFT_OUTER_JOIN);
+        Root<DoctorEntity> doctorEntityRoot = cb.join(DoctorEntity.class, patientEntityRoot.get(EntityConstants.ASSIGNED_DOCTOR), EntityConstants.UUID, JoinType.LEFT_OUTER_JOIN);
+        Root<UserEntity> doctorUserEntityRoot = cb.join(UserEntity.class, doctorEntityRoot.get(EntityConstants.USER_ID), EntityConstants.ID, JoinType.LEFT_OUTER_JOIN);
 
         List<Predicate> predicates = new ArrayList<>();
         predicates.add(cb.equals(patientEntityRoot.get(EntityConstants.IS_DELETE), false));
@@ -45,6 +48,11 @@ public class PatientCustomRepository {
             predicates.add(cb.equals(userEntityRoot.get(EntityConstants.ID), baseRequest.getUserId()));
         }
 
+        Column doctorNameColumn = Column.builder()
+                .columnName("COALESCE(" + doctorEntityRoot.get(EntityConstants.NAME).columnName() + ", " + doctorUserEntityRoot.get(EntityConstants.NAME).columnName() + ")")
+                .alias("doctorName")
+                .build();
+
         if (!ValidateUtil.isNullEmpty(baseRequest.getSearchKey())) {
             String searchTerm = baseRequest.getSearchKey().toLowerCase();
 
@@ -52,7 +60,9 @@ public class PatientCustomRepository {
                     cb.or(
                             cb.like(cb.lower(patientEntityRoot.get(EntityConstants.NAME)), searchTerm, LikeOperator.ALL),
                             cb.like(cb.lower(patientEntityRoot.get(EntityConstants.PHONE_NUMBER)), searchTerm, LikeOperator.ALL),
-                            cb.like(cb.lower(patientEntityRoot.get(EntityConstants.EMAIL)), searchTerm, LikeOperator.ALL)
+                            cb.like(cb.lower(patientEntityRoot.get(EntityConstants.EMAIL)), searchTerm, LikeOperator.ALL),
+                            cb.like(cb.lower(patientEntityRoot.get(EntityConstants.PATIENT_ID)), searchTerm, LikeOperator.ALL),
+                            cb.like(cb.lower(patientEntityRoot.get(EntityConstants.ID_NUMBER)), searchTerm, LikeOperator.ALL)
                     )
             );
         }
@@ -67,17 +77,20 @@ public class PatientCustomRepository {
         return Flux.just(cb.customQueryBuilder())
                 .doOnNext(customQuery -> customQuery.select(cb.multiSelect(
                         patientEntityRoot.get(EntityConstants.UUID, "uuid"),
+                        patientEntityRoot.get(EntityConstants.PATIENT_ID, "patientId"),
                         patientEntityRoot.get(EntityConstants.ID_NUMBER, "idNumber"),
                         patientEntityRoot.get(EntityConstants.REGISTRATION_DATE, "registrationDate"),
                         patientEntityRoot.get(EntityConstants.NAME, "name"),
                         patientEntityRoot.get(EntityConstants.EMAIL, "email"),
                         patientEntityRoot.get(EntityConstants.PHONE_NUMBER, "phoneNumber"),
                         patientEntityRoot.get(EntityConstants.DATE_OF_BIRTH, "dateOfBirth"),
+                        patientEntityRoot.get(EntityConstants.AGE, "age"),
                         patientEntityRoot.get(EntityConstants.GENDER, "gender"),
                         patientEntityRoot.get(EntityConstants.OCCUPATION, "occupation"),
                         patientEntityRoot.get(EntityConstants.ADDRESS, "address"),
                         patientEntityRoot.get(EntityConstants.LEAD_SOURCE, "leadSource"),
                         patientEntityRoot.get(EntityConstants.ASSIGNED_DOCTOR, "assignedDoctor"),
+                        doctorNameColumn,
                         patientEntityRoot.get(EntityConstants.ACTIVE, "active"),
                         patientEntityRoot.get(EntityConstants.CREATED_AT, "createdAt"),
                         patientEntityRoot.get(EntityConstants.MODIFIED_AT, "modifiedAt"),

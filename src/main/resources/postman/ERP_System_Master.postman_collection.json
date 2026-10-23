@@ -1,0 +1,857 @@
+{
+  "info": {
+    "name": "ERP System API - Complete Collection",
+    "description": "Comprehensive Postman Collection covering all modules and endpoints for ERP System Backend (Port 8084). Includes Patient ID enhancements, Authentication, Doctor & User Management, Consultations, Appointments, Therapies, Follow-Ups, Payroll, and Revenue.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8084",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "YOUR_JWT_ACCESS_TOKEN",
+      "type": "string"
+    },
+    {
+      "key": "patientId",
+      "value": "001",
+      "type": "string"
+    },
+    {
+      "key": "patientUuid",
+      "value": "66caf0de-bd40-4e76-aab2-fd97af35c00f",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "091176b6-a2f0-4594-9640-16345d34199f",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "c86e00cf-5b23-455b-a8cf-306fc6e2338f",
+      "type": "string"
+    },
+    {
+      "key": "appointmentId",
+      "value": "11111111-2222-3333-4444-555555555555",
+      "type": "string"
+    },
+    {
+      "key": "consultationId",
+      "value": "22222222-3333-4444-5555-666666666666",
+      "type": "string"
+    },
+    {
+      "key": "therapyId",
+      "value": "33333333-4444-5555-6666-777777777777",
+      "type": "string"
+    },
+    {
+      "key": "packageId",
+      "value": "44444444-5555-6666-7777-888888888888",
+      "type": "string"
+    },
+    {
+      "key": "taskId",
+      "value": "55555555-6666-7777-8888-999999999999",
+      "type": "string"
+    },
+    {
+      "key": "followUpId",
+      "value": "66666666-7777-8888-9999-000000000000",
+      "type": "string"
+    },
+    {
+      "key": "invoiceId",
+      "value": "INV-2026-001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login (Admin / Doctor)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@erp.com\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User Profile (/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/me/admin@erp.com"
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@erp.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"RESET_TOKEN_HERE\",\n  \"newPassword\": \"NewPassword@123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/reset-password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Patient Management",
+      "item": [
+        {
+          "name": "Get All Patients (POST Filter)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"searchKey\": \"\",\n  \"pageNo\": 0,\n  \"pageSize\": 10,\n  \"userId\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/patients/all"
+          }
+        },
+        {
+          "name": "Get All Patients (GET Query Params)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/patients/all?searchKey=&pageNo=0&pageSize=10"
+          }
+        },
+        {
+          "name": "Get Patient by ID or PatientId (e.g. 001 or UUID)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/patients/{{patientId}}"
+          }
+        },
+        {
+          "name": "Create Patient (with PatientId & optional DOB/Age)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"001\",\n  \"name\": \"Sudhiksha\",\n  \"email\": \"sudhiksha3030@gmail.com\",\n  \"phoneNumber\": \"09677458950\",\n  \"dateOfBirth\": \"2003-03-30\",\n  \"age\": 23,\n  \"gender\": \"Female\",\n  \"occupation\": \"Software Engineer\",\n  \"address\": \"No 9, Ullas Nagar Annex\",\n  \"leadSource\": \"IT\",\n  \"assignedDoctor\": \"{{doctorId}}\",\n  \"numberOfSessions\": 14,\n  \"followUpInterval\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/patients/create"
+          }
+        },
+        {
+          "name": "Update Patient",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"{{patientUuid}}\",\n  \"patientId\": \"001\",\n  \"name\": \"Sudhiksha 3030\",\n  \"email\": \"sudhiksha3030@gmail.com\",\n  \"phoneNumber\": \"09677458950\",\n  \"dateOfBirth\": \"2003-03-30\",\n  \"age\": 23,\n  \"gender\": \"Female\",\n  \"occupation\": \"Software Engineer\",\n  \"address\": \"No 9, Ullas Nagar Annex\",\n  \"leadSource\": \"IT\",\n  \"assignedDoctor\": \"{{doctorId}}\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/patients/update"
+          }
+        },
+        {
+          "name": "Update Patient Status (Active/Inactive)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/patients/update/status/{{patientUuid}}/true"
+          }
+        },
+        {
+          "name": "Delete Patient (Soft Delete)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/patients/{{patientUuid}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Doctor Management",
+      "item": [
+        {
+          "name": "Get All Doctors (Pagination & Search)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/doctors/all?page=0&size=10&search="
+          }
+        },
+        {
+          "name": "Get Doctors Dropdown",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/doctors/dropdown"
+          }
+        },
+        {
+          "name": "Get Doctor by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/doctors/{{doctorId}}"
+          }
+        },
+        {
+          "name": "Create Doctor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Navaneedhan\",\n  \"email\": \"navaneedhan@hospital.com\",\n  \"phone\": \"9876543210\",\n  \"speciality\": \"Naturopathy & Yoga\",\n  \"degree\": \"BNYS\",\n  \"experience\": \"8 Years\",\n  \"fees\": 500.0,\n  \"salary\": 65000.0,\n  \"about\": \"Senior Naturopathy Physician\",\n  \"available\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/doctors/create"
+          }
+        },
+        {
+          "name": "Update Doctor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"{{doctorId}}\",\n  \"name\": \"Dr. Navaneedhan\",\n  \"email\": \"navaneedhan@hospital.com\",\n  \"phone\": \"9876543210\",\n  \"speciality\": \"Naturopathy & Yoga\",\n  \"degree\": \"BNYS\",\n  \"experience\": \"9 Years\",\n  \"fees\": 600.0,\n  \"salary\": 70000.0,\n  \"available\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/doctors/update"
+          }
+        },
+        {
+          "name": "Update Doctor Availability",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/doctors/update/availability/{{doctorId}}/true"
+          }
+        },
+        {
+          "name": "Update Doctor Status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/doctors/update/status/{{doctorId}}/true"
+          }
+        },
+        {
+          "name": "Delete Doctor",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/doctors/{{doctorId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Appointments",
+      "item": [
+        {
+          "name": "Get All Appointments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/appointments/all?searchKey=&pageNo=0&pageSize=10"
+          }
+        },
+        {
+          "name": "Get Appointment by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}"
+          }
+        },
+        {
+          "name": "Create Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientUuid}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"appointmentDate\": \"2026-10-25\",\n  \"appointmentTime\": \"10:30:00\",\n  \"status\": \"SCHEDULED\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/appointments/create"
+          }
+        },
+        {
+          "name": "Update Appointment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"{{appointmentId}}\",\n  \"patientId\": \"{{patientUuid}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"appointmentDate\": \"2026-10-25\",\n  \"appointmentTime\": \"11:00:00\",\n  \"status\": \"SCHEDULED\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/appointments/update"
+          }
+        },
+        {
+          "name": "Mark Appointment Complete",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/appointments/status/complete/{{appointmentId}}"
+          }
+        },
+        {
+          "name": "Cancel Appointment",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/appointments/status/cancel/{{appointmentId}}"
+          }
+        },
+        {
+          "name": "Delete Appointment",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Consultations",
+      "item": [
+        {
+          "name": "Get All Consultations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/consultations/all?patientId={{patientUuid}}&doctorId={{doctorId}}&pageNo=0&pageSize=10"
+          }
+        },
+        {
+          "name": "Get Consultation by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/consultations/{{consultationId}}"
+          }
+        },
+        {
+          "name": "Create Consultation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientUuid}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"chiefComplaint\": \"Back pain and digestive issues\",\n  \"diagnosis\": \"Lumbar spondylosis & Dyspepsia\",\n  \"prescription\": \"Mud therapy, steam bath, herbal decoction\",\n  \"notes\": \"Initial consultation completed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/consultations/create"
+          }
+        },
+        {
+          "name": "Update Consultation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"{{consultationId}}\",\n  \"patientId\": \"{{patientUuid}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"chiefComplaint\": \"Back pain improving\",\n  \"diagnosis\": \"Lumbar spondylosis & Dyspepsia\",\n  \"notes\": \"Follow-up notes updated\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/consultations/update"
+          }
+        },
+        {
+          "name": "Delete Consultation",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/consultations/{{consultationId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Follow-Ups",
+      "item": [
+        {
+          "name": "Get All Follow-Ups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/follow-ups/all"
+          }
+        },
+        {
+          "name": "Get Filtered Follow-Ups (Doctor / Patient / Status)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/follow-ups?doctorId={{doctorId}}&status=Pending&page=0&size=10"
+          }
+        },
+        {
+          "name": "Update Follow-Up Status (Completed / Cancelled / Pending)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/follow-ups/update/status/{{followUpId}}/Completed"
+          }
+        },
+        {
+          "name": "Delete Follow-Up",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/follow-ups/{{followUpId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Therapies & Packages",
+      "item": [
+        {
+          "name": "Get All Therapies",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/therapies/all?pageNo=0&pageSize=10"
+          }
+        },
+        {
+          "name": "Get Therapies Dropdown",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/therapies/all/dropdown"
+          }
+        },
+        {
+          "name": "Create Therapy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hydrotherapy Hip Bath\",\n  \"description\": \"Sitz bath for pelvic congestion and digestion\",\n  \"durationMinutes\": 30,\n  \"price\": 450.0,\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/therapies/create"
+          }
+        },
+        {
+          "name": "Get All Packages",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/packages/all"
+          }
+        },
+        {
+          "name": "Create Package",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"14-Day Detox Package\",\n  \"description\": \"Full Naturopathy Detox Protocol\",\n  \"durationDays\": 14,\n  \"totalSessions\": 14,\n  \"price\": 6500.0,\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/packages/create"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Therapy Assignments & Sessions",
+      "item": [
+        {
+          "name": "Assign Therapy to Patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientUuid}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"therapyId\": \"{{therapyId}}\",\n  \"numberOfSessions\": 5,\n  \"frequency\": \"Daily\",\n  \"startDate\": \"2026-10-25\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/therapy-assignments/assign"
+          }
+        },
+        {
+          "name": "Get All Therapy Assignments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/therapy-assignments/all"
+          }
+        },
+        {
+          "name": "Get All Therapy Sessions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/therapy-sessions/all?patientId={{patientUuid}}"
+          }
+        },
+        {
+          "name": "Update Therapy Session Status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/therapy-sessions/{{taskId}}/status?status=Completed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Daily Reports & Tasks",
+      "item": [
+        {
+          "name": "Get Daily Reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/daily-reports?doctorId={{doctorId}}&month=2026-10"
+          }
+        },
+        {
+          "name": "Create / Submit Daily Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"reportDate\": \"2026-10-23\",\n  \"totalConsultations\": 5,\n  \"totalTherapiesAttended\": 12,\n  \"notes\": \"All morning rounds completed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/daily-reports"
+          }
+        },
+        {
+          "name": "Review Daily Report (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{taskId}}\",\n  \"status\": \"APPROVED\",\n  \"adminComments\": \"Verified and approved\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/daily-reports/review"
+          }
+        },
+        {
+          "name": "Get All Tasks",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/all?assignedTo={{doctorId}}"
+          }
+        },
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Review Patient Blood Reports\",\n  \"description\": \"Patient 001 liver function test review\",\n  \"dueDate\": \"2026-10-24\",\n  \"priority\": \"HIGH\",\n  \"assignedTo\": \"{{doctorId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/tasks/create"
+          }
+        },
+        {
+          "name": "Update Task Status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/status?status=COMPLETED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Payroll & Incentives",
+      "item": [
+        {
+          "name": "Get Payroll Statements",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payroll?month=2026-10&doctorId={{doctorId}}"
+          }
+        },
+        {
+          "name": "Get Payroll Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payroll/summary?month=2026-10"
+          }
+        },
+        {
+          "name": "Generate Monthly Payroll",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"2026-10\",\n  \"doctorIds\": [\n    \"{{doctorId}}\"\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payroll/generate"
+          }
+        },
+        {
+          "name": "Recalculate Payroll",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/payroll/{{taskId}}/recalculate"
+          }
+        },
+        {
+          "name": "Get Incentive Configs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/incentive-configs/all"
+          }
+        },
+        {
+          "name": "Get Incentive Approvals",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/incentive-approvals/all?status=PENDING"
+          }
+        },
+        {
+          "name": "Approve Incentive",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/incentive-approvals/{{taskId}}/approve"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Revenue & Billing",
+      "item": [
+        {
+          "name": "Get Overall Revenue",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/revenue/overall?startDate=2026-10-01&endDate=2026-10-31"
+          }
+        },
+        {
+          "name": "Get Doctor Revenue",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/revenue/doctor?doctorId={{doctorId}}&month=2026-10"
+          }
+        },
+        {
+          "name": "Get Revenue Doctor Comparison",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/revenue/comparison?month=2026-10"
+          }
+        },
+        {
+          "name": "Get All Payments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payments/all"
+          }
+        },
+        {
+          "name": "Get Payments by Invoice ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/payments/invoice/{{invoiceId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Analytics & Dashboard",
+      "item": [
+        {
+          "name": "Admin Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/dashboard/admin"
+          }
+        },
+        {
+          "name": "Monthly Analytics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/analytics/monthly?year=2026"
+          }
+        },
+        {
+          "name": "Get Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/notifications?unreadOnly=false"
+          }
+        },
+        {
+          "name": "Get Unread Notifications Count",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/notifications/unread-count"
+          }
+        },
+        {
+          "name": "Trigger Automated Follow-Up Reminders",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/notifications/trigger-reminders"
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. User Management & Roles",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/users/all"
+          }
+        },
+        {
+          "name": "Get All Roles",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/roles/all"
+          }
+        },
+        {
+          "name": "Get Screens with Permissions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/screens/all-with-permissions"
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Staff Member\",\n  \"email\": \"staff@erp.com\",\n  \"phoneNumber\": \"9998887776\",\n  \"roleId\": \"{{userId}}\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/users/create"
+          }
+        }
+      ]
+    }
+  ]
+}

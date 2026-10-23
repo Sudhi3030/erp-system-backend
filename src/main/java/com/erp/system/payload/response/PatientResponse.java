@@ -16,6 +16,8 @@ public class PatientResponse {
 
     private UUID uuid;
 
+    private String patientId;
+
     private String idNumber;
 
     private LocalDate registrationDate;
@@ -39,6 +41,10 @@ public class PatientResponse {
     private String leadSource;
 
     private UUID assignedDoctor;
+
+    private String doctorName;
+
+    private String assignedDoctorName;
 
     private Boolean active;
 

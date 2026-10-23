@@ -64,7 +64,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Meena Raj\",\n  \"email\": \"meena.raj@example.com\",\n  \"phoneNumber\": \"9876543210\",\n  \"dateOfBirth\": \"1990-01-01\",\n  \"gender\": \"Female\",\n  \"occupation\": \"Software Engineer\",\n  \"address\": \"123 Main St, Bangalore\",\n  \"leadSource\": \"Google Search\",\n  \"assignedDoctor\": \"{{doctorId}}\"\n}"
+          "raw": "{\n  \"patientId\": \"001\",\n  \"name\": \"Sudhiksha\",\n  \"email\": \"sudhiksha3030@gmail.com\",\n  \"phoneNumber\": \"09677458950\",\n  \"dateOfBirth\": \"2003-03-30\",\n  \"age\": 23,\n  \"gender\": \"Female\",\n  \"occupation\": \"Software Engineer\",\n  \"address\": \"No 9, Ullas Nagar Annex\",\n  \"leadSource\": \"IT\",\n  \"assignedDoctor\": \"{{doctorId}}\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/v1/patients/create",
@@ -92,7 +92,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"uuid\": \"{{patientId}}\",\n  \"name\": \"Meena Raj Updated\",\n  \"email\": \"meena.raj@example.com\",\n  \"phoneNumber\": \"9876543210\",\n  \"dateOfBirth\": \"1990-01-01\",\n  \"gender\": \"Female\",\n  \"occupation\": \"Senior Software Engineer\",\n  \"address\": \"456 Side St, Bangalore\",\n  \"leadSource\": \"Google Search\",\n  \"assignedDoctor\": \"{{doctorId}}\",\n  \"active\": true\n}"
+          "raw": "{\n  \"uuid\": \"{{patientId}}\",\n  \"patientId\": \"001\",\n  \"name\": \"Sudhiksha 3030\",\n  \"email\": \"sudhiksha3030@gmail.com\",\n  \"phoneNumber\": \"09677458950\",\n  \"dateOfBirth\": \"2003-03-30\",\n  \"age\": 23,\n  \"gender\": \"Female\",\n  \"occupation\": \"Software Engineer\",\n  \"address\": \"No 9, Ullas Nagar Annex\",\n  \"leadSource\": \"IT\",\n  \"assignedDoctor\": \"{{doctorId}}\",\n  \"active\": true\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/v1/patients/update",
@@ -153,12 +153,12 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8088",
+      "value": "http://localhost:8084",
       "type": "string"
     },
     {
       "key": "patientId",
-      "value": "a1b2c3d4-e5f6-7a8b-9c0d-e1f2a3b4c5d6",
+      "value": "001",
       "type": "string"
     },
     {

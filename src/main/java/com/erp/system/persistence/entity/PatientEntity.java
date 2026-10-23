@@ -18,6 +18,8 @@ public class PatientEntity extends BasicEntity {
     @Id
     private UUID uuid;
 
+    private String patientId;
+
     private String idNumber;
 
     private LocalDate registrationDate;
@@ -30,7 +32,6 @@ public class PatientEntity extends BasicEntity {
 
     private LocalDate dateOfBirth;
 
-    @org.springframework.data.annotation.Transient
     private Integer age;
 
     private String gender;

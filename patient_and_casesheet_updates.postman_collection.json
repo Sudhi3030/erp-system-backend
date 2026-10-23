@@ -1,0 +1,347 @@
+{
+  "info": {
+    "name": "ERP System - Patient & Case Sheet API (Frontend Hand-off)",
+    "description": "Postman collection specifically tailored for the recent changes:\n1. View Patient Details by patientId ('001') instead of UUID.\n2. Patient List enriched with patientId, doctorName, and optional dateOfBirth/age.\n3. Create & Update Patient with custom patientId.\n4. Case Sheet Intake with new 'generalDiagnosis' field placed directly above Pulse Diagnosis.\n5. Case Sheet Edit / Update functionality with generalDiagnosis & pulse diagnosis.\n6. Fetch Case Sheets by Patient ID ('001' or UUID).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8084",
+      "type": "string"
+    },
+    {
+      "key": "patientId",
+      "value": "001",
+      "type": "string"
+    },
+    {
+      "key": "patientUuid",
+      "value": "66caf0de-bd40-4e76-aab2-fd97af35c00f",
+      "type": "string"
+    },
+    {
+      "key": "caseSheetId",
+      "value": "fc086455-699b-4fca-9dc3-cc0dccd2de13",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "12e6f0c9-1a3b-42d2-9e9e-283a8de28a54",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "c86e00cf-5b23-455b-a8cf-306fc6e2338f",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Patient Details & Management",
+      "description": "Endpoints supporting lookup by readable patientId (e.g., '001') instead of UUID, enriched doctor details, and patient registration with age and optional dateOfBirth.",
+      "item": [
+        {
+          "name": "1.1 View Patient Details by Patient ID (or UUID)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "{{patientId}}"
+              ]
+            },
+            "description": "Fetch patient details by patientId (e.g. '001') or UUID. In the response, use 'patientId' (or 'idNumber') to display to the user in the UI, NOT the internal uuid."
+          },
+          "response": [
+            {
+              "name": "200 Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/patients/001"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"status\": true,\n  \"statusCode\": \"200\",\n  \"message\": \"Success\",\n  \"result\": {\n    \"uuid\": \"66caf0de-bd40-4e76-aab2-fd97af35c00f\",\n    \"patientId\": \"001\",\n    \"idNumber\": \"001\",\n    \"name\": \"Sudhiksha\",\n    \"email\": \"sudhiksha3030@gmail.com\",\n    \"phoneNumber\": \"09677458950\",\n    \"dateOfBirth\": \"2003-03-30\",\n    \"age\": 23,\n    \"gender\": \"Female\",\n    \"occupation\": \"Software Engineer\",\n    \"address\": \"No 9, Ullas Nagar Annex\",\n    \"leadSource\": \"Direct Walk-in\",\n    \"assignedDoctor\": \"b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e\",\n    \"doctorName\": \"Dr. Sarah Johnson\",\n    \"assignedDoctorName\": \"Dr. Sarah Johnson\",\n    \"registrationDate\": \"2026-10-23\",\n    \"active\": true,\n    \"createdAt\": \"2026-10-23T10:00:00\",\n    \"modifiedAt\": \"2026-10-23T10:00:00\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "1.2 Get All Patients (List with Patient ID & Doctor Name)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"searchKey\": \"\",\n  \"pageNo\": 0,\n  \"pageSize\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "all"
+              ]
+            },
+            "description": "Returns paginated list of patients. Includes 'patientId', 'idNumber', 'age', 'doctorName', and 'assignedDoctorName' for displaying in the patient table."
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 Create Patient (with Custom Patient ID & Age)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "userId",
+                "value": "{{userId}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"001\",\n  \"name\": \"Sudhiksha\",\n  \"email\": \"sudhiksha3030@gmail.com\",\n  \"phoneNumber\": \"09677458950\",\n  \"dateOfBirth\": \"2003-03-30\",\n  \"age\": 23,\n  \"gender\": \"Female\",\n  \"occupation\": \"Software Engineer\",\n  \"address\": \"No 9, Ullas Nagar Annex\",\n  \"leadSource\": \"Direct Walk-in\",\n  \"assignedDoctor\": \"{{doctorId}}\",\n  \"reasons\": \"Initial Consultation & General Wellness\",\n  \"numberOfSessions\": 3,\n  \"followUpInterval\": 7\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/create",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "create"
+              ]
+            },
+            "description": "Register a new patient. 'patientId' can be specified manually. 'dateOfBirth' is optional if 'age' is provided."
+          },
+          "response": []
+        },
+        {
+          "name": "1.4 Update Patient Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "userId",
+                "value": "{{userId}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"{{patientUuid}}\",\n  \"patientId\": \"001\",\n  \"name\": \"Sudhiksha\",\n  \"email\": \"sudhiksha3030@gmail.com\",\n  \"phoneNumber\": \"09677458950\",\n  \"dateOfBirth\": \"2003-03-30\",\n  \"age\": 23,\n  \"gender\": \"Female\",\n  \"occupation\": \"Senior Software Engineer\",\n  \"address\": \"No 9, Ullas Nagar Annex\",\n  \"leadSource\": \"Direct Walk-in\",\n  \"assignedDoctor\": \"{{doctorId}}\",\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/update",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "update"
+              ]
+            },
+            "description": "Update patient profile. Allows updating patientId, contact details, assigned doctor, and active status."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Case Sheet Management",
+      "description": "Endpoints for Case Sheet intake, editing, and retrieval with General Diagnosis directly above Pulse Diagnosis.",
+      "item": [
+        {
+          "name": "2.1 Create Case Sheet (Intake with General Diagnosis & Pulse Diagnosis)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "userId",
+                "value": "{{userId}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientUuid}}\",\n  \"patientIdentifier\": \"001\",\n  \"visitDate\": \"2026-10-23\",\n  \"presentComplaints\": \"Complains of lower back stiffness radiating to the right leg for 3 weeks. Aggravated by prolonged sitting.\",\n  \"height\": 165.0,\n  \"weight\": 62.5,\n  \"bloodPressure\": \"120/80\",\n  \"heartRate\": 74,\n  \"respiratoryRate\": 18,\n  \"temperature\": 98.6,\n  \"obgHistory\": \"Regular 28-day cycles, no dysmenorrhea.\",\n  \"appetite\": \"Moderate\",\n  \"sleep\": \"Disturbed due to pain (5-6 hrs)\",\n  \"bowel\": \"Constipated / Irregular\",\n  \"micturition\": \"Normal, 4-5 times/day\",\n  \"thirst\": \"Normal\",\n  \"addiction\": \"None\",\n  \"gpe\": \"Conscious, oriented, afebrile. Mild pallor noted.\",\n  \"systemicExamination\": \"CVS: S1 S2 heard. RS: Clear. CNS: Normal. Spine: Tenderness at L4-L5 level with restricted flexion.\",\n  \"generalDiagnosis\": \"Lumbar Spondylosis with Sciatica (Right Leg)\",\n  \"pulseLu\": \"Normal\",\n  \"pulseLi\": \"Superficial\",\n  \"pulseSt\": \"Deficient\",\n  \"pulseSp\": \"Weak\",\n  \"pulseTw\": \"Normal\",\n  \"pulsePc\": \"Normal\",\n  \"pulseHt\": \"Normal\",\n  \"pulseSi\": \"Normal\",\n  \"pulseLiv\": \"Wiry\",\n  \"pulseGb\": \"Normal\",\n  \"pulseUb\": \"Slippery\",\n  \"pulseKid\": \"Deep / Weak\",\n  \"finalDiagnosis\": \"Kati Graha with Gridhrasi (Vata-Kapha Anubandha)\",\n  \"doctorSignature\": \"Dr. Sarah Johnson, BAMS, MD\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/case-sheets/create",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "case-sheets",
+                "create"
+              ]
+            },
+            "description": "Submit a clinical Case Sheet intake. Note that 'generalDiagnosis' is placed above the Pulse Diagnosis fields (pulseLu, pulseLi, pulseSt, pulseSp, pulseTw, pulsePc, pulseHt, pulseSi, pulseLiv, pulseGb, pulseUb, pulseKid)."
+          },
+          "response": []
+        },
+        {
+          "name": "2.2 Edit / Update Case Sheet (with General Diagnosis)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "userId",
+                "value": "{{userId}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"{{caseSheetId}}\",\n  \"patientId\": \"{{patientUuid}}\",\n  \"visitDate\": \"2026-10-23\",\n  \"presentComplaints\": \"Complaints reduced by 50% after initial treatment. Mild residual soreness.\",\n  \"height\": 165.0,\n  \"weight\": 62.0,\n  \"bloodPressure\": \"118/78\",\n  \"heartRate\": 72,\n  \"respiratoryRate\": 16,\n  \"temperature\": 98.4,\n  \"obgHistory\": \"Regular cycles.\",\n  \"appetite\": \"Good\",\n  \"sleep\": \"Sound sleep (7 hrs)\",\n  \"bowel\": \"Regular\",\n  \"micturition\": \"Normal\",\n  \"thirst\": \"Normal\",\n  \"addiction\": \"None\",\n  \"gpe\": \"General condition improved.\",\n  \"systemicExamination\": \"Spinal mobility significantly improved. L4-L5 tenderness reduced.\",\n  \"generalDiagnosis\": \"Lumbar Spondylosis (Resolving Stage) with Right Sciatica\",\n  \"pulseLu\": \"Normal\",\n  \"pulseLi\": \"Normal\",\n  \"pulseSt\": \"Normal\",\n  \"pulseSp\": \"Moderate\",\n  \"pulseTw\": \"Normal\",\n  \"pulsePc\": \"Normal\",\n  \"pulseHt\": \"Normal\",\n  \"pulseSi\": \"Normal\",\n  \"pulseLiv\": \"Soft / Normal\",\n  \"pulseGb\": \"Normal\",\n  \"pulseUb\": \"Normal\",\n  \"pulseKid\": \"Normal\",\n  \"finalDiagnosis\": \"Kati Graha (Recovering, Maintenance Therapy)\",\n  \"doctorSignature\": \"Dr. Sarah Johnson, BAMS, MD\",\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/case-sheets/update",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "case-sheets",
+                "update"
+              ]
+            },
+            "description": "Edit an existing Case Sheet. Updates general diagnosis, vitals, clinical examination, pulse diagnosis, and treatment progress."
+          },
+          "response": []
+        },
+        {
+          "name": "2.3 Get Case Sheets by Patient ID (or '001')",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/case-sheets/patient/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "case-sheets",
+                "patient",
+                "{{patientId}}"
+              ]
+            },
+            "description": "Retrieve all Case Sheets for a given patient by custom patientId (e.g., '001') or patient UUID. Returns entries sorted by newest first."
+          },
+          "response": [
+            {
+              "name": "200 Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/case-sheets/patient/001"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"status\": true,\n  \"statusCode\": \"200\",\n  \"message\": \"Success\",\n  \"result\": [\n    {\n      \"uuid\": \"a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d\",\n      \"patientId\": \"66caf0de-bd40-4e76-aab2-fd97af35c00f\",\n      \"patientCustomId\": \"001\",\n      \"patientName\": \"Sudhiksha\",\n      \"visitDate\": \"2026-10-23\",\n      \"presentComplaints\": \"Complains of lower back stiffness radiating to the right leg for 3 weeks.\",\n      \"height\": 165.0,\n      \"weight\": 62.5,\n      \"bloodPressure\": \"120/80\",\n      \"heartRate\": 74,\n      \"respiratoryRate\": 18,\n      \"temperature\": 98.6,\n      \"obgHistory\": \"Regular 28-day cycles, no dysmenorrhea.\",\n      \"appetite\": \"Moderate\",\n      \"sleep\": \"Disturbed due to pain (5-6 hrs)\",\n      \"bowel\": \"Constipated / Irregular\",\n      \"micturition\": \"Normal, 4-5 times/day\",\n      \"thirst\": \"Normal\",\n      \"addiction\": \"None\",\n      \"gpe\": \"Conscious, oriented, afebrile.\",\n      \"systemicExamination\": \"Spine: Tenderness at L4-L5 level with restricted flexion.\",\n      \"generalDiagnosis\": \"Lumbar Spondylosis with Sciatica (Right Leg)\",\n      \"pulseLu\": \"Normal\",\n      \"pulseLi\": \"Superficial\",\n      \"pulseSt\": \"Deficient\",\n      \"pulseSp\": \"Weak\",\n      \"pulseTw\": \"Normal\",\n      \"pulsePc\": \"Normal\",\n      \"pulseHt\": \"Normal\",\n      \"pulseSi\": \"Normal\",\n      \"pulseLiv\": \"Wiry\",\n      \"pulseGb\": \"Normal\",\n      \"pulseUb\": \"Slippery\",\n      \"pulseKid\": \"Deep / Weak\",\n      \"finalDiagnosis\": \"Kati Graha with Gridhrasi\",\n      \"doctorSignature\": \"Dr. Sarah Johnson, BAMS, MD\",\n      \"active\": true,\n      \"createdAt\": \"2026-10-23T11:00:00\",\n      \"modifiedAt\": \"2026-10-23T11:00:00\"\n    }\n  ],\n  \"totalElements\": 1,\n  \"noOfElements\": 1,\n  \"noOfPages\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "2.4 Get Case Sheet by Case Sheet ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/case-sheets/{{caseSheetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "case-sheets",
+                "{{caseSheetId}}"
+              ]
+            },
+            "description": "Fetch a specific Case Sheet by its primary UUID."
+          },
+          "response": []
+        },
+        {
+          "name": "2.5 Delete Case Sheet",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/case-sheets/{{caseSheetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "case-sheets",
+                "{{caseSheetId}}"
+              ]
+            },
+            "description": "Soft-deletes a case sheet by ID."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

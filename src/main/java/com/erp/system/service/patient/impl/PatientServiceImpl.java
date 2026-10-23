@@ -60,31 +60,55 @@ public class PatientServiceImpl implements PatientService {
                     }
                 })
                 .switchIfEmpty(patientCustomRepository.getPatientList(baseRequest, null))
-                .map(pageData -> {
+                .flatMap(pageData -> {
                     java.util.List<PatientResponse> patients = new java.util.ArrayList<>(pageData.getContent());
-                    patients.forEach(patient -> {
-                        patient.setAge(calculateAge(patient.getDateOfBirth()));
-                    });
-                    patients.sort((p1, p2) -> {
-                        if (p1.getCreatedAt() != null && p2.getCreatedAt() != null) {
-                            int cmp = p2.getCreatedAt().compareTo(p1.getCreatedAt());
-                            if (cmp != 0) return cmp;
-                        } else if (p1.getCreatedAt() == null && p2.getCreatedAt() != null) {
-                            return 1;
-                        } else if (p1.getCreatedAt() != null && p2.getCreatedAt() == null) {
-                            return -1;
-                        }
-                        if (p2.getIdNumber() != null && p1.getIdNumber() != null) {
-                            return p2.getIdNumber().compareTo(p1.getIdNumber());
-                        }
-                        return 0;
-                    });
-                    ApiGetResponse apiGetResponse = new ApiGetResponse();
-                    apiGetResponse.setResult(patients);
-                    apiGetResponse.setTotalElements(pageData.getTotalElements());
-                    apiGetResponse.setNoOfElements(pageData.getNumberOfElements());
-                    apiGetResponse.setNoOfPages(pageData.getTotalPages());
-                    return apiGetResponse;
+                    return reactor.core.publisher.Flux.fromIterable(patients)
+                            .flatMap(patient -> {
+                                if (patient.getAge() == null && patient.getDateOfBirth() != null) {
+                                    patient.setAge(calculateAge(patient.getDateOfBirth()));
+                                }
+                                if (patient.getPatientId() == null || patient.getPatientId().trim().isEmpty()) {
+                                    patient.setPatientId(patient.getIdNumber());
+                                }
+                                if (patient.getDoctorName() != null && !patient.getDoctorName().trim().isEmpty() && !patient.getDoctorName().equalsIgnoreCase("Unassigned")) {
+                                    patient.setAssignedDoctorName(patient.getDoctorName());
+                                    return Mono.just(patient);
+                                } else if (patient.getAssignedDoctor() != null) {
+                                    return resolveDoctorName(patient.getAssignedDoctor())
+                                            .map(name -> {
+                                                patient.setDoctorName(name);
+                                                patient.setAssignedDoctorName(name);
+                                                return patient;
+                                            });
+                                } else {
+                                    patient.setDoctorName("Unassigned");
+                                    patient.setAssignedDoctorName("Unassigned");
+                                    return Mono.just(patient);
+                                }
+                            })
+                            .collectList()
+                            .map(enrichedPatients -> {
+                                enrichedPatients.sort((p1, p2) -> {
+                                    if (p1.getCreatedAt() != null && p2.getCreatedAt() != null) {
+                                        int cmp = p2.getCreatedAt().compareTo(p1.getCreatedAt());
+                                        if (cmp != 0) return cmp;
+                                    } else if (p1.getCreatedAt() == null && p2.getCreatedAt() != null) {
+                                        return 1;
+                                    } else if (p1.getCreatedAt() != null && p2.getCreatedAt() == null) {
+                                        return -1;
+                                    }
+                                    if (p2.getIdNumber() != null && p1.getIdNumber() != null) {
+                                        return p2.getIdNumber().compareTo(p1.getIdNumber());
+                                    }
+                                    return 0;
+                                });
+                                ApiGetResponse apiGetResponse = new ApiGetResponse();
+                                apiGetResponse.setResult(enrichedPatients);
+                                apiGetResponse.setTotalElements(pageData.getTotalElements());
+                                apiGetResponse.setNoOfElements(pageData.getNumberOfElements());
+                                apiGetResponse.setNoOfPages(pageData.getTotalPages());
+                                return apiGetResponse;
+                            });
                 });
     }
 
@@ -93,11 +117,73 @@ public class PatientServiceImpl implements PatientService {
         return patientRepository.findById(id)
                 .filter(patient -> !patient.getIsDelete())
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.PATIENT_NOT_FOUND)))
-                .map(patient -> {
+                .flatMap(patient -> {
                     PatientResponse response = patientMapper.toResponse(patient);
-                    ApiGetResponse apiGetResponse = new ApiGetResponse();
-                    apiGetResponse.setResult(response);
-                    return apiGetResponse;
+                    if (response.getAge() == null && response.getDateOfBirth() != null) {
+                        response.setAge(calculateAge(response.getDateOfBirth()));
+                    }
+                    if (response.getPatientId() == null || response.getPatientId().trim().isEmpty()) {
+                        response.setPatientId(response.getIdNumber());
+                    }
+                    if (response.getAssignedDoctor() != null) {
+                        return resolveDoctorName(response.getAssignedDoctor())
+                                .map(name -> {
+                                    response.setDoctorName(name);
+                                    response.setAssignedDoctorName(name);
+                                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                                    apiGetResponse.setResult(response);
+                                    return apiGetResponse;
+                                });
+                    } else {
+                        response.setDoctorName("Unassigned");
+                        response.setAssignedDoctorName("Unassigned");
+                        ApiGetResponse apiGetResponse = new ApiGetResponse();
+                        apiGetResponse.setResult(response);
+                        return Mono.just(apiGetResponse);
+                    }
+                });
+    }
+
+    @Override
+    public Mono<ApiGetResponse> getPatientByIdentifier(String identifier) {
+        if (identifier == null || identifier.trim().isEmpty()) {
+            return Mono.error(new ResourceNotFoundException(MessageKeyConstants.PATIENT_NOT_FOUND));
+        }
+        return patientRepository.findByPatientIdOrIdNumber(identifier.trim())
+                .switchIfEmpty(Mono.defer(() -> {
+                    try {
+                        UUID uuid = UUID.fromString(identifier.trim());
+                        return patientRepository.findById(uuid).filter(p -> !p.getIsDelete());
+                    } catch (Exception e) {
+                        return Mono.empty();
+                    }
+                }))
+                .filter(patient -> !patient.getIsDelete())
+                .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.PATIENT_NOT_FOUND)))
+                .flatMap(patient -> {
+                    PatientResponse response = patientMapper.toResponse(patient);
+                    if (response.getAge() == null && response.getDateOfBirth() != null) {
+                        response.setAge(calculateAge(response.getDateOfBirth()));
+                    }
+                    if (response.getPatientId() == null || response.getPatientId().trim().isEmpty()) {
+                        response.setPatientId(response.getIdNumber());
+                    }
+                    if (response.getAssignedDoctor() != null) {
+                        return resolveDoctorName(response.getAssignedDoctor())
+                                .map(name -> {
+                                    response.setDoctorName(name);
+                                    response.setAssignedDoctorName(name);
+                                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                                    apiGetResponse.setResult(response);
+                                    return apiGetResponse;
+                                });
+                    } else {
+                        response.setDoctorName("Unassigned");
+                        response.setAssignedDoctorName("Unassigned");
+                        ApiGetResponse apiGetResponse = new ApiGetResponse();
+                        apiGetResponse.setResult(response);
+                        return Mono.just(apiGetResponse);
+                    }
                 });
     }
 
@@ -130,9 +216,17 @@ public class PatientServiceImpl implements PatientService {
                                 PatientEntity patient = patientMapper.toEntity(request);
                                 patient.setUserId(request.getUserId());
                                 patient.setIdNumber(generatedIdNumber);
+                                if (request.getPatientId() != null && !request.getPatientId().trim().isEmpty()) {
+                                    patient.setPatientId(request.getPatientId().trim());
+                                } else {
+                                    patient.setPatientId(generatedIdNumber);
+                                }
                                 patient.setRegistrationDate(today);
-                                patient.setUserId(request.getUserId());
-                                patient.setAge(calculateAge(request.getDateOfBirth()));
+                                Integer calculatedAge = request.getAge();
+                                if (calculatedAge == null && request.getDateOfBirth() != null) {
+                                    calculatedAge = calculateAge(request.getDateOfBirth());
+                                }
+                                patient.setAge(calculatedAge);
                                 patient.setActive(true);
                                 patient.setIsDelete(false);
                                 patient.setCreatedAt(LocalDateTime.now());
@@ -144,9 +238,7 @@ public class PatientServiceImpl implements PatientService {
                                                         ? savedPatient.getFollowUpInterval() : 1;
 
                                                 Mono<String> doctorNameMono = savedPatient.getAssignedDoctor() != null
-                                                        ? doctorRepository.findById(savedPatient.getAssignedDoctor())
-                                                                .map(DoctorEntity::getName)
-                                                                .defaultIfEmpty("Assigned Doctor")
+                                                        ? resolveDoctorName(savedPatient.getAssignedDoctor())
                                                         : Mono.just("Assigned Doctor");
 
                                                 return doctorNameMono.flatMap(doctorName -> {
@@ -194,8 +286,15 @@ public class PatientServiceImpl implements PatientService {
                             .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.PATIENT_NOT_FOUND)))
                             .flatMap(existingPatient -> {
                                 patientMapper.updateEntityFromRequest(request, existingPatient);
+                                if (request.getPatientId() != null && !request.getPatientId().trim().isEmpty()) {
+                                    existingPatient.setPatientId(request.getPatientId().trim());
+                                }
                                 existingPatient.setUserId(request.getUserId());
-                                existingPatient.setAge(calculateAge(request.getDateOfBirth()));
+                                Integer calculatedAge = request.getAge();
+                                if (calculatedAge == null && request.getDateOfBirth() != null) {
+                                    calculatedAge = calculateAge(request.getDateOfBirth());
+                                }
+                                existingPatient.setAge(calculatedAge);
                                 existingPatient.setModifiedAt(LocalDateTime.now());
                                 return patientRepository.save(existingPatient);
                             })
@@ -225,6 +324,57 @@ public class PatientServiceImpl implements PatientService {
                     return patientRepository.save(existingPatient);
                 })
                 .thenReturn(new ApiResponse());
+    }
+
+    private Mono<String> resolveDoctorName(UUID candidateId) {
+        if (candidateId == null) {
+            return Mono.just("Unassigned");
+        }
+        if (doctorRepository == null) {
+            return Mono.just("Doctor");
+        }
+        Mono<DoctorEntity> byIdMono = doctorRepository.findById(candidateId);
+        Mono<DoctorEntity> docById = (byIdMono != null) ? byIdMono : Mono.empty();
+
+        return docById
+                .flatMap(doc -> {
+                    if (doc.getName() != null && !doc.getName().trim().isEmpty()) {
+                        return Mono.just(doc.getName());
+                    }
+                    if (doc.getUserId() != null && userRepository != null) {
+                        Mono<UserEntity> userMono = userRepository.findById(doc.getUserId());
+                        if (userMono != null) {
+                            return userMono.map(UserEntity::getName).defaultIfEmpty("Doctor");
+                        }
+                    }
+                    return Mono.just("Doctor");
+                })
+                .switchIfEmpty(Mono.defer(() -> {
+                    Mono<DoctorEntity> byUserMono = doctorRepository.findByUserId(candidateId);
+                    Mono<DoctorEntity> docByUser = (byUserMono != null) ? byUserMono : Mono.empty();
+                    return docByUser.flatMap(doc -> {
+                        if (doc.getName() != null && !doc.getName().trim().isEmpty()) {
+                            return Mono.just(doc.getName());
+                        }
+                        if (userRepository != null) {
+                            Mono<UserEntity> uMono = userRepository.findById(candidateId);
+                            if (uMono != null) {
+                                return uMono.map(UserEntity::getName).defaultIfEmpty("Doctor");
+                            }
+                        }
+                        return Mono.just("Doctor");
+                    });
+                }))
+                .switchIfEmpty(Mono.defer(() -> {
+                    if (userRepository != null) {
+                        Mono<UserEntity> uMono = userRepository.findById(candidateId);
+                        if (uMono != null) {
+                            return uMono.map(UserEntity::getName);
+                        }
+                    }
+                    return Mono.empty();
+                }))
+                .defaultIfEmpty("Doctor");
     }
 
     private Integer calculateAge(LocalDate dateOfBirth) {

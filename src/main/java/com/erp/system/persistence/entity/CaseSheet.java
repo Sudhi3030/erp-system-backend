@@ -55,6 +55,8 @@ public class CaseSheet extends BasicEntity {
 
     private String systemicExamination;
 
+    private String generalDiagnosis;
+
     // Pulse Diagnosis
     private String pulseLu;
     private String pulseLi;
