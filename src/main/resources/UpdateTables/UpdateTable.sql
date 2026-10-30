@@ -58,7 +58,7 @@ ALTER TABLE consultation DROP CONSTRAINT IF EXISTS consultation_doctor_id_fkey;
 ALTER TABLE consultation ADD CONSTRAINT consultation_doctor_id_fkey FOREIGN KEY (doctor_id) REFERENCES doctor(uuid) ON DELETE SET NULL;
 
 ALTER TABLE follow_ups DROP CONSTRAINT IF EXISTS follow_ups_doctor_id_fkey;
-ALTER TABLE follow_ups ADD CONSTRAINT follow_ups_doctor_id_fkey FOREIGN KEY (doctor_id) REFERENCES doctor(uuid) ON DELETE SET NULL;
+-- ALTER TABLE follow_ups ADD CONSTRAINT follow_ups_doctor_id_fkey FOREIGN KEY (doctor_id) REFERENCES doctor(uuid) ON DELETE SET NULL;
 -- Invoices
 CREATE TABLE IF NOT EXISTS invoices (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
