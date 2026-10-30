@@ -232,7 +232,7 @@ CREATE TABLE IF NOT EXISTS follow_ups (
     due_date DATE NOT NULL,
     patient_id UUID NOT NULL REFERENCES patient(uuid) ON DELETE CASCADE,
     patient_name VARCHAR(255) NOT NULL,
-    doctor_id UUID REFERENCES users(id),
+    doctor_id UUID,
     doctor_name VARCHAR(255),
     type VARCHAR(100),
     priority VARCHAR(50) DEFAULT 'Medium',
