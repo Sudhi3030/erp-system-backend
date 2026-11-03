@@ -15,4 +15,5 @@
 -- DROP TABLE IF EXISTS public.consultation CASCADE;
 -- DROP TABLE IF EXISTS public.therapy_session CASCADE;
 -- DROP TABLE IF EXISTS public.therapy_assignment CASCADE;
+-- DROP TABLE IF EXISTS public.website_appointment_enquiries CASCADE;
 --

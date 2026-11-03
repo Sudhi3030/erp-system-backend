@@ -85,5 +85,6 @@ public class MessageKeyConstants {
     public static final String STATUS_IS_REQUIRED = "status.is.required";
     public static final String DAILY_REPORT_NOT_FOUND = "daily.report.not.found";
     public static final String PAYROLL_NOT_FOUND = "payroll.not.found";
+    public static final String WEBSITE_ENQUIRY_NOT_FOUND = "website.enquiry.not.found";
 }
 

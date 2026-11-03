@@ -121,5 +121,26 @@ ALTER TABLE patient ADD COLUMN IF NOT EXISTS age INTEGER;
 -- Case sheet table new columns
 ALTER TABLE case_sheet ADD COLUMN IF NOT EXISTS general_diagnosis TEXT;
 
+-- Website Appointment Enquiries
+CREATE TABLE IF NOT EXISTS website_appointment_enquiries (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    phone_number VARCHAR(50) NOT NULL,
+    appointment_date DATE NOT NULL,
+    preferred_time VARCHAR(50) NOT NULL,
+    service VARCHAR(100) NOT NULL,
+    message TEXT,
+    source VARCHAR(50) NOT NULL DEFAULT 'WEBSITE',
+    status VARCHAR(50) NOT NULL DEFAULT 'NEW',
+    whatsapp_status VARCHAR(50) NOT NULL DEFAULT 'NOT_VERIFIED',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_website_enquiries_status ON website_appointment_enquiries(status);
+CREATE INDEX IF NOT EXISTS idx_website_enquiries_created_at ON website_appointment_enquiries(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_website_enquiries_phone ON website_appointment_enquiries(phone_number);
+
+
 
 

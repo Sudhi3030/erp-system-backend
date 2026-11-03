@@ -1,0 +1,202 @@
+{
+  "info": {
+    "name": "Website Appointment Enquiry APIs",
+    "description": "Collection covering public and authenticated endpoints for AIM Nature Cure Hospital Website Appointment Enquiries.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8084",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "enquiryId",
+      "value": "926a7798-5136-4e99-8a8a-1eb492b7cbd6",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create Website Enquiry (Public)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Priya\",\n  \"phoneNumber\": \"9876543210\",\n  \"appointmentDate\": \"2026-11-05\",\n  \"preferredTime\": \"MORNING\",\n  \"service\": \"NATUROPATHY\",\n  \"message\": \"Interested in naturopathy consultation\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/website/enquiries",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "website",
+            "enquiries"
+          ]
+        },
+        "description": "Public endpoint for website visitors to submit an appointment enquiry. Sets source=WEBSITE, status=NEW, whatsappStatus=NOT_VERIFIED, and timestamps automatically."
+      }
+    },
+    {
+      "name": "2. Get All Website Enquiries (Authenticated)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/website/enquiries?page=0&size=10&status=NEW&search=Priya",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "website",
+            "enquiries"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0",
+              "description": "Page number (0-indexed)"
+            },
+            {
+              "key": "size",
+              "value": "10",
+              "description": "Page size"
+            },
+            {
+              "key": "status",
+              "value": "NEW",
+              "description": "Status filter: NEW, CONTACTED, CONFIRMED, CANCELLED"
+            },
+            {
+              "key": "search",
+              "value": "Priya",
+              "description": "Search by name or phone number"
+            }
+          ]
+        },
+        "description": "Protected endpoint for ERP users. Returns paginated enquiries ordered newest first."
+      }
+    },
+    {
+      "name": "3. Get Enquiry By ID (Authenticated)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/website/enquiries/{{enquiryId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "website",
+            "enquiries",
+            "{{enquiryId}}"
+          ]
+        },
+        "description": "Protected endpoint to fetch complete enquiry details by UUID."
+      }
+    },
+    {
+      "name": "4. Update Enquiry Status (Authenticated)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CONTACTED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/website/enquiries/{{enquiryId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "website",
+            "enquiries",
+            "{{enquiryId}}",
+            "status"
+          ]
+        },
+        "description": "Protected endpoint to update enquiry status. Allowed values: NEW, CONTACTED, CONFIRMED, CANCELLED."
+      }
+    },
+    {
+      "name": "5. Update WhatsApp Status (Authenticated)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"whatsappStatus\": \"MESSAGE_RECEIVED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/website/enquiries/{{enquiryId}}/whatsapp-status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "website",
+            "enquiries",
+            "{{enquiryId}}",
+            "whatsapp-status"
+          ]
+        },
+        "description": "Protected endpoint to update WhatsApp status. Only call this after verifying an incoming WhatsApp message."
+      }
+    }
+  ]
+}
