@@ -1,0 +1,139 @@
+package com.erp.system.service.impl;
+
+import com.erp.system.exception.DuplicateResourceException;
+import com.erp.system.exception.ResourceNotFoundException;
+import com.erp.system.payload.request.CreateMedicineRequest;
+import com.erp.system.payload.request.UpdateMedicineRequest;
+import com.erp.system.payload.response.ApiGetResponse;
+import com.erp.system.payload.response.ApiResponse;
+import com.erp.system.persistence.entity.MedicineEntity;
+import com.erp.system.persistence.repository.MedicineBatchRepository;
+import com.erp.system.persistence.repository.MedicinePurchaseItemRepository;
+import com.erp.system.persistence.repository.MedicineRepository;
+import com.erp.system.persistence.repository.PatientMedicineIssueItemRepository;
+import com.erp.system.service.medicine.impl.MedicineServiceImpl;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+
+@ExtendWith(MockitoExtension.class)
+class MedicineServiceImplTest {
+
+    @Mock
+    private MedicineRepository medicineRepository;
+
+    @Mock
+    private MedicineBatchRepository medicineBatchRepository;
+
+    @Mock
+    private MedicinePurchaseItemRepository purchaseItemRepository;
+
+    @Mock
+    private PatientMedicineIssueItemRepository issueItemRepository;
+
+    @InjectMocks
+    private MedicineServiceImpl medicineService;
+
+    private UUID medicineId;
+    private MedicineEntity medicineEntity;
+
+    @BeforeEach
+    void setUp() {
+        medicineId = UUID.randomUUID();
+        medicineEntity = new MedicineEntity();
+        medicineEntity.setUuid(medicineId);
+        medicineEntity.setMedicineName("Ashwagandha 500mg");
+        medicineEntity.setGenericName("Withania somnifera");
+        medicineEntity.setCategory("Ayurveda");
+        medicineEntity.setUnit("Tablet");
+        medicineEntity.setPurchasePrice(BigDecimal.valueOf(10.00));
+        medicineEntity.setSellingPrice(BigDecimal.valueOf(15.00));
+        medicineEntity.setMinimumStockLevel(20);
+        medicineEntity.setActive(true);
+        medicineEntity.setIsDelete(false);
+    }
+
+    @Test
+    void testCreateMedicine_Success() {
+        CreateMedicineRequest request = CreateMedicineRequest.builder()
+                .medicineName("Ashwagandha 500mg")
+                .genericName("Withania somnifera")
+                .category("Ayurveda")
+                .unit("Tablet")
+                .purchasePrice(BigDecimal.valueOf(10.00))
+                .sellingPrice(BigDecimal.valueOf(15.00))
+                .minimumStockLevel(20)
+                .build();
+
+        Mockito.when(medicineRepository.existsByMedicineNameIgnoreCaseAndIsDeleteFalse("Ashwagandha 500mg"))
+                .thenReturn(Mono.just(false));
+        Mockito.when(medicineRepository.save(any(MedicineEntity.class)))
+                .thenReturn(Mono.just(medicineEntity));
+
+        StepVerifier.create(medicineService.createMedicine(request))
+                .expectNextMatches(ApiResponse::getStatus)
+                .verifyComplete();
+    }
+
+    @Test
+    void testCreateMedicine_DuplicateName() {
+        CreateMedicineRequest request = CreateMedicineRequest.builder()
+                .medicineName("Ashwagandha 500mg")
+                .unit("Tablet")
+                .build();
+
+        Mockito.when(medicineRepository.existsByMedicineNameIgnoreCaseAndIsDeleteFalse("Ashwagandha 500mg"))
+                .thenReturn(Mono.just(true));
+
+        StepVerifier.create(medicineService.createMedicine(request))
+                .expectError(DuplicateResourceException.class)
+                .verify();
+    }
+
+    @Test
+    void testGetMedicineById_Success() {
+        Mockito.when(medicineRepository.findByUuidAndIsDeleteFalse(medicineId))
+                .thenReturn(Mono.just(medicineEntity));
+        Mockito.when(medicineBatchRepository.findByMedicineIdAndActiveTrueAndIsDeleteFalseAndAvailableQuantityGreaterThanOrderByExpiryDateAsc(eq(medicineId), eq(0)))
+                .thenReturn(Flux.empty());
+
+        StepVerifier.create(medicineService.getMedicineById(medicineId))
+                .expectNextMatches(resp -> resp.getResult() != null)
+                .verifyComplete();
+    }
+
+    @Test
+    void testDeleteMedicine_WithTransactions_DeactivatesInstead() {
+        Mockito.when(medicineRepository.findByUuidAndIsDeleteFalse(medicineId))
+                .thenReturn(Mono.just(medicineEntity));
+        Mockito.when(medicineBatchRepository.existsByMedicineIdAndIsDeleteFalse(medicineId))
+                .thenReturn(Mono.just(true));
+        Mockito.when(purchaseItemRepository.existsByMedicineIdAndIsDeleteFalse(medicineId))
+                .thenReturn(Mono.just(false));
+        Mockito.when(issueItemRepository.existsByMedicineIdAndIsDeleteFalse(medicineId))
+                .thenReturn(Mono.just(false));
+        Mockito.when(medicineRepository.save(any(MedicineEntity.class)))
+                .thenReturn(Mono.just(medicineEntity));
+
+        StepVerifier.create(medicineService.deleteMedicine(medicineId))
+                .expectNextMatches(resp -> resp.getStatus() && resp.getMessage().contains("deactivated"))
+                .verifyComplete();
+
+        assertFalse(medicineEntity.getActive());
+    }
+}
+

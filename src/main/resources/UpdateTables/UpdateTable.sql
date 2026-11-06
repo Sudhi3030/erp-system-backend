@@ -141,6 +141,179 @@ CREATE INDEX IF NOT EXISTS idx_website_enquiries_status ON website_appointment_e
 CREATE INDEX IF NOT EXISTS idx_website_enquiries_created_at ON website_appointment_enquiries(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_website_enquiries_phone ON website_appointment_enquiries(phone_number);
 
+-- ============================================================================
+-- MEDICINE INVENTORY & MANAGEMENT MODULE
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS medicine_category (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL UNIQUE,
+    description TEXT,
+    active BOOLEAN DEFAULT TRUE,
+    is_delete BOOLEAN DEFAULT FALSE,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id UUID
+);
+
+CREATE TABLE IF NOT EXISTS medicine (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    medicine_name VARCHAR(255) NOT NULL,
+    generic_name VARCHAR(255),
+    category VARCHAR(100),
+    brand_name VARCHAR(255),
+    manufacturer VARCHAR(255),
+    description TEXT,
+    unit VARCHAR(50) NOT NULL,
+    purchase_price DECIMAL(12, 2) DEFAULT 0.00,
+    selling_price DECIMAL(12, 2) DEFAULT 0.00,
+    minimum_stock_level INTEGER DEFAULT 10,
+    active BOOLEAN DEFAULT TRUE,
+    is_delete BOOLEAN DEFAULT FALSE,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id UUID
+);
+
+CREATE INDEX IF NOT EXISTS idx_medicine_name ON medicine(medicine_name);
+CREATE INDEX IF NOT EXISTS idx_medicine_active ON medicine(active, is_delete);
+
+CREATE TABLE IF NOT EXISTS medicine_batch (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    medicine_id UUID NOT NULL REFERENCES medicine(uuid),
+    batch_number VARCHAR(100) NOT NULL,
+    expiry_date DATE NOT NULL,
+    manufacturing_date DATE,
+    purchase_price DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    selling_price DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    initial_quantity INTEGER NOT NULL DEFAULT 0,
+    available_quantity INTEGER NOT NULL DEFAULT 0,
+    supplier_name VARCHAR(255),
+    purchase_reference VARCHAR(255),
+    active BOOLEAN DEFAULT TRUE,
+    is_delete BOOLEAN DEFAULT FALSE,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id UUID
+);
+
+CREATE INDEX IF NOT EXISTS idx_batch_medicine ON medicine_batch(medicine_id, is_delete);
+CREATE INDEX IF NOT EXISTS idx_batch_expiry ON medicine_batch(expiry_date);
+CREATE INDEX IF NOT EXISTS idx_batch_available_qty ON medicine_batch(available_quantity);
+
+CREATE TABLE IF NOT EXISTS medicine_stock_movement (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    medicine_id UUID NOT NULL REFERENCES medicine(uuid),
+    batch_id UUID REFERENCES medicine_batch(uuid),
+    movement_type VARCHAR(50) NOT NULL, -- PURCHASE, PATIENT_ISSUE, DAMAGE, EXPIRY, MANUAL_ADJUSTMENT
+    quantity INTEGER NOT NULL,
+    balance_after INTEGER NOT NULL,
+    unit_price DECIMAL(12, 2),
+    reference_id UUID,
+    reference_type VARCHAR(50),
+    reason TEXT,
+    active BOOLEAN DEFAULT TRUE,
+    is_delete BOOLEAN DEFAULT FALSE,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id UUID
+);
+
+CREATE INDEX IF NOT EXISTS idx_movement_medicine ON medicine_stock_movement(medicine_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_movement_type ON medicine_stock_movement(movement_type);
+
+CREATE TABLE IF NOT EXISTS medicine_purchase (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    supplier_name VARCHAR(255),
+    invoice_number VARCHAR(255) NOT NULL,
+    purchase_date DATE NOT NULL,
+    subtotal DECIMAL(12, 2) DEFAULT 0.00,
+    tax DECIMAL(12, 2) DEFAULT 0.00,
+    discount DECIMAL(12, 2) DEFAULT 0.00,
+    total_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    payment_status VARCHAR(50) DEFAULT 'PAID',
+    notes TEXT,
+    active BOOLEAN DEFAULT TRUE,
+    is_delete BOOLEAN DEFAULT FALSE,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id UUID
+);
+
+CREATE INDEX IF NOT EXISTS idx_purchase_invoice ON medicine_purchase(invoice_number);
+
+CREATE TABLE IF NOT EXISTS medicine_purchase_item (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    purchase_id UUID NOT NULL REFERENCES medicine_purchase(uuid),
+    medicine_id UUID NOT NULL REFERENCES medicine(uuid),
+    batch_number VARCHAR(100) NOT NULL,
+    expiry_date DATE NOT NULL,
+    manufacturing_date DATE,
+    quantity INTEGER NOT NULL,
+    purchase_price DECIMAL(12, 2) NOT NULL,
+    selling_price DECIMAL(12, 2) NOT NULL,
+    total_amount DECIMAL(12, 2) NOT NULL,
+    active BOOLEAN DEFAULT TRUE,
+    is_delete BOOLEAN DEFAULT FALSE,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id UUID
+);
+
+CREATE TABLE IF NOT EXISTS patient_medicine_issue (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    issue_number VARCHAR(100) NOT NULL UNIQUE,
+    patient_id UUID NOT NULL REFERENCES patient(uuid),
+    consultation_id UUID REFERENCES consultation(uuid),
+    invoice_id UUID REFERENCES invoices(uuid),
+    issue_date DATE NOT NULL,
+    total_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    total_cogs DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    status VARCHAR(50) DEFAULT 'COMPLETED',
+    notes TEXT,
+    active BOOLEAN DEFAULT TRUE,
+    is_delete BOOLEAN DEFAULT FALSE,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id UUID
+);
+
+CREATE INDEX IF NOT EXISTS idx_issue_patient ON patient_medicine_issue(patient_id);
+CREATE INDEX IF NOT EXISTS idx_issue_date ON patient_medicine_issue(issue_date);
+
+CREATE TABLE IF NOT EXISTS patient_medicine_issue_item (
+    uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    issue_id UUID NOT NULL REFERENCES patient_medicine_issue(uuid),
+    medicine_id UUID NOT NULL REFERENCES medicine(uuid),
+    batch_id UUID NOT NULL REFERENCES medicine_batch(uuid),
+    quantity INTEGER NOT NULL,
+    unit_price DECIMAL(12, 2) NOT NULL,
+    cost_price DECIMAL(12, 2) NOT NULL,
+    total_price DECIMAL(12, 2) NOT NULL,
+    active BOOLEAN DEFAULT TRUE,
+    is_delete BOOLEAN DEFAULT FALSE,
+    created_by UUID,
+    modified_by UUID,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id UUID
+);
+
+
 
 
 

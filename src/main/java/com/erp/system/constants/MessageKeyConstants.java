@@ -86,5 +86,27 @@ public class MessageKeyConstants {
     public static final String DAILY_REPORT_NOT_FOUND = "daily.report.not.found";
     public static final String PAYROLL_NOT_FOUND = "payroll.not.found";
     public static final String WEBSITE_ENQUIRY_NOT_FOUND = "website.enquiry.not.found";
+
+    public static final String MEDICINE_NAME_IS_REQUIRED = "medicine.name.is.required";
+    public static final String MEDICINE_UNIT_IS_REQUIRED = "medicine.unit.is.required";
+    public static final String MEDICINE_NOT_FOUND = "medicine.not.found";
+    public static final String MEDICINE_ALREADY_EXISTS = "medicine.already.exists";
+    public static final String MEDICINE_HAS_TRANSACTIONS = "medicine.has.transactions";
+    public static final String BATCH_IS_REQUIRED = "batch.is.required";
+    public static final String BATCH_NOT_FOUND = "batch.not.found";
+    public static final String BATCH_NUMBER_IS_REQUIRED = "batch.number.is.required";
+    public static final String EXPIRY_DATE_IS_REQUIRED = "expiry.date.is.required";
+    public static final String BATCH_EXPIRED = "batch.expired";
+    public static final String INSUFFICIENT_STOCK = "insufficient.stock";
+    public static final String INVOICE_NUMBER_IS_REQUIRED = "invoice.number.is.required";
+    public static final String PURCHASE_INVOICE_ALREADY_EXISTS = "purchase.invoice.already.exists";
+    public static final String PURCHASE_PRICE_IS_REQUIRED = "purchase.price.is.required";
+    public static final String MOVEMENT_TYPE_IS_REQUIRED = "movement.type.is.required";
+    public static final String REASON_IS_REQUIRED = "reason.is.required";
+    public static final String ITEMS_ARE_REQUIRED = "items.are.required";
+    public static final String QUANTITY_MUST_BE_GREATER_THAN_ZERO = "quantity.must.be.greater.than.zero";
+    public static final String QUANTITY_IS_REQUIRED = "quantity.is.required";
+    public static final String ISSUE_NOT_FOUND = "issue.not.found";
+    public static final String PURCHASE_NOT_FOUND = "purchase.not.found";
 }
 

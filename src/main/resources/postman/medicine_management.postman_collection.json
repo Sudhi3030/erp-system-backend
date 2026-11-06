@@ -1,0 +1,439 @@
+{
+  "info": {
+    "_postman_id": "7f8b91a2-3456-4cde-8901-fedcba987654",
+    "name": "AIM Nature Cure - Medicine Management",
+    "description": "Complete Postman collection for Medicine Master, Inventory, Purchases, Issuing, and Revenue/Profit Reporting in AIM Nature Cure Hospital ERP.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8084",
+      "type": "string"
+    },
+    {
+      "key": "medicineId",
+      "value": "b96a847d-79e5-4d69-9528-912b7a8d5001",
+      "type": "string"
+    },
+    {
+      "key": "batchId",
+      "value": "c12a847d-79e5-4d69-9528-912b7a8d5002",
+      "type": "string"
+    },
+    {
+      "key": "patientId",
+      "value": "d34a847d-79e5-4d69-9528-912b7a8d5003",
+      "type": "string"
+    },
+    {
+      "key": "purchaseId",
+      "value": "e56a847d-79e5-4d69-9528-912b7a8d5004",
+      "type": "string"
+    },
+    {
+      "key": "issueId",
+      "value": "f78a847d-79e5-4d69-9528-912b7a8d5005",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Medicine Master",
+      "item": [
+        {
+          "name": "Create Medicine",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineName\": \"Ashwagandha Tablets 500mg\",\n  \"genericName\": \"Withania somnifera\",\n  \"category\": \"Ayurveda\",\n  \"brandName\": \"Himalaya\",\n  \"manufacturer\": \"Himalaya Wellness Company\",\n  \"description\": \"Rejuvenator, adaptogen and stress relief tonic\",\n  \"unit\": \"Tablet\",\n  \"purchasePrice\": 8.50,\n  \"sellingPrice\": 15.00,\n  \"minimumStockLevel\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicines",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicines"]
+            }
+          }
+        },
+        {
+          "name": "Get All Medicines (Paginated & Search)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicines?search=Ashwagandha&page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicines"],
+              "query": [
+                { "key": "search", "value": "Ashwagandha" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Active Medicines",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicines/active",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicines", "active"]
+            }
+          }
+        },
+        {
+          "name": "Get Medicine By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicines/{{medicineId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicines", "{{medicineId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Medicine",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineName\": \"Ashwagandha Forte 500mg\",\n  \"genericName\": \"Withania somnifera Extract\",\n  \"category\": \"Ayurveda\",\n  \"unit\": \"Tablet\",\n  \"purchasePrice\": 9.00,\n  \"sellingPrice\": 16.50,\n  \"minimumStockLevel\": 60,\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicines/{{medicineId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicines", "{{medicineId}}"]
+            }
+          }
+        },
+        {
+          "name": "Deactivate or Delete Medicine",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicines/{{medicineId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicines", "{{medicineId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Medicine Purchases",
+      "item": [
+        {
+          "name": "Create Medicine Purchase",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierName\": \"Apex Healthcare Distributors\",\n  \"invoiceNumber\": \"PUR-2026-0045\",\n  \"purchaseDate\": \"2026-11-05\",\n  \"discount\": 50.00,\n  \"tax\": 120.00,\n  \"notes\": \"Direct batch delivery for pharmacy stock\",\n  \"paymentStatus\": \"PAID\",\n  \"items\": [\n    {\n      \"medicineId\": \"{{medicineId}}\",\n      \"batchNumber\": \"BATCH-ASH-01\",\n      \"expiryDate\": \"2027-11-30\",\n      \"manufacturingDate\": \"2026-05-01\",\n      \"quantity\": 200,\n      \"purchasePrice\": 8.50,\n      \"sellingPrice\": 15.00\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-purchases",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-purchases"]
+            }
+          }
+        },
+        {
+          "name": "Get All Purchases",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-purchases?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-purchases"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Purchase By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-purchases/{{purchaseId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-purchases", "{{purchaseId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Inventory & Batches",
+      "item": [
+        {
+          "name": "Get Stock Overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicines/stock?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicines", "stock"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Low Stock Alerts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicines/stock/low",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicines", "stock", "low"]
+            }
+          }
+        },
+        {
+          "name": "Get Expiring Batches (30, 60, 90 days)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicines/stock/expiry?days=90",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicines", "stock", "expiry"],
+              "query": [
+                { "key": "days", "value": "90" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Batches By Medicine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicines/{{medicineId}}/batches",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicines", "{{medicineId}}", "batches"]
+            }
+          }
+        },
+        {
+          "name": "Get Stock Movements History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-stock-movements?page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-stock-movements"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Manual Stock Adjustment (Damage / Expiry / Audit)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchId\": \"{{batchId}}\",\n  \"quantity\": -5,\n  \"movementType\": \"DAMAGE\",\n  \"reason\": \"Bottle broken during storage transit\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicines/stock/adjust",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicines", "stock", "adjust"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Patient Medicine Issuing & Billing",
+      "item": [
+        {
+          "name": "Issue Medicines (Auto FIFO or Specific Batch with Invoice)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"issueDate\": \"2026-11-05\",\n  \"notes\": \"Prescribed after naturopathy consultation\",\n  \"items\": [\n    {\n      \"medicineId\": \"{{medicineId}}\",\n      \"quantity\": 30\n    }\n  ],\n  \"createInvoice\": true,\n  \"paidAmount\": 450.00,\n  \"paymentMethod\": \"UPI\",\n  \"transactionId\": \"UPI-TXN-9876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-issues",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-issues"]
+            }
+          }
+        },
+        {
+          "name": "Get All Medicine Issues",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-issues?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-issues"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Issue By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-issues/{{issueId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-issues", "{{issueId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Issues By Patient",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-issues/patient/{{patientId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-issues", "patient", "{{patientId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Revenue & Analytics Reports",
+      "item": [
+        {
+          "name": "Get Medicine Revenue Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-reports/revenue?period=this_month",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-reports", "revenue"],
+              "query": [
+                { "key": "period", "value": "this_month" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Medicine Profit Report (Revenue - COGS)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-reports/profit?period=this_month",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-reports", "profit"],
+              "query": [
+                { "key": "period", "value": "this_month" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Current Stock Valuation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-reports/stock-value",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-reports", "stock-value"]
+            }
+          }
+        },
+        {
+          "name": "Get Top-Selling Medicines",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-reports/top-selling?period=this_month&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-reports", "top-selling"],
+              "query": [
+                { "key": "period", "value": "this_month" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Patient-Wise Medicine Charges & Outstanding",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/medicine-reports/patient-wise?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "medicine-reports", "patient-wise"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+
