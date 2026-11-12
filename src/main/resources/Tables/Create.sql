@@ -296,6 +296,7 @@ CREATE TABLE IF NOT EXISTS therapy_assignment (
     assignment_type VARCHAR(50) NOT NULL,
     therapy_id UUID REFERENCES therapy(uuid) ON DELETE SET NULL,
     package_id UUID REFERENCES package(uuid) ON DELETE SET NULL,
+    doctor_fees NUMERIC(10,2) DEFAULT 0.00,
     assigned_date DATE DEFAULT CURRENT_DATE,
     status VARCHAR(50) DEFAULT 'Active',
 

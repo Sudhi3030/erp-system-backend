@@ -4,6 +4,7 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -25,6 +26,8 @@ public class TherapyAssignmentEntity extends BasicEntity {
     private UUID therapyId;
 
     private UUID packageId;
+
+    private BigDecimal doctorFees;
 
     private LocalDate assignedDate;
     private java.time.LocalTime assignedTime;

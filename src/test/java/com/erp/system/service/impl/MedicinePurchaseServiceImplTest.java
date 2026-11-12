@@ -47,6 +47,9 @@ class MedicinePurchaseServiceImplTest {
     @Mock
     private MedicineStockMovementRepository movementRepository;
 
+    @Mock
+    private com.erp.system.persistence.custom.repository.MedicineCustomRepository medicineCustomRepository;
+
     @InjectMocks
     private MedicinePurchaseServiceImpl purchaseService;
 

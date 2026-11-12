@@ -8,6 +8,7 @@ import com.erp.system.payload.request.MedicineIssueItemRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.MedicineIssueResponse;
+import com.erp.system.persistence.custom.repository.MedicineCustomRepository;
 import com.erp.system.persistence.entity.*;
 import com.erp.system.persistence.repository.*;
 import com.erp.system.service.medicine.MedicineIssueService;
@@ -40,6 +41,7 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
     private final MedicineStockMovementRepository movementRepository;
     private final InvoiceRepository invoiceRepository;
     private final PaymentRepository paymentRepository;
+    private final MedicineCustomRepository medicineCustomRepository;
 
     private static class AllocatedItem {
         UUID medicineId;
@@ -59,7 +61,6 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
                     LocalDate issueDate = request.getIssueDate() != null ? request.getIssueDate() : LocalDate.now();
                     String issueNumber = generateIssueNumber();
 
-                    // Step 1: Allocate items either by explicit batch or FIFO
                     return Flux.fromIterable(request.getItems())
                             .concatMap(itemReq -> allocateItem(itemReq, issueDate))
                             .collectList()
@@ -68,7 +69,6 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
                                     return Mono.error(new BadRequestException(MessageKeyConstants.ITEMS_ARE_REQUIRED));
                                 }
 
-                                // Flatten the list of allocations (since 1 requested item could split across multiple FIFO batches)
                                 List<AllocatedItem> allAllocations = new ArrayList<>();
                                 for (List<AllocatedItem> subList : allocatedItemsList) {
                                     allAllocations.addAll(subList);
@@ -102,31 +102,26 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
                                 issue.setModifiedAt(LocalDateTime.now());
 
                                 return issueRepository.save(issue)
-                                        .flatMap(savedIssue -> {
-                                            // Step 2: Save issue items, deduct batch stock, and record stock movements
-                                            return Flux.fromIterable(allAllocations)
-                                                    .concatMap(alloc -> saveIssueItemAndMovement(savedIssue, alloc, request.getUserId()))
-                                                    .then(Mono.defer(() -> {
-                                                        // Step 3: Billing integration
-                                                        if (Boolean.TRUE.equals(request.getCreateInvoice())) {
-                                                            return createInvoiceAndPayment(patient, savedIssue, finalTotalAmount, request);
-                                                        }
-                                                        return Mono.just(savedIssue);
-                                                    }))
-                                                    .map(finalIssue -> {
-                                                        ApiResponse res = new ApiResponse();
-                                                        res.setStatus(true);
-                                                        res.setMessage("Medicines issued successfully with issue number: " + issueNumber);
-                                                        return res;
-                                                    });
-                                        });
+                                        .flatMap(savedIssue -> Flux.fromIterable(allAllocations)
+                                                .concatMap(alloc -> saveIssueItemAndMovement(savedIssue, alloc, request.getUserId()))
+                                                .then(Mono.defer(() -> {
+                                                    if (Boolean.TRUE.equals(request.getCreateInvoice())) {
+                                                        return createInvoiceAndPayment(patient, savedIssue, finalTotalAmount, request);
+                                                    }
+                                                    return Mono.just(savedIssue);
+                                                }))
+                                                .map(finalIssue -> {
+                                                    ApiResponse res = new ApiResponse();
+                                                    res.setStatus(true);
+                                                    res.setMessage("Medicines issued successfully with issue number: " + issueNumber);
+                                                    return res;
+                                                }));
                             });
                 });
     }
 
     private Mono<List<AllocatedItem>> allocateItem(MedicineIssueItemRequest itemReq, LocalDate issueDate) {
         if (itemReq.getBatchId() != null) {
-            // Explicit batch allocation
             return batchRepository.findByUuidAndIsDeleteFalse(itemReq.getBatchId())
                     .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.BATCH_NOT_FOUND)))
                     .flatMap(batch -> {
@@ -152,7 +147,6 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
                         return Mono.just(List.of(alloc));
                     });
         } else {
-            // FIFO allocation
             return batchRepository.findByMedicineIdAndActiveTrueAndIsDeleteFalseAndAvailableQuantityGreaterThanOrderByExpiryDateAsc(
                             itemReq.getMedicineId(), 0)
                     .filter(b -> b.getExpiryDate() == null || !b.getExpiryDate().isBefore(issueDate))
@@ -192,7 +186,6 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
     }
 
     private Mono<Void> saveIssueItemAndMovement(PatientMedicineIssueEntity issue, AllocatedItem alloc, UUID userId) {
-        // Atomic deduction from batch
         return batchRepository.deductStock(alloc.batchId, alloc.quantity)
                 .flatMap(rowsUpdated -> {
                     if (rowsUpdated == 0) {
@@ -315,9 +308,8 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
 
     @Override
     public Mono<ApiGetResponse> getIssueById(UUID id) {
-        return issueRepository.findByUuidAndIsDeleteFalse(id)
+        return medicineCustomRepository.getIssueByIdWithItems(id)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.ISSUE_NOT_FOUND)))
-                .flatMap(this::mapToIssueResponse)
                 .map(res -> {
                     ApiGetResponse apiResponse = new ApiGetResponse();
                     apiResponse.setResult(res);
@@ -327,15 +319,14 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
 
     @Override
     public Mono<ApiGetResponse> getIssuesByPatient(UUID patientId) {
-        return issueRepository.findByPatientIdAndIsDeleteFalseOrderByIssueDateDesc(patientId)
-                .flatMap(this::mapToIssueResponse)
+        return medicineCustomRepository.getIssuesByPatientWithItems(patientId)
                 .collectList()
                 .map(list -> {
                     ApiGetResponse res = new ApiGetResponse();
                     res.setResult(list);
                     res.setTotalElements((long) list.size());
                     res.setNoOfElements(list.size());
-                    res.setNoOfPages(1);
+                    res.setNoOfPages(list.isEmpty() ? 0 : 1);
                     return res;
                 });
     }
@@ -345,8 +336,7 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
         int limit = size > 0 ? size : 10;
         long offset = (long) Math.max(page, 0) * limit;
 
-        return issueRepository.searchIssues(patientId, startDate, endDate, limit, offset)
-                .flatMap(this::mapToIssueResponse)
+        return medicineCustomRepository.getIssuesWithItems(patientId, startDate, endDate, limit, offset)
                 .collectList()
                 .zipWith(issueRepository.countSearchIssues(patientId, startDate, endDate))
                 .map(tuple -> {
@@ -361,56 +351,4 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
                     return res;
                 });
     }
-
-    private Mono<MedicineIssueResponse> mapToIssueResponse(PatientMedicineIssueEntity issue) {
-        Mono<String> patientNameMono = patientRepository.findById(issue.getPatientId())
-                .map(PatientEntity::getName)
-                .defaultIfEmpty("Unknown");
-
-        Mono<String> invoiceNumberMono = issue.getInvoiceId() != null
-                ? invoiceRepository.findById(issue.getInvoiceId())
-                .map(InvoiceEntity::getInvoiceNumber)
-                .defaultIfEmpty("-")
-                : Mono.just("-");
-
-        Mono<List<MedicineIssueResponse.IssueItemDetail>> itemsMono = issueItemRepository.findByIssueIdAndIsDeleteFalse(issue.getUuid())
-                .flatMap(item -> Mono.zip(
-                        medicineRepository.findByUuidAndIsDeleteFalse(item.getMedicineId())
-                                .map(MedicineEntity::getMedicineName)
-                                .defaultIfEmpty("Unknown"),
-                        batchRepository.findByUuidAndIsDeleteFalse(item.getBatchId())
-                                .map(MedicineBatchEntity::getBatchNumber)
-                                .defaultIfEmpty("-")
-                ).map(tuple -> MedicineIssueResponse.IssueItemDetail.builder()
-                        .uuid(item.getUuid())
-                        .medicineId(item.getMedicineId())
-                        .medicineName(tuple.getT1())
-                        .batchId(item.getBatchId())
-                        .batchNumber(tuple.getT2())
-                        .quantity(item.getQuantity())
-                        .unitPrice(item.getUnitPrice())
-                        .costPrice(item.getCostPrice())
-                        .totalPrice(item.getTotalPrice())
-                        .build()))
-                .collectList();
-
-        return Mono.zip(patientNameMono, invoiceNumberMono, itemsMono)
-                .map(tuple -> MedicineIssueResponse.builder()
-                        .uuid(issue.getUuid())
-                        .issueNumber(issue.getIssueNumber())
-                        .patientId(issue.getPatientId())
-                        .patientName(tuple.getT1())
-                        .consultationId(issue.getConsultationId())
-                        .invoiceId(issue.getInvoiceId())
-                        .invoiceNumber(tuple.getT2())
-                        .issueDate(issue.getIssueDate())
-                        .totalAmount(issue.getTotalAmount())
-                        .totalCogs(issue.getTotalCogs())
-                        .status(issue.getStatus())
-                        .notes(issue.getNotes())
-                        .items(tuple.getT3())
-                        .createdAt(issue.getCreatedAt())
-                        .build());
-    }
 }
-

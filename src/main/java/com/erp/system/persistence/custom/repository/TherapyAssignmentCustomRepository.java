@@ -83,6 +83,7 @@ public class TherapyAssignmentCustomRepository {
                         therapyEntityRoot.get(EntityConstants.NAME, "therapyName"),
                         therapyAssignmentRoot.get(EntityConstants.PACKAGE_ID, "packageId"),
                         packageEntityRoot.get(EntityConstants.PACKAGE_NAME, "packageName"),
+                        therapyAssignmentRoot.get(EntityConstants.DOCTOR_FEES, "doctorFees"),
                         therapyAssignmentRoot.get(EntityConstants.ASSIGNED_DATE, "assignedDate"),
                         therapyAssignmentRoot.get(EntityConstants.ASSIGNED_TIME, "assignedTime"),
                         therapyAssignmentRoot.get(EntityConstants.USER_ID, "userId"),

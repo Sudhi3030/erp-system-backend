@@ -2,6 +2,7 @@ package com.erp.system.payload.response;
 
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -22,6 +23,7 @@ public class TherapyAssignmentResponse {
     private String therapyName;
     private UUID packageId;
     private String packageName;
+    private BigDecimal doctorFees;
     private LocalDate assignedDate;
     private java.time.LocalTime assignedTime;
     private UUID userId;

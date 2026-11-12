@@ -185,7 +185,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"assignmentType\": \"Standalone\",\n  \"items\": [\n    {\n      \"therapyId\": \"{{therapyId1}}\",\n      \"sessions\": 3,\n      \"price\": 500.00\n    },\n    {\n      \"therapyId\": \"{{therapyId2}}\",\n      \"sessions\": 2,\n      \"price\": 750.00\n    }\n  ],\n  \"assignedDate\": \"2026-10-12\",\n  \"userId\": \"{{doctorId}}\"\n}"
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"assignmentType\": \"Standalone\",\n  \"items\": [\n    {\n      \"therapyId\": \"{{therapyId1}}\",\n      \"sessions\": 3,\n      \"price\": 500.00\n    },\n    {\n      \"therapyId\": \"{{therapyId2}}\",\n      \"sessions\": 2,\n      \"price\": 750.00\n    }\n  ],\n  \"doctorFees\": 500.00,\n  \"assignedDate\": \"2026-10-12\",\n  \"userId\": \"{{doctorId}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/therapy-assignments/assign",

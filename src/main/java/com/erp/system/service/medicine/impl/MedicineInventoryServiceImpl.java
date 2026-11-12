@@ -6,11 +6,8 @@ import com.erp.system.exception.ResourceNotFoundException;
 import com.erp.system.payload.request.StockAdjustmentRequest;
 import com.erp.system.payload.response.*;
 import com.erp.system.persistence.custom.repository.MedicineCustomRepository;
-import com.erp.system.persistence.entity.MedicineBatchEntity;
-import com.erp.system.persistence.entity.MedicineEntity;
 import com.erp.system.persistence.entity.MedicineStockMovementEntity;
 import com.erp.system.persistence.repository.MedicineBatchRepository;
-import com.erp.system.persistence.repository.MedicineRepository;
 import com.erp.system.persistence.repository.MedicineStockMovementRepository;
 import com.erp.system.service.medicine.MedicineInventoryService;
 import lombok.RequiredArgsConstructor;
@@ -19,9 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -32,7 +27,6 @@ public class MedicineInventoryServiceImpl implements MedicineInventoryService {
 
     private final MedicineCustomRepository medicineCustomRepository;
     private final MedicineBatchRepository medicineBatchRepository;
-    private final MedicineRepository medicineRepository;
     private final MedicineStockMovementRepository movementRepository;
 
     @Override
@@ -81,37 +75,7 @@ public class MedicineInventoryServiceImpl implements MedicineInventoryService {
 
     @Override
     public Mono<ApiGetResponse> getBatchesByMedicine(UUID medicineId) {
-        LocalDate today = LocalDate.now();
-        return medicineBatchRepository.findByMedicineIdAndIsDeleteFalseOrderByExpiryDateAsc(medicineId)
-                .flatMap(batch -> medicineRepository.findByUuidAndIsDeleteFalse(batch.getMedicineId())
-                        .map(MedicineEntity::getMedicineName)
-                        .defaultIfEmpty("Unknown")
-                        .map(medName -> {
-                            long daysRemaining = batch.getExpiryDate() != null
-                                    ? ChronoUnit.DAYS.between(today, batch.getExpiryDate())
-                                    : 0L;
-                            boolean isExpired = batch.getExpiryDate() != null && batch.getExpiryDate().isBefore(today);
-
-                            return MedicineBatchResponse.builder()
-                                    .uuid(batch.getUuid())
-                                    .medicineId(batch.getMedicineId())
-                                    .medicineName(medName)
-                                    .batchNumber(batch.getBatchNumber())
-                                    .expiryDate(batch.getExpiryDate())
-                                    .manufacturingDate(batch.getManufacturingDate())
-                                    .purchasePrice(batch.getPurchasePrice())
-                                    .sellingPrice(batch.getSellingPrice())
-                                    .initialQuantity(batch.getInitialQuantity())
-                                    .availableQuantity(batch.getAvailableQuantity())
-                                    .supplierName(batch.getSupplierName())
-                                    .purchaseReference(batch.getPurchaseReference())
-                                    .active(batch.getActive())
-                                    .isExpired(isExpired)
-                                    .daysUntilExpiry(daysRemaining)
-                                    .createdAt(batch.getCreatedAt())
-                                    .modifiedAt(batch.getModifiedAt())
-                                    .build();
-                        }))
+        return medicineCustomRepository.getBatchesByMedicineWithDetails(medicineId)
                 .collectList()
                 .map(list -> {
                     ApiGetResponse res = new ApiGetResponse();
@@ -128,31 +92,7 @@ public class MedicineInventoryServiceImpl implements MedicineInventoryService {
         int limit = size > 0 ? size : 20;
         long offset = (long) Math.max(page, 0) * limit;
 
-        return movementRepository.findMovements(medicineId, movementType, limit, offset)
-                .flatMap(movement -> Mono.zip(
-                        medicineRepository.findByUuidAndIsDeleteFalse(movement.getMedicineId())
-                                .map(MedicineEntity::getMedicineName)
-                                .defaultIfEmpty("Unknown"),
-                        movement.getBatchId() != null
-                                ? medicineBatchRepository.findByUuidAndIsDeleteFalse(movement.getBatchId())
-                                .map(MedicineBatchEntity::getBatchNumber)
-                                .defaultIfEmpty("-")
-                                : Mono.just("-")
-                ).map(tuple -> MedicineStockMovementResponse.builder()
-                        .uuid(movement.getUuid())
-                        .medicineId(movement.getMedicineId())
-                        .medicineName(tuple.getT1())
-                        .batchId(movement.getBatchId())
-                        .batchNumber(tuple.getT2())
-                        .movementType(movement.getMovementType())
-                        .quantity(movement.getQuantity())
-                        .balanceAfter(movement.getBalanceAfter())
-                        .unitPrice(movement.getUnitPrice())
-                        .referenceId(movement.getReferenceId())
-                        .referenceType(movement.getReferenceType())
-                        .reason(movement.getReason())
-                        .createdAt(movement.getCreatedAt())
-                        .build()))
+        return medicineCustomRepository.getStockMovementsWithDetails(medicineId, movementType, limit, offset)
                 .collectList()
                 .zipWith(movementRepository.countMovements(medicineId, movementType))
                 .map(tuple -> {
@@ -220,4 +160,3 @@ public class MedicineInventoryServiceImpl implements MedicineInventoryService {
                 });
     }
 }
-

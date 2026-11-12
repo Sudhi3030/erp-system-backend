@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -30,6 +31,8 @@ public class CreateTherapyAssignmentRequest {
     private List<TherapyAssignmentItemRequest> items;
 
     private UUID packageId;
+
+    private BigDecimal doctorFees;
 
     private LocalDate assignedDate;
 

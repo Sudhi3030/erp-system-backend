@@ -1,11 +1,10 @@
 package com.erp.system.service.impl;
 
 import com.erp.system.exception.DuplicateResourceException;
-import com.erp.system.exception.ResourceNotFoundException;
 import com.erp.system.payload.request.CreateMedicineRequest;
-import com.erp.system.payload.request.UpdateMedicineRequest;
-import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
+import com.erp.system.payload.response.MedicineResponse;
+import com.erp.system.persistence.custom.repository.MedicineCustomRepository;
 import com.erp.system.persistence.entity.MedicineEntity;
 import com.erp.system.persistence.repository.MedicineBatchRepository;
 import com.erp.system.persistence.repository.MedicinePurchaseItemRepository;
@@ -19,7 +18,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
@@ -28,13 +26,15 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 
 @ExtendWith(MockitoExtension.class)
 class MedicineServiceImplTest {
 
     @Mock
     private MedicineRepository medicineRepository;
+
+    @Mock
+    private MedicineCustomRepository medicineCustomRepository;
 
     @Mock
     private MedicineBatchRepository medicineBatchRepository;
@@ -106,10 +106,14 @@ class MedicineServiceImplTest {
 
     @Test
     void testGetMedicineById_Success() {
-        Mockito.when(medicineRepository.findByUuidAndIsDeleteFalse(medicineId))
-                .thenReturn(Mono.just(medicineEntity));
-        Mockito.when(medicineBatchRepository.findByMedicineIdAndActiveTrueAndIsDeleteFalseAndAvailableQuantityGreaterThanOrderByExpiryDateAsc(eq(medicineId), eq(0)))
-                .thenReturn(Flux.empty());
+        MedicineResponse response = MedicineResponse.builder()
+                .uuid(medicineId)
+                .medicineName("Ashwagandha 500mg")
+                .availableStock(50)
+                .build();
+
+        Mockito.when(medicineCustomRepository.getMedicineByIdWithStock(medicineId))
+                .thenReturn(Mono.just(response));
 
         StepVerifier.create(medicineService.getMedicineById(medicineId))
                 .expectNextMatches(resp -> resp.getResult() != null)
@@ -136,4 +140,3 @@ class MedicineServiceImplTest {
         assertFalse(medicineEntity.getActive());
     }
 }
-

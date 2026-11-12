@@ -8,6 +8,7 @@ import com.erp.system.payload.request.MedicinePurchaseItemRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.MedicinePurchaseResponse;
+import com.erp.system.persistence.custom.repository.MedicineCustomRepository;
 import com.erp.system.persistence.entity.MedicineBatchEntity;
 import com.erp.system.persistence.entity.MedicineEntity;
 import com.erp.system.persistence.entity.MedicinePurchaseEntity;
@@ -34,6 +35,7 @@ import java.util.UUID;
 public class MedicinePurchaseServiceImpl implements MedicinePurchaseService {
 
     private final MedicinePurchaseRepository purchaseRepository;
+    private final MedicineCustomRepository medicineCustomRepository;
     private final MedicinePurchaseItemRepository purchaseItemRepository;
     private final MedicineRepository medicineRepository;
     private final MedicineBatchRepository batchRepository;
@@ -188,45 +190,13 @@ public class MedicinePurchaseServiceImpl implements MedicinePurchaseService {
 
     @Override
     public Mono<ApiGetResponse> getPurchaseById(UUID id) {
-        return purchaseRepository.findByUuidAndIsDeleteFalse(id)
+        return medicineCustomRepository.getPurchaseByIdWithItems(id)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.PURCHASE_NOT_FOUND)))
-                .flatMap(purchase -> purchaseItemRepository.findByPurchaseIdAndIsDeleteFalse(purchase.getUuid())
-                        .flatMap(item -> medicineRepository.findByUuidAndIsDeleteFalse(item.getMedicineId())
-                                .map(MedicineEntity::getMedicineName)
-                                .defaultIfEmpty("Unknown")
-                                .map(name -> MedicinePurchaseResponse.PurchaseItemDetail.builder()
-                                        .uuid(item.getUuid())
-                                        .medicineId(item.getMedicineId())
-                                        .medicineName(name)
-                                        .batchNumber(item.getBatchNumber())
-                                        .expiryDate(item.getExpiryDate())
-                                        .manufacturingDate(item.getManufacturingDate())
-                                        .quantity(item.getQuantity())
-                                        .purchasePrice(item.getPurchasePrice())
-                                        .sellingPrice(item.getSellingPrice())
-                                        .totalAmount(item.getTotalAmount())
-                                        .build()))
-                        .collectList()
-                        .map(items -> {
-                            MedicinePurchaseResponse res = MedicinePurchaseResponse.builder()
-                                    .uuid(purchase.getUuid())
-                                    .supplierName(purchase.getSupplierName())
-                                    .invoiceNumber(purchase.getInvoiceNumber())
-                                    .purchaseDate(purchase.getPurchaseDate())
-                                    .subtotal(purchase.getSubtotal())
-                                    .tax(purchase.getTax())
-                                    .discount(purchase.getDiscount())
-                                    .totalAmount(purchase.getTotalAmount())
-                                    .paymentStatus(purchase.getPaymentStatus())
-                                    .notes(purchase.getNotes())
-                                    .items(items)
-                                    .createdAt(purchase.getCreatedAt())
-                                    .build();
-
-                            ApiGetResponse apiResponse = new ApiGetResponse();
-                            apiResponse.setResult(res);
-                            return apiResponse;
-                        }));
+                .map(res -> {
+                    ApiGetResponse apiResponse = new ApiGetResponse();
+                    apiResponse.setResult(res);
+                    return apiResponse;
+                });
     }
 
     @Override
@@ -234,38 +204,7 @@ public class MedicinePurchaseServiceImpl implements MedicinePurchaseService {
         int limit = size > 0 ? size : 10;
         long offset = (long) Math.max(page, 0) * limit;
 
-        return purchaseRepository.searchPurchases(search, startDate, endDate, limit, offset)
-                .flatMap(purchase -> purchaseItemRepository.findByPurchaseIdAndIsDeleteFalse(purchase.getUuid())
-                        .flatMap(item -> medicineRepository.findByUuidAndIsDeleteFalse(item.getMedicineId())
-                                .map(MedicineEntity::getMedicineName)
-                                .defaultIfEmpty("Unknown")
-                                .map(name -> MedicinePurchaseResponse.PurchaseItemDetail.builder()
-                                        .uuid(item.getUuid())
-                                        .medicineId(item.getMedicineId())
-                                        .medicineName(name)
-                                        .batchNumber(item.getBatchNumber())
-                                        .expiryDate(item.getExpiryDate())
-                                        .manufacturingDate(item.getManufacturingDate())
-                                        .quantity(item.getQuantity())
-                                        .purchasePrice(item.getPurchasePrice())
-                                        .sellingPrice(item.getSellingPrice())
-                                        .totalAmount(item.getTotalAmount())
-                                        .build()))
-                        .collectList()
-                        .map(items -> MedicinePurchaseResponse.builder()
-                                .uuid(purchase.getUuid())
-                                .supplierName(purchase.getSupplierName())
-                                .invoiceNumber(purchase.getInvoiceNumber())
-                                .purchaseDate(purchase.getPurchaseDate())
-                                .subtotal(purchase.getSubtotal())
-                                .tax(purchase.getTax())
-                                .discount(purchase.getDiscount())
-                                .totalAmount(purchase.getTotalAmount())
-                                .paymentStatus(purchase.getPaymentStatus())
-                                .notes(purchase.getNotes())
-                                .items(items)
-                                .createdAt(purchase.getCreatedAt())
-                                .build()))
+        return medicineCustomRepository.getPurchasesWithItems(search, startDate, endDate, limit, offset)
                 .collectList()
                 .zipWith(purchaseRepository.countSearchPurchases(search, startDate, endDate))
                 .map(tuple -> {
@@ -281,4 +220,3 @@ public class MedicinePurchaseServiceImpl implements MedicinePurchaseService {
                 });
     }
 }
-

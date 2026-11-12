@@ -54,6 +54,7 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                 .flatMap(patient -> {
                     LocalDate assignedDate = request.getAssignedDate() != null ? request.getAssignedDate() : LocalDate.now();
                     LocalTime assignedTime = request.getAssignedTime() != null ? request.getAssignedTime() : LocalTime.now().withNano(0);
+                    BigDecimal doctorFees = request.getDoctorFees() != null ? request.getDoctorFees() : BigDecimal.ZERO;
                     
                     if ("Standalone".equalsIgnoreCase(request.getAssignmentType())) {
                         List<TherapyAssignmentItemRequest> items = new ArrayList<>();
@@ -77,6 +78,7 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                              assignment.setPatientId(patient.getUuid());
                                              assignment.setAssignmentType("Standalone");
                                              assignment.setTherapyId(therapy.getUuid());
+                                             assignment.setDoctorFees(doctorFees);
                                              assignment.setUserId(request.getUserId());
                                              assignment.setStatus("Active");
                                              assignment.setAssignedDate(assignedDate);
@@ -117,6 +119,7 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                                     });
                                         }))
                                 .reduce(BigDecimal.ZERO, BigDecimal::add)
+                                .map(therapyRevenue -> therapyRevenue.add(doctorFees))
                                 .flatMap(totalRevenue -> recordRevenue(patient, assignedDate, totalRevenue, "Standalone Therapy Assignment Revenue", request.getUserId()));
                     } else if ("Package".equalsIgnoreCase(request.getAssignmentType())) {
                         if (request.getPackageId() == null) {
@@ -126,6 +129,7 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.PACKAGE_NOT_FOUND)))
                                 .flatMap(pkg -> {
                                     TherapyAssignmentEntity assignment = therapyAssignmentMapper.toEntity(request);
+                                    assignment.setDoctorFees(doctorFees);
                                     assignment.setUserId(request.getUserId());
                                     assignment.setStatus("Active");
                                     assignment.setAssignedDate(assignedDate);
@@ -135,7 +139,7 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                     assignment.setCreatedAt(LocalDateTime.now());
                                     assignment.setModifiedAt(LocalDateTime.now());
                                     
-                                    BigDecimal pkgRevenue = pkg.getPrice() != null ? pkg.getPrice() : BigDecimal.ZERO;
+                                    BigDecimal pkgRevenue = (pkg.getPrice() != null ? pkg.getPrice() : BigDecimal.ZERO).add(doctorFees);
 
                                     return therapyAssignmentRepository.save(assignment)
                                             .flatMap(savedAssignment -> packageTherapyRepository.findAllByPackageIdAndIsDeleteFalse(pkg.getUuid())

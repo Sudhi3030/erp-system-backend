@@ -53,6 +53,9 @@ class MedicineIssueServiceImplTest {
     @Mock
     private PaymentRepository paymentRepository;
 
+    @Mock
+    private com.erp.system.persistence.custom.repository.MedicineCustomRepository medicineCustomRepository;
+
     @InjectMocks
     private MedicineIssueServiceImpl issueService;
 

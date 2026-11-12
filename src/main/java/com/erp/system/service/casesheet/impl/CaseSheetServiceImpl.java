@@ -33,29 +33,33 @@ public class CaseSheetServiceImpl implements CaseSheetService {
     public Mono<ApiGetResponse> getCaseSheetsByPatient(String patientIdentifier) {
         try {
             UUID patientUuid = UUID.fromString(patientIdentifier);
-            return caseSheetRepository.findByPatientIdAndIsDeleteFalseOrderByCreatedAtDesc(patientUuid)
-                    .flatMap(this::mapToResponse)
-                    .collectList()
-                    .map(list -> {
-                        ApiGetResponse res = new ApiGetResponse();
-                        res.setResult(list);
-                        res.setTotalElements((long) list.size());
-                        res.setNoOfElements(list.size());
-                        res.setNoOfPages(list.isEmpty() ? 0 : 1);
-                        return res;
-                    });
+            return patientRepository.findById(patientUuid)
+                    .switchIfEmpty(Mono.just(new PatientEntity()))
+                    .flatMap(patient -> caseSheetRepository.findByPatientIdAndIsDeleteFalseOrderByCreatedAtDesc(patientUuid)
+                            .map(cs -> mapToResponseDirect(cs, patient))
+                            .collectList()
+                            .map(list -> {
+                                ApiGetResponse res = new ApiGetResponse();
+                                res.setResult(list);
+                                res.setTotalElements((long) list.size());
+                                res.setNoOfElements(list.size());
+                                res.setNoOfPages(list.isEmpty() ? 0 : 1);
+                                return res;
+                            }));
         } catch (IllegalArgumentException e) {
-            return caseSheetRepository.findByPatientIdentifier(patientIdentifier)
-                    .flatMap(this::mapToResponse)
-                    .collectList()
-                    .map(list -> {
-                        ApiGetResponse res = new ApiGetResponse();
-                        res.setResult(list);
-                        res.setTotalElements((long) list.size());
-                        res.setNoOfElements(list.size());
-                        res.setNoOfPages(list.isEmpty() ? 0 : 1);
-                        return res;
-                    });
+            return patientRepository.findByPatientIdOrIdNumber(patientIdentifier)
+                    .switchIfEmpty(Mono.just(new PatientEntity()))
+                    .flatMap(patient -> caseSheetRepository.findByPatientIdentifier(patientIdentifier)
+                            .map(cs -> mapToResponseDirect(cs, patient))
+                            .collectList()
+                            .map(list -> {
+                                ApiGetResponse res = new ApiGetResponse();
+                                res.setResult(list);
+                                res.setTotalElements((long) list.size());
+                                res.setNoOfElements(list.size());
+                                res.setNoOfPages(list.isEmpty() ? 0 : 1);
+                                return res;
+                            }));
         }
     }
 
@@ -202,8 +206,32 @@ public class CaseSheetServiceImpl implements CaseSheetService {
                 });
     }
 
+    private CaseSheetResponse mapToResponseDirect(CaseSheetEntity entity, PatientEntity patient) {
+        CaseSheetResponse res = buildBaseResponse(entity);
+        if (patient != null && patient.getUuid() != null) {
+            res.setPatientCustomId(patient.getPatientId() != null ? patient.getPatientId() : patient.getIdNumber());
+            res.setPatientName(patient.getName());
+        }
+        return res;
+    }
+
     private Mono<CaseSheetResponse> mapToResponse(CaseSheetEntity entity) {
-        CaseSheetResponse res = CaseSheetResponse.builder()
+        CaseSheetResponse res = buildBaseResponse(entity);
+
+        if (entity.getPatientId() != null) {
+            return patientRepository.findById(entity.getPatientId())
+                    .map(p -> {
+                        res.setPatientCustomId(p.getPatientId() != null ? p.getPatientId() : p.getIdNumber());
+                        res.setPatientName(p.getName());
+                        return res;
+                    })
+                    .defaultIfEmpty(res);
+        }
+        return Mono.just(res);
+    }
+
+    private CaseSheetResponse buildBaseResponse(CaseSheetEntity entity) {
+        return CaseSheetResponse.builder()
                 .uuid(entity.getUuid())
                 .patientId(entity.getPatientId())
                 .visitDate(entity.getVisitDate())
@@ -242,16 +270,5 @@ public class CaseSheetServiceImpl implements CaseSheetService {
                 .createdAt(entity.getCreatedAt())
                 .modifiedAt(entity.getModifiedAt())
                 .build();
-
-        if (entity.getPatientId() != null) {
-            return patientRepository.findById(entity.getPatientId())
-                    .map(p -> {
-                        res.setPatientCustomId(p.getPatientId() != null ? p.getPatientId() : p.getIdNumber());
-                        res.setPatientName(p.getName());
-                        return res;
-                    })
-                    .defaultIfEmpty(res);
-        }
-        return Mono.just(res);
     }
 }

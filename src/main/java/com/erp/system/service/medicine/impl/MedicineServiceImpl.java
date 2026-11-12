@@ -1,7 +1,6 @@
 package com.erp.system.service.medicine.impl;
 
 import com.erp.system.constants.MessageKeyConstants;
-import com.erp.system.exception.BadRequestException;
 import com.erp.system.exception.DuplicateResourceException;
 import com.erp.system.exception.ResourceNotFoundException;
 import com.erp.system.payload.request.CreateMedicineRequest;
@@ -9,7 +8,7 @@ import com.erp.system.payload.request.UpdateMedicineRequest;
 import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.MedicineResponse;
-import com.erp.system.persistence.entity.MedicineBatchEntity;
+import com.erp.system.persistence.custom.repository.MedicineCustomRepository;
 import com.erp.system.persistence.entity.MedicineEntity;
 import com.erp.system.persistence.repository.MedicineBatchRepository;
 import com.erp.system.persistence.repository.MedicinePurchaseItemRepository;
@@ -20,11 +19,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -35,6 +32,7 @@ import java.util.UUID;
 public class MedicineServiceImpl implements MedicineService {
 
     private final MedicineRepository medicineRepository;
+    private final MedicineCustomRepository medicineCustomRepository;
     private final MedicineBatchRepository medicineBatchRepository;
     private final MedicinePurchaseItemRepository purchaseItemRepository;
     private final PatientMedicineIssueItemRepository issueItemRepository;
@@ -145,9 +143,8 @@ public class MedicineServiceImpl implements MedicineService {
 
     @Override
     public Mono<ApiGetResponse> getMedicineById(UUID id) {
-        return medicineRepository.findByUuidAndIsDeleteFalse(id)
+        return medicineCustomRepository.getMedicineByIdWithStock(id)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.MEDICINE_NOT_FOUND)))
-                .flatMap(this::enrichWithStock)
                 .map(response -> {
                     ApiGetResponse res = new ApiGetResponse();
                     res.setResult(response);
@@ -160,8 +157,7 @@ public class MedicineServiceImpl implements MedicineService {
         int limit = size > 0 ? size : 10;
         long offset = (long) Math.max(page, 0) * limit;
 
-        return medicineRepository.searchMedicines(search, active, limit, offset)
-                .flatMap(this::enrichWithStock)
+        return medicineCustomRepository.getMedicinesWithStock(search, active, limit, offset)
                 .collectList()
                 .zipWith(medicineRepository.countSearchMedicines(search, active))
                 .map(tuple -> {
@@ -179,8 +175,7 @@ public class MedicineServiceImpl implements MedicineService {
 
     @Override
     public Mono<ApiGetResponse> getAllActiveMedicines() {
-        return medicineRepository.findByActiveTrueAndIsDeleteFalseOrderByMedicineNameAsc()
-                .flatMap(this::enrichWithStock)
+        return medicineCustomRepository.getMedicinesWithStock(null, true, 0, 0)
                 .collectList()
                 .map(list -> {
                     ApiGetResponse res = new ApiGetResponse();
@@ -198,7 +193,6 @@ public class MedicineServiceImpl implements MedicineService {
         return medicineRepository.findByUuidAndIsDeleteFalse(id)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.MEDICINE_NOT_FOUND)))
                 .flatMap(medicine -> {
-                    // Check whether this medicine has batches, purchases or issues
                     Mono<Boolean> hasBatches = medicineBatchRepository.existsByMedicineIdAndIsDeleteFalse(id);
                     Mono<Boolean> hasPurchases = purchaseItemRepository.existsByMedicineIdAndIsDeleteFalse(id);
                     Mono<Boolean> hasIssues = issueItemRepository.existsByMedicineIdAndIsDeleteFalse(id);
@@ -207,7 +201,6 @@ public class MedicineServiceImpl implements MedicineService {
                             .flatMap(tuple -> {
                                 boolean hasTransactions = tuple.getT1() || tuple.getT2() || tuple.getT3();
                                 if (hasTransactions) {
-                                    // Soft deactivate instead of permanent deletion
                                     medicine.setActive(false);
                                     medicine.setModifiedAt(LocalDateTime.now());
                                     return medicineRepository.save(medicine)
@@ -218,7 +211,6 @@ public class MedicineServiceImpl implements MedicineService {
                                                 return res;
                                             });
                                 } else {
-                                    // Safe to soft-delete
                                     medicine.setIsDelete(true);
                                     medicine.setActive(false);
                                     medicine.setModifiedAt(LocalDateTime.now());
@@ -233,30 +225,4 @@ public class MedicineServiceImpl implements MedicineService {
                             });
                 });
     }
-
-    private Mono<MedicineResponse> enrichWithStock(MedicineEntity entity) {
-        return medicineBatchRepository.findByMedicineIdAndActiveTrueAndIsDeleteFalseAndAvailableQuantityGreaterThanOrderByExpiryDateAsc(
-                        entity.getUuid(), 0)
-                .filter(b -> b.getExpiryDate() == null || !b.getExpiryDate().isBefore(LocalDate.now()))
-                .map(MedicineBatchEntity::getAvailableQuantity)
-                .reduce(0, Integer::sum)
-                .map(stock -> MedicineResponse.builder()
-                        .uuid(entity.getUuid())
-                        .medicineName(entity.getMedicineName())
-                        .genericName(entity.getGenericName())
-                        .category(entity.getCategory())
-                        .brandName(entity.getBrandName())
-                        .manufacturer(entity.getManufacturer())
-                        .description(entity.getDescription())
-                        .unit(entity.getUnit())
-                        .purchasePrice(entity.getPurchasePrice())
-                        .sellingPrice(entity.getSellingPrice())
-                        .minimumStockLevel(entity.getMinimumStockLevel())
-                        .availableStock(stock)
-                        .active(entity.getActive())
-                        .createdAt(entity.getCreatedAt())
-                        .modifiedAt(entity.getModifiedAt())
-                        .build());
-    }
 }
-
