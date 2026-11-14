@@ -23,6 +23,10 @@ public class TherapyAssignmentResponse {
     private String therapyName;
     private UUID packageId;
     private String packageName;
+    private UUID medicineId;
+    private String medicineName;
+    private Integer medicineQuantity;
+    private BigDecimal medicinePrice;
     private BigDecimal doctorFees;
     private LocalDate assignedDate;
     private java.time.LocalTime assignedTime;

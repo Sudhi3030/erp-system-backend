@@ -12,6 +12,7 @@ public interface TherapyAssignmentMapper {
     @Mapping(target = "patientName", ignore = true)
     @Mapping(target = "therapyName", ignore = true)
     @Mapping(target = "packageName", ignore = true)
+    @Mapping(target = "medicineName", ignore = true)
     TherapyAssignmentResponse toResponse(TherapyAssignmentEntity entity);
 
     @Mapping(target = "uuid", ignore = true)

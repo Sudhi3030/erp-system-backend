@@ -9,6 +9,7 @@ import com.erp.system.payload.response.ApiGetResponse;
 import com.erp.system.payload.response.ApiResponse;
 import com.erp.system.payload.response.MedicineResponse;
 import com.erp.system.persistence.custom.repository.MedicineCustomRepository;
+import com.erp.system.persistence.entity.MedicineBatchEntity;
 import com.erp.system.persistence.entity.MedicineEntity;
 import com.erp.system.persistence.repository.MedicineBatchRepository;
 import com.erp.system.persistence.repository.MedicinePurchaseItemRepository;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -47,6 +49,10 @@ public class MedicineServiceImpl implements MedicineService {
                         return Mono.error(new DuplicateResourceException(MessageKeyConstants.MEDICINE_ALREADY_EXISTS));
                     }
 
+                    Integer initialStock = request.getStock() != null ? request.getStock()
+                            : (request.getAvailableStock() != null ? request.getAvailableStock()
+                            : (request.getInitialStock() != null ? request.getInitialStock() : 0));
+
                     MedicineEntity entity = new MedicineEntity();
                     entity.setMedicineName(name);
                     entity.setGenericName(request.getGenericName() != null ? request.getGenericName().trim() : null);
@@ -58,6 +64,7 @@ public class MedicineServiceImpl implements MedicineService {
                     entity.setPurchasePrice(request.getPurchasePrice() != null ? request.getPurchasePrice() : BigDecimal.ZERO);
                     entity.setSellingPrice(request.getSellingPrice() != null ? request.getSellingPrice() : BigDecimal.ZERO);
                     entity.setMinimumStockLevel(request.getMinimumStockLevel() != null ? request.getMinimumStockLevel() : 10);
+                    entity.setStock(initialStock);
                     entity.setActive(true);
                     entity.setIsDelete(false);
                     entity.setUserId(request.getUserId());
@@ -67,6 +74,33 @@ public class MedicineServiceImpl implements MedicineService {
                     entity.setModifiedAt(LocalDateTime.now());
 
                     return medicineRepository.save(entity)
+                            .flatMap(saved -> {
+                                if (initialStock != null && initialStock > 0 && saved.getUuid() != null) {
+                                    MedicineBatchEntity initialBatch = new MedicineBatchEntity();
+                                    initialBatch.setMedicineId(saved.getUuid());
+                                    initialBatch.setBatchNumber("BATCH-INIT-" + saved.getUuid().toString().substring(0, 8).toUpperCase());
+                                    initialBatch.setExpiryDate(LocalDate.now().plusYears(2));
+                                    initialBatch.setManufacturingDate(LocalDate.now());
+                                    initialBatch.setPurchasePrice(saved.getPurchasePrice() != null ? saved.getPurchasePrice() : BigDecimal.ZERO);
+                                    initialBatch.setSellingPrice(saved.getSellingPrice() != null ? saved.getSellingPrice() : BigDecimal.ZERO);
+                                    initialBatch.setInitialQuantity(initialStock);
+                                    initialBatch.setAvailableQuantity(initialStock);
+                                    initialBatch.setPurchaseReference("INITIAL_CATALOG_STOCK");
+                                    initialBatch.setActive(true);
+                                    initialBatch.setIsDelete(false);
+                                    initialBatch.setUserId(request.getUserId());
+                                    initialBatch.setCreatedBy(request.getUserId());
+                                    initialBatch.setModifiedBy(request.getUserId());
+                                    initialBatch.setCreatedAt(LocalDateTime.now());
+                                    initialBatch.setModifiedAt(LocalDateTime.now());
+
+                                    Mono<MedicineBatchEntity> batchSave = medicineBatchRepository.save(initialBatch);
+                                    if (batchSave != null) {
+                                        return batchSave.thenReturn(saved);
+                                    }
+                                }
+                                return Mono.just(saved);
+                            })
                             .map(saved -> {
                                 ApiResponse res = new ApiResponse();
                                 res.setStatus(true);
@@ -123,6 +157,11 @@ public class MedicineServiceImpl implements MedicineService {
                         if (request.getMinimumStockLevel() != null) {
                             entity.setMinimumStockLevel(request.getMinimumStockLevel());
                         }
+                        Integer updatedStock = request.getStock() != null ? request.getStock()
+                                : (request.getAvailableStock() != null ? request.getAvailableStock() : request.getInitialStock());
+                        if (updatedStock != null) {
+                            entity.setStock(updatedStock);
+                        }
                         if (request.getActive() != null) {
                             entity.setActive(request.getActive());
                         }
@@ -131,6 +170,52 @@ public class MedicineServiceImpl implements MedicineService {
                         entity.setModifiedAt(LocalDateTime.now());
 
                         return medicineRepository.save(entity)
+                                .flatMap(updated -> {
+                                    if (updatedStock != null && updated.getUuid() != null) {
+                                        var batchesFlux = medicineBatchRepository.findByMedicineIdAndIsDeleteFalseOrderByExpiryDateAsc(updated.getUuid());
+                                        if (batchesFlux != null) {
+                                            return batchesFlux.collectList()
+                                                    .flatMap(batches -> {
+                                                        if (batches.isEmpty() && updatedStock > 0) {
+                                                            MedicineBatchEntity initialBatch = new MedicineBatchEntity();
+                                                            initialBatch.setMedicineId(updated.getUuid());
+                                                            initialBatch.setBatchNumber("BATCH-INIT-" + updated.getUuid().toString().substring(0, 8).toUpperCase());
+                                                            initialBatch.setExpiryDate(LocalDate.now().plusYears(2));
+                                                            initialBatch.setManufacturingDate(LocalDate.now());
+                                                            initialBatch.setPurchasePrice(updated.getPurchasePrice() != null ? updated.getPurchasePrice() : BigDecimal.ZERO);
+                                                            initialBatch.setSellingPrice(updated.getSellingPrice() != null ? updated.getSellingPrice() : BigDecimal.ZERO);
+                                                            initialBatch.setInitialQuantity(updatedStock);
+                                                            initialBatch.setAvailableQuantity(updatedStock);
+                                                            initialBatch.setPurchaseReference("CATALOG_STOCK_UPDATE");
+                                                            initialBatch.setActive(true);
+                                                            initialBatch.setIsDelete(false);
+                                                            initialBatch.setUserId(request.getUserId());
+                                                            initialBatch.setCreatedBy(request.getUserId());
+                                                            initialBatch.setModifiedBy(request.getUserId());
+                                                            initialBatch.setCreatedAt(LocalDateTime.now());
+                                                            initialBatch.setModifiedAt(LocalDateTime.now());
+                                                            Mono<MedicineBatchEntity> saveBatch = medicineBatchRepository.save(initialBatch);
+                                                            return saveBatch != null ? saveBatch.thenReturn(updated) : Mono.just(updated);
+                                                        } else if (!batches.isEmpty()) {
+                                                            int currentTotal = batches.stream()
+                                                                    .mapToInt(b -> b.getAvailableQuantity() != null ? b.getAvailableQuantity() : 0)
+                                                                    .sum();
+                                                            int diff = updatedStock - currentTotal;
+                                                            if (diff != 0) {
+                                                                MedicineBatchEntity targetBatch = batches.get(batches.size() - 1);
+                                                                int newBatchQty = Math.max(0, (targetBatch.getAvailableQuantity() != null ? targetBatch.getAvailableQuantity() : 0) + diff);
+                                                                targetBatch.setAvailableQuantity(newBatchQty);
+                                                                targetBatch.setModifiedAt(LocalDateTime.now());
+                                                                Mono<MedicineBatchEntity> saveBatch = medicineBatchRepository.save(targetBatch);
+                                                                return saveBatch != null ? saveBatch.thenReturn(updated) : Mono.just(updated);
+                                                            }
+                                                        }
+                                                        return Mono.just(updated);
+                                                    });
+                                        }
+                                    }
+                                    return Mono.just(updated);
+                                })
                                 .map(updated -> {
                                     ApiResponse res = new ApiResponse();
                                     res.setStatus(true);

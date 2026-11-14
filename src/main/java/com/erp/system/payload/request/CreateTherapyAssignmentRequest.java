@@ -30,6 +30,20 @@ public class CreateTherapyAssignmentRequest {
 
     private List<TherapyAssignmentItemRequest> items;
 
+    private List<TherapyAssignmentMedicineRequest> medicines;
+
+    private List<TherapyAssignmentMedicineRequest> medicineItems;
+
+    private UUID medicineId;
+
+    private List<UUID> medicineIds;
+
+    private Integer medicineQuantity;
+
+    private BigDecimal medicinePrice;
+
+    private BigDecimal medicineFees;
+
     private UUID packageId;
 
     private BigDecimal doctorFees;

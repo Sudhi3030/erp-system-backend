@@ -15,4 +15,7 @@ public class TherapyAssignmentItemRequest {
     private UUID therapyId;
     private Integer sessions;
     private BigDecimal price;
+    private UUID medicineId;
+    private Integer quantity;
+    private BigDecimal medicinePrice;
 }

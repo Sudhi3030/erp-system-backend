@@ -30,13 +30,14 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
            .append("    m.category, m.brand_name AS brandName, m.manufacturer, m.description, ")
            .append("    m.unit, m.purchase_price AS purchasePrice, m.selling_price AS sellingPrice, ")
            .append("    m.minimum_stock_level AS minimumStockLevel, ")
-           .append("    COALESCE(b_agg.avail_stock, 0) AS availableStock, ")
+           .append("    CASE WHEN b_agg.medicine_id IS NOT NULL THEN COALESCE(b_agg.avail_stock, 0) ELSE COALESCE(m.stock, 0) END AS stock, ")
+           .append("    CASE WHEN b_agg.medicine_id IS NOT NULL THEN COALESCE(b_agg.avail_stock, 0) ELSE COALESCE(m.stock, 0) END AS availableStock, ")
            .append("    m.active, m.created_at AS createdAt, m.modified_at AS modifiedAt ")
            .append("FROM medicine m ")
            .append("LEFT JOIN ( ")
            .append("    SELECT medicine_id, SUM(available_quantity) AS avail_stock ")
            .append("    FROM medicine_batch ")
-           .append("    WHERE is_delete = false AND active = true AND available_quantity > 0 AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE) ")
+           .append("    WHERE is_delete = false AND active = true AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE) ")
            .append("    GROUP BY medicine_id ")
            .append(") b_agg ON m.uuid = b_agg.medicine_id ")
            .append("WHERE m.is_delete = false ");
@@ -71,13 +72,14 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
                 "    m.category, m.brand_name AS brandName, m.manufacturer, m.description, " +
                 "    m.unit, m.purchase_price AS purchasePrice, m.selling_price AS sellingPrice, " +
                 "    m.minimum_stock_level AS minimumStockLevel, " +
-                "    COALESCE(b_agg.avail_stock, 0) AS availableStock, " +
+                "    CASE WHEN b_agg.medicine_id IS NOT NULL THEN COALESCE(b_agg.avail_stock, 0) ELSE COALESCE(m.stock, 0) END AS stock, " +
+                "    CASE WHEN b_agg.medicine_id IS NOT NULL THEN COALESCE(b_agg.avail_stock, 0) ELSE COALESCE(m.stock, 0) END AS availableStock, " +
                 "    m.active, m.created_at AS createdAt, m.modified_at AS modifiedAt " +
                 "FROM medicine m " +
                 "LEFT JOIN ( " +
                 "    SELECT medicine_id, SUM(available_quantity) AS avail_stock " +
                 "    FROM medicine_batch " +
-                "    WHERE is_delete = false AND active = true AND available_quantity > 0 AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE) " +
+                "    WHERE is_delete = false AND active = true AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE) " +
                 "    GROUP BY medicine_id " +
                 ") b_agg ON m.uuid = b_agg.medicine_id " +
                 "WHERE m.uuid = '" + id + "' AND m.is_delete = false";
@@ -89,6 +91,7 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
 
     @Override
     public Flux<MedicineStockSummaryResponse> getStockSummaries(String search, String status, int limit, long offset) {
+        String effStock = "(CASE WHEN b_agg.medicine_id IS NOT NULL THEN COALESCE(b_agg.total_avail, 0) ELSE COALESCE(m.stock, 0) END)";
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT ")
            .append("    m.uuid AS medicineId, ")
@@ -97,22 +100,23 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
            .append("    m.category AS category, ")
            .append("    m.unit AS unit, ")
            .append("    m.selling_price AS sellingPrice, ")
-           .append("    COALESCE(b_agg.total_avail, 0) AS availableStock, ")
+           .append("    ").append(effStock).append(" AS stock, ")
+           .append("    ").append(effStock).append(" AS availableStock, ")
            .append("    m.minimum_stock_level AS minimumStockLevel, ")
            .append("    COALESCE(b_agg.batch_count, 0) AS activeBatchesCount, ")
            .append("    CASE ")
-           .append("        WHEN COALESCE(b_agg.total_avail, 0) = 0 THEN 'OUT_OF_STOCK' ")
-           .append("        WHEN COALESCE(b_agg.total_avail, 0) <= m.minimum_stock_level THEN 'LOW_STOCK' ")
+           .append("        WHEN ").append(effStock).append(" = 0 THEN 'OUT_OF_STOCK' ")
+           .append("        WHEN ").append(effStock).append(" <= m.minimum_stock_level THEN 'LOW_STOCK' ")
            .append("        ELSE 'IN_STOCK' ")
            .append("    END AS stockStatus ")
            .append("FROM medicine m ")
            .append("LEFT JOIN ( ")
            .append("    SELECT ")
            .append("        medicine_id, ")
-           .append("        COUNT(uuid) AS batch_count, ")
+           .append("        COUNT(uuid) FILTER (WHERE available_quantity > 0) AS batch_count, ")
            .append("        SUM(available_quantity) AS total_avail ")
            .append("    FROM medicine_batch ")
-           .append("    WHERE is_delete = false AND active = true AND available_quantity > 0 AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE) ")
+           .append("    WHERE is_delete = false AND active = true AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE) ")
            .append("    GROUP BY medicine_id ")
            .append(") b_agg ON m.uuid = b_agg.medicine_id ")
            .append("WHERE m.is_delete = false AND m.active = true ");
@@ -125,11 +129,11 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
         }
 
         if ("OUT_OF_STOCK".equalsIgnoreCase(status)) {
-            sql.append("AND COALESCE(b_agg.total_avail, 0) = 0 ");
+            sql.append("AND ").append(effStock).append(" = 0 ");
         } else if ("LOW_STOCK".equalsIgnoreCase(status)) {
-            sql.append("AND COALESCE(b_agg.total_avail, 0) > 0 AND COALESCE(b_agg.total_avail, 0) <= m.minimum_stock_level ");
+            sql.append("AND ").append(effStock).append(" > 0 AND ").append(effStock).append(" <= m.minimum_stock_level ");
         } else if ("IN_STOCK".equalsIgnoreCase(status)) {
-            sql.append("AND COALESCE(b_agg.total_avail, 0) > m.minimum_stock_level ");
+            sql.append("AND ").append(effStock).append(" > m.minimum_stock_level ");
         }
 
         sql.append("ORDER BY availableStock ASC, m.medicine_name ASC ")
@@ -142,13 +146,14 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
 
     @Override
     public Mono<Long> countStockSummaries(String search, String status) {
+        String effStock = "(CASE WHEN b_agg.medicine_id IS NOT NULL THEN COALESCE(b_agg.total_avail, 0) ELSE COALESCE(m.stock, 0) END)";
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT COUNT(*) AS total ")
            .append("FROM medicine m ")
            .append("LEFT JOIN ( ")
            .append("    SELECT medicine_id, SUM(available_quantity) AS total_avail ")
            .append("    FROM medicine_batch ")
-           .append("    WHERE is_delete = false AND active = true AND available_quantity > 0 AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE) ")
+           .append("    WHERE is_delete = false AND active = true AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE) ")
            .append("    GROUP BY medicine_id ")
            .append(") b_agg ON m.uuid = b_agg.medicine_id ")
            .append("WHERE m.is_delete = false AND m.active = true ");
@@ -161,11 +166,11 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
         }
 
         if ("OUT_OF_STOCK".equalsIgnoreCase(status)) {
-            sql.append("AND COALESCE(b_agg.total_avail, 0) = 0 ");
+            sql.append("AND ").append(effStock).append(" = 0 ");
         } else if ("LOW_STOCK".equalsIgnoreCase(status)) {
-            sql.append("AND COALESCE(b_agg.total_avail, 0) > 0 AND COALESCE(b_agg.total_avail, 0) <= m.minimum_stock_level ");
+            sql.append("AND ").append(effStock).append(" > 0 AND ").append(effStock).append(" <= m.minimum_stock_level ");
         } else if ("IN_STOCK".equalsIgnoreCase(status)) {
-            sql.append("AND COALESCE(b_agg.total_avail, 0) > m.minimum_stock_level ");
+            sql.append("AND ").append(effStock).append(" > m.minimum_stock_level ");
         }
 
         return databaseClient.sql(sql.toString())
@@ -209,9 +214,9 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
         String sql = "SELECT " +
                 "    COUNT(DISTINCT m.uuid) AS totalMedicinesCount, " +
                 "    COUNT(b.uuid) AS totalActiveBatchesCount, " +
-                "    COALESCE(SUM(b.available_quantity), 0) AS totalQuantityInStock, " +
-                "    COALESCE(SUM(b.available_quantity * b.purchase_price), 0.00) AS totalValuationAtCost, " +
-                "    COALESCE(SUM(b.available_quantity * b.selling_price), 0.00) AS totalValuationAtSellingPrice " +
+                "    COALESCE(SUM(CASE WHEN b.uuid IS NOT NULL THEN b.available_quantity ELSE COALESCE(m.stock, 0) END), 0) AS totalQuantityInStock, " +
+                "    COALESCE(SUM(CASE WHEN b.uuid IS NOT NULL THEN b.available_quantity * b.purchase_price ELSE COALESCE(m.stock, 0) * COALESCE(m.purchase_price, 0.00) END), 0.00) AS totalValuationAtCost, " +
+                "    COALESCE(SUM(CASE WHEN b.uuid IS NOT NULL THEN b.available_quantity * b.selling_price ELSE COALESCE(m.stock, 0) * COALESCE(m.selling_price, 0.00) END), 0.00) AS totalValuationAtSellingPrice " +
                 "FROM medicine m " +
                 "LEFT JOIN medicine_batch b ON m.uuid = b.medicine_id AND b.is_delete = false AND b.active = true AND b.available_quantity > 0 " +
                 "WHERE m.is_delete = false AND m.active = true";

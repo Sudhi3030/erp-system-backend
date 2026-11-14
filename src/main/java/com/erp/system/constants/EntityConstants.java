@@ -82,6 +82,10 @@ public class EntityConstants {
     public static final String ASSIGNMENT_TYPE = "assignmentType";
     public static final String THERAPY_ID = "therapyId";
     public static final String PACKAGE_ID = "packageId";
+    public static final String MEDICINE_ID = "medicineId";
+    public static final String MEDICINE_NAME = "medicineName";
+    public static final String MEDICINE_QUANTITY = "medicineQuantity";
+    public static final String MEDICINE_PRICE = "medicinePrice";
     public static final String DOCTOR_FEES = "doctorFees";
     public static final String ASSIGNED_DATE = "assignedDate";
     public static final String ASSIGNED_TIME = "assignedTime";

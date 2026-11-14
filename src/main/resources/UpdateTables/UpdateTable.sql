@@ -51,6 +51,9 @@ ALTER TABLE package_therapy ADD COLUMN IF NOT EXISTS user_id UUID;
 ALTER TABLE therapy_assignment ADD COLUMN IF NOT EXISTS user_id UUID;
 ALTER TABLE therapy_assignment ADD COLUMN IF NOT EXISTS assigned_time TIME DEFAULT CURRENT_TIME;
 ALTER TABLE therapy_assignment ADD COLUMN IF NOT EXISTS doctor_fees NUMERIC(10,2) DEFAULT 0.00;
+ALTER TABLE therapy_assignment ADD COLUMN IF NOT EXISTS medicine_id UUID;
+ALTER TABLE therapy_assignment ADD COLUMN IF NOT EXISTS medicine_quantity INTEGER DEFAULT 0;
+ALTER TABLE therapy_assignment ADD COLUMN IF NOT EXISTS medicine_price NUMERIC(10,2) DEFAULT 0.00;
 ALTER TABLE therapy_session ADD COLUMN IF NOT EXISTS user_id UUID;
 ALTER TABLE therapy_session ADD COLUMN IF NOT EXISTS session_time TIME DEFAULT CURRENT_TIME;
 
@@ -171,6 +174,7 @@ CREATE TABLE IF NOT EXISTS medicine (
     purchase_price DECIMAL(12, 2) DEFAULT 0.00,
     selling_price DECIMAL(12, 2) DEFAULT 0.00,
     minimum_stock_level INTEGER DEFAULT 10,
+    stock INTEGER DEFAULT 0,
     active BOOLEAN DEFAULT TRUE,
     is_delete BOOLEAN DEFAULT FALSE,
     created_by UUID,
@@ -300,7 +304,7 @@ CREATE TABLE IF NOT EXISTS patient_medicine_issue_item (
     uuid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     issue_id UUID NOT NULL REFERENCES patient_medicine_issue(uuid),
     medicine_id UUID NOT NULL REFERENCES medicine(uuid),
-    batch_id UUID NOT NULL REFERENCES medicine_batch(uuid),
+    batch_id UUID REFERENCES medicine_batch(uuid),
     quantity INTEGER NOT NULL,
     unit_price DECIMAL(12, 2) NOT NULL,
     cost_price DECIMAL(12, 2) NOT NULL,
@@ -313,6 +317,9 @@ CREATE TABLE IF NOT EXISTS patient_medicine_issue_item (
     modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     user_id UUID
 );
+
+ALTER TABLE medicine ADD COLUMN IF NOT EXISTS stock INTEGER DEFAULT 0;
+ALTER TABLE patient_medicine_issue_item ALTER COLUMN batch_id DROP NOT NULL;
 
 
 

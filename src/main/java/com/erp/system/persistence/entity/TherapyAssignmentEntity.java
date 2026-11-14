@@ -27,6 +27,12 @@ public class TherapyAssignmentEntity extends BasicEntity {
 
     private UUID packageId;
 
+    private UUID medicineId;
+
+    private Integer medicineQuantity;
+
+    private BigDecimal medicinePrice;
+
     private BigDecimal doctorFees;
 
     private LocalDate assignedDate;

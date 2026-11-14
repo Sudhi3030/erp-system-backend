@@ -38,5 +38,7 @@ public class MedicineEntity extends BasicEntity {
     private BigDecimal sellingPrice;
 
     private Integer minimumStockLevel;
+
+    private Integer stock;
 }
 

@@ -152,6 +152,35 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
                     .filter(b -> b.getExpiryDate() == null || !b.getExpiryDate().isBefore(issueDate))
                     .collectList()
                     .flatMap(batches -> {
+                        if (batches.isEmpty()) {
+                            Mono<MedicineEntity> medMono = medicineRepository.findByUuidAndIsDeleteFalse(itemReq.getMedicineId());
+                            if (medMono != null) {
+                                return medMono.flatMap(med -> {
+                                    int medStock = med.getStock() != null ? med.getStock() : 0;
+                                    if (medStock >= itemReq.getQuantity()) {
+                                        MedicineBatchEntity autoBatch = new MedicineBatchEntity();
+                                        autoBatch.setMedicineId(med.getUuid());
+                                        autoBatch.setBatchNumber("BATCH-AUTO-" + med.getUuid().toString().substring(0, 8).toUpperCase());
+                                        autoBatch.setExpiryDate(LocalDate.now().plusYears(2));
+                                        autoBatch.setManufacturingDate(LocalDate.now());
+                                        autoBatch.setPurchasePrice(med.getPurchasePrice() != null ? med.getPurchasePrice() : BigDecimal.ZERO);
+                                        autoBatch.setSellingPrice(med.getSellingPrice() != null ? med.getSellingPrice() : BigDecimal.ZERO);
+                                        autoBatch.setInitialQuantity(medStock);
+                                        autoBatch.setAvailableQuantity(medStock);
+                                        autoBatch.setPurchaseReference("AUTO_BATCH_FROM_STOCK");
+                                        autoBatch.setActive(true);
+                                        autoBatch.setIsDelete(false);
+                                        autoBatch.setCreatedAt(LocalDateTime.now());
+                                        autoBatch.setModifiedAt(LocalDateTime.now());
+                                        return batchRepository.save(autoBatch).map(List::of);
+                                    }
+                                    return Mono.just(batches);
+                                }).defaultIfEmpty(batches);
+                            }
+                        }
+                        return Mono.just(batches);
+                    })
+                    .flatMap(batches -> {
                         int remainingToFulfill = itemReq.getQuantity();
                         int totalAvail = batches.stream().mapToInt(MedicineBatchEntity::getAvailableQuantity).sum();
 
@@ -229,7 +258,12 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
                                         movement.setCreatedAt(LocalDateTime.now());
                                         movement.setModifiedAt(LocalDateTime.now());
 
-                                        return movementRepository.save(movement);
+                                        Mono<MedicineStockMovementEntity> saveMove = movementRepository.save(movement);
+                                        Mono<Integer> deductMed = medicineRepository.deductMedicineStock(alloc.medicineId, alloc.quantity);
+                                        if (deductMed != null) {
+                                            return saveMove.then(deductMed);
+                                        }
+                                        return saveMove;
                                     }));
                 })
                 .then();

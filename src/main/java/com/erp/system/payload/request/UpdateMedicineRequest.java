@@ -37,6 +37,12 @@ public class UpdateMedicineRequest {
 
     private Integer minimumStockLevel;
 
+    private Integer stock;
+
+    private Integer availableStock;
+
+    private Integer initialStock;
+
     private Boolean active;
 
     private UUID userId;

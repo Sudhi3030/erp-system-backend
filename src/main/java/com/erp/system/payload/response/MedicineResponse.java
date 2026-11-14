@@ -25,6 +25,7 @@ public class MedicineResponse {
     private BigDecimal purchasePrice;
     private BigDecimal sellingPrice;
     private Integer minimumStockLevel;
+    private Integer stock;
     private Integer availableStock;
     private Boolean active;
     private LocalDateTime createdAt;

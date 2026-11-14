@@ -6,6 +6,7 @@ import com.erp.system.payload.response.TherapyAssignmentResponse;
 import com.erp.system.persistence.custom.builder.*;
 import com.erp.system.persistence.custom.constants.JoinType;
 import com.erp.system.persistence.custom.constants.LikeOperator;
+import com.erp.system.persistence.entity.MedicineEntity;
 import com.erp.system.persistence.entity.PackageEntity;
 import com.erp.system.persistence.entity.PatientEntity;
 import com.erp.system.persistence.entity.TherapyAssignmentEntity;
@@ -44,6 +45,7 @@ public class TherapyAssignmentCustomRepository {
         Root<PatientEntity> patientEntityRoot = cb.join(PatientEntity.class, therapyAssignmentRoot.get(EntityConstants.PATIENT_ID), EntityConstants.UUID, JoinType.LEFT_OUTER_JOIN);
         Root<TherapyEntity> therapyEntityRoot = cb.join(TherapyEntity.class, therapyAssignmentRoot.get(EntityConstants.THERAPY_ID), EntityConstants.UUID, JoinType.LEFT_OUTER_JOIN);
         Root<PackageEntity> packageEntityRoot = cb.join(PackageEntity.class, therapyAssignmentRoot.get(EntityConstants.PACKAGE_ID), EntityConstants.UUID, JoinType.LEFT_OUTER_JOIN);
+        Root<MedicineEntity> medicineEntityRoot = cb.join(MedicineEntity.class, therapyAssignmentRoot.get(EntityConstants.MEDICINE_ID), EntityConstants.UUID, JoinType.LEFT_OUTER_JOIN);
 
         List<Predicate> predicates = new ArrayList<>();
         predicates.add(cb.equals(therapyAssignmentRoot.get(EntityConstants.IS_DELETE), false));
@@ -64,6 +66,7 @@ public class TherapyAssignmentCustomRepository {
                             cb.like(cb.lower(patientEntityRoot.get(EntityConstants.NAME)), searchTerm, LikeOperator.ALL),
                             cb.like(cb.lower(therapyEntityRoot.get(EntityConstants.NAME)), searchTerm, LikeOperator.ALL),
                             cb.like(cb.lower(packageEntityRoot.get(EntityConstants.PACKAGE_NAME)), searchTerm, LikeOperator.ALL),
+                            cb.like(cb.lower(medicineEntityRoot.get(EntityConstants.MEDICINE_NAME)), searchTerm, LikeOperator.ALL),
                             cb.like(cb.lower(therapyAssignmentRoot.get(EntityConstants.ASSIGNMENT_TYPE)), searchTerm, LikeOperator.ALL),
                             cb.like(cb.lower(therapyAssignmentRoot.get(EntityConstants.STATUS)), searchTerm, LikeOperator.ALL)
                     )
@@ -83,6 +86,10 @@ public class TherapyAssignmentCustomRepository {
                         therapyEntityRoot.get(EntityConstants.NAME, "therapyName"),
                         therapyAssignmentRoot.get(EntityConstants.PACKAGE_ID, "packageId"),
                         packageEntityRoot.get(EntityConstants.PACKAGE_NAME, "packageName"),
+                        therapyAssignmentRoot.get(EntityConstants.MEDICINE_ID, "medicineId"),
+                        medicineEntityRoot.get(EntityConstants.MEDICINE_NAME, "medicineName"),
+                        therapyAssignmentRoot.get(EntityConstants.MEDICINE_QUANTITY, "medicineQuantity"),
+                        therapyAssignmentRoot.get(EntityConstants.MEDICINE_PRICE, "medicinePrice"),
                         therapyAssignmentRoot.get(EntityConstants.DOCTOR_FEES, "doctorFees"),
                         therapyAssignmentRoot.get(EntityConstants.ASSIGNED_DATE, "assignedDate"),
                         therapyAssignmentRoot.get(EntityConstants.ASSIGNED_TIME, "assignedTime"),

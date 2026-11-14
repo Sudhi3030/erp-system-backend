@@ -25,7 +25,7 @@ public class MedicineController {
     private final MedicineService medicineService;
     private final MessageSource messageSource;
 
-    @PostMapping
+    @PostMapping({"", "/create"})
     public Mono<ResponseEntity<ApiResponse>> createMedicine(
             @RequestHeader(value = "userId", required = false) UUID headerUserId,
             @Valid @RequestBody CreateMedicineRequest request) {
@@ -70,7 +70,7 @@ public class MedicineController {
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }
 
-    @GetMapping
+    @GetMapping({"", "/all"})
     public Mono<ResponseEntity<ApiGetResponse>> getAllMedicines(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Boolean active,

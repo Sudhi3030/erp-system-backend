@@ -182,6 +182,8 @@ public class MedicinePurchaseServiceImpl implements MedicinePurchaseService {
                             if (item.getSellingPrice() != null && item.getSellingPrice().compareTo(BigDecimal.ZERO) > 0) {
                                 med.setSellingPrice(item.getSellingPrice());
                             }
+                            int currentStock = med.getStock() != null ? med.getStock() : 0;
+                            med.setStock(currentStock + item.getQuantity());
                             med.setModifiedAt(LocalDateTime.now());
                             return medicineRepository.save(med);
                         }))

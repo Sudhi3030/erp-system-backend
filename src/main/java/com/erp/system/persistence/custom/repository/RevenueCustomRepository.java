@@ -113,7 +113,7 @@ public class RevenueCustomRepository {
                 "        COALESCE(SUM(i.amount_paid), 0.00) AS invRevenue " +
                 "    FROM invoices i " +
                 "    JOIN patient p ON i.patient_id = p.uuid " +
-                "    JOIN doctor d_inv ON (p.assigned_doctor = d_inv.uuid OR p.assigned_doctor = d_inv.user_id) " +
+                "    JOIN doctor d_inv ON (p.assigned_doctor = d_inv.uuid OR p.assigned_doctor = d_inv.user_id OR (p.assigned_doctor IS NULL AND (i.user_id = d_inv.uuid OR i.user_id = d_inv.user_id))) " +
                 "    WHERE i.is_delete = false AND (LOWER(i.status) = 'paid' OR i.amount_paid > 0)%s " +
                 "    GROUP BY d_inv.uuid " +
                 ") inv_stats ON d.uuid = inv_stats.doctor_id " +
@@ -212,7 +212,7 @@ public class RevenueCustomRepository {
                 "        COALESCE(SUM(i.amount_paid), 0.00) AS invRevenue " +
                 "    FROM invoices i " +
                 "    JOIN patient p ON i.patient_id = p.uuid " +
-                "    JOIN doctor d_inv ON (p.assigned_doctor = d_inv.uuid OR p.assigned_doctor = d_inv.user_id) " +
+                "    JOIN doctor d_inv ON (p.assigned_doctor = d_inv.uuid OR p.assigned_doctor = d_inv.user_id OR (p.assigned_doctor IS NULL AND (i.user_id = d_inv.uuid OR i.user_id = d_inv.user_id))) " +
                 "    WHERE i.is_delete = false AND (LOWER(i.status) = 'paid' OR i.amount_paid > 0)%s " +
                 "    GROUP BY d_inv.uuid " +
                 ") inv_stats ON d.uuid = inv_stats.doctor_id " +

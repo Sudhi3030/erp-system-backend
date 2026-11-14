@@ -1,6 +1,7 @@
 package com.erp.system.persistence.repository;
 
 import com.erp.system.persistence.entity.MedicineEntity;
+import org.springframework.data.r2dbc.repository.Modifying;
 import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.r2dbc.repository.R2dbcRepository;
 import org.springframework.stereotype.Repository;
@@ -19,6 +20,16 @@ public interface MedicineRepository extends R2dbcRepository<MedicineEntity, UUID
     Mono<Boolean> existsByMedicineNameIgnoreCaseAndUuidNotAndIsDeleteFalse(String medicineName, UUID excludeUuid);
 
     Flux<MedicineEntity> findByActiveTrueAndIsDeleteFalseOrderByMedicineNameAsc();
+
+    @Modifying
+    @Query("UPDATE medicine SET stock = GREATEST(COALESCE(stock, 0) - :qty, 0), modified_at = CURRENT_TIMESTAMP " +
+           "WHERE uuid = :medicineId AND is_delete = false")
+    Mono<Integer> deductMedicineStock(UUID medicineId, int qty);
+
+    @Modifying
+    @Query("UPDATE medicine SET stock = COALESCE(stock, 0) + :qty, modified_at = CURRENT_TIMESTAMP " +
+           "WHERE uuid = :medicineId AND is_delete = false")
+    Mono<Integer> addMedicineStock(UUID medicineId, int qty);
 
     @Query("SELECT * FROM medicine WHERE (:search IS NULL OR :search = '' " +
            "OR LOWER(medicine_name) LIKE LOWER(:search) " +
