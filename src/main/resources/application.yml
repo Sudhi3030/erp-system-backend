@@ -10,12 +10,6 @@ spring:
     url: ${SPRING_R2DBC_URL:r2dbc:postgresql://localhost:5432/erp-system}
     username: ${SPRING_R2DBC_USERNAME:postgres}
     password: ${SPRING_R2DBC_PASSWORD:postgres}
-    pool:
-      enabled: true
-      initial-size: 10
-      max-size: 30
-      max-idle-time: 15m
-      max-acquire-time: 5000ms
 
   sql:
     init:
