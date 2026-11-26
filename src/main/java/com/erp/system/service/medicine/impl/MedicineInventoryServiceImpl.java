@@ -28,6 +28,7 @@ public class MedicineInventoryServiceImpl implements MedicineInventoryService {
     private final MedicineCustomRepository medicineCustomRepository;
     private final MedicineBatchRepository medicineBatchRepository;
     private final MedicineStockMovementRepository movementRepository;
+    private final com.erp.system.persistence.repository.MedicineRepository medicineRepository;
 
     @Override
     public Mono<ApiGetResponse> getStockSummaries(String search, String status, int page, int size) {
@@ -149,7 +150,12 @@ public class MedicineInventoryServiceImpl implements MedicineInventoryService {
                         movement.setCreatedAt(LocalDateTime.now());
                         movement.setModifiedAt(LocalDateTime.now());
 
-                        return movementRepository.save(movement)
+                        Mono<Integer> medSyncMono = adjustment >= 0
+                                ? medicineRepository.addMedicineStock(batch.getMedicineId(), adjustment)
+                                : medicineRepository.deductMedicineStock(batch.getMedicineId(), Math.abs(adjustment));
+                        Mono<Void> syncDone = medSyncMono != null ? medSyncMono.then() : Mono.empty();
+
+                        return syncDone.then(movementRepository.save(movement))
                                 .map(saved -> {
                                     ApiResponse res = new ApiResponse();
                                     res.setStatus(true);

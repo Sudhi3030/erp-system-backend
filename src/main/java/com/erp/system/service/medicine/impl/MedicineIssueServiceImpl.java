@@ -156,7 +156,8 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
                             Mono<MedicineEntity> medMono = medicineRepository.findByUuidAndIsDeleteFalse(itemReq.getMedicineId());
                             if (medMono != null) {
                                 return medMono.flatMap(med -> {
-                                    int medStock = med.getStock() != null ? med.getStock() : 0;
+                                    int medStock = med.getTotalStock() != null && med.getTotalStock() > 0 ? med.getTotalStock()
+                                            : (med.getStock() != null ? med.getStock() : 0);
                                     if (medStock >= itemReq.getQuantity()) {
                                         MedicineBatchEntity autoBatch = new MedicineBatchEntity();
                                         autoBatch.setMedicineId(med.getUuid());

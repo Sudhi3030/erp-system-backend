@@ -49,9 +49,11 @@ public class MedicineServiceImpl implements MedicineService {
                         return Mono.error(new DuplicateResourceException(MessageKeyConstants.MEDICINE_ALREADY_EXISTS));
                     }
 
-                    Integer initialStock = request.getStock() != null ? request.getStock()
+                    Integer initialStock = request.getTotalStock() != null ? request.getTotalStock()
+                            : (request.getTotalStocks() != null ? request.getTotalStocks()
+                            : (request.getStock() != null ? request.getStock()
                             : (request.getAvailableStock() != null ? request.getAvailableStock()
-                            : (request.getInitialStock() != null ? request.getInitialStock() : 0));
+                            : (request.getInitialStock() != null ? request.getInitialStock() : 0))));
 
                     MedicineEntity entity = new MedicineEntity();
                     entity.setMedicineName(name);
@@ -65,6 +67,7 @@ public class MedicineServiceImpl implements MedicineService {
                     entity.setSellingPrice(request.getSellingPrice() != null ? request.getSellingPrice() : BigDecimal.ZERO);
                     entity.setMinimumStockLevel(request.getMinimumStockLevel() != null ? request.getMinimumStockLevel() : 10);
                     entity.setStock(initialStock);
+                    entity.setTotalStock(initialStock);
                     entity.setActive(true);
                     entity.setIsDelete(false);
                     entity.setUserId(request.getUserId());
@@ -157,10 +160,13 @@ public class MedicineServiceImpl implements MedicineService {
                         if (request.getMinimumStockLevel() != null) {
                             entity.setMinimumStockLevel(request.getMinimumStockLevel());
                         }
-                        Integer updatedStock = request.getStock() != null ? request.getStock()
-                                : (request.getAvailableStock() != null ? request.getAvailableStock() : request.getInitialStock());
+                        Integer updatedStock = request.getTotalStock() != null ? request.getTotalStock()
+                                : (request.getTotalStocks() != null ? request.getTotalStocks()
+                                : (request.getStock() != null ? request.getStock()
+                                : (request.getAvailableStock() != null ? request.getAvailableStock() : request.getInitialStock())));
                         if (updatedStock != null) {
                             entity.setStock(updatedStock);
+                            entity.setTotalStock(updatedStock);
                         }
                         if (request.getActive() != null) {
                             entity.setActive(request.getActive());

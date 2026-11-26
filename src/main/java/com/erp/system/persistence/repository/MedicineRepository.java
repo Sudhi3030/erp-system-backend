@@ -22,12 +22,14 @@ public interface MedicineRepository extends R2dbcRepository<MedicineEntity, UUID
     Flux<MedicineEntity> findByActiveTrueAndIsDeleteFalseOrderByMedicineNameAsc();
 
     @Modifying
-    @Query("UPDATE medicine SET stock = GREATEST(COALESCE(stock, 0) - :qty, 0), modified_at = CURRENT_TIMESTAMP " +
+    @Query("UPDATE medicine SET stock = GREATEST(COALESCE(stock, total_stock, 0) - :qty, 0), " +
+           "total_stock = GREATEST(COALESCE(total_stock, stock, 0) - :qty, 0), modified_at = CURRENT_TIMESTAMP " +
            "WHERE uuid = :medicineId AND is_delete = false")
     Mono<Integer> deductMedicineStock(UUID medicineId, int qty);
 
     @Modifying
-    @Query("UPDATE medicine SET stock = COALESCE(stock, 0) + :qty, modified_at = CURRENT_TIMESTAMP " +
+    @Query("UPDATE medicine SET stock = COALESCE(stock, total_stock, 0) + :qty, " +
+           "total_stock = COALESCE(total_stock, stock, 0) + :qty, modified_at = CURRENT_TIMESTAMP " +
            "WHERE uuid = :medicineId AND is_delete = false")
     Mono<Integer> addMedicineStock(UUID medicineId, int qty);
 

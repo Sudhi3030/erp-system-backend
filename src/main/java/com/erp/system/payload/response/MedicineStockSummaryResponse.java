@@ -20,6 +20,8 @@ public class MedicineStockSummaryResponse {
     private String unit;
     private BigDecimal sellingPrice;
     private Integer stock;
+    private Integer totalStock;
+    private Integer totalStocks;
     private Integer availableStock;
     private Integer minimumStockLevel;
     private Integer activeBatchesCount;

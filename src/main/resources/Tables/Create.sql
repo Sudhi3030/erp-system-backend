@@ -525,6 +525,7 @@ CREATE TABLE IF NOT EXISTS medicine (
     selling_price DECIMAL(12, 2) DEFAULT 0.00,
     minimum_stock_level INTEGER DEFAULT 10,
     stock INTEGER DEFAULT 0,
+    total_stock INTEGER DEFAULT 0,
     active BOOLEAN DEFAULT TRUE,
     is_delete BOOLEAN DEFAULT FALSE,
     created_by UUID,

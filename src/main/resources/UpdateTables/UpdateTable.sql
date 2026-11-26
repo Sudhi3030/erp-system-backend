@@ -175,6 +175,7 @@ CREATE TABLE IF NOT EXISTS medicine (
     selling_price DECIMAL(12, 2) DEFAULT 0.00,
     minimum_stock_level INTEGER DEFAULT 10,
     stock INTEGER DEFAULT 0,
+    total_stock INTEGER DEFAULT 0,
     active BOOLEAN DEFAULT TRUE,
     is_delete BOOLEAN DEFAULT FALSE,
     created_by UUID,
@@ -319,6 +320,9 @@ CREATE TABLE IF NOT EXISTS patient_medicine_issue_item (
 );
 
 ALTER TABLE medicine ADD COLUMN IF NOT EXISTS stock INTEGER DEFAULT 0;
+ALTER TABLE medicine ADD COLUMN IF NOT EXISTS total_stock INTEGER DEFAULT 0;
+UPDATE medicine SET total_stock = COALESCE(stock, 0) WHERE total_stock = 0 AND COALESCE(stock, 0) > 0;
+UPDATE medicine SET stock = COALESCE(total_stock, 0) WHERE stock = 0 AND COALESCE(total_stock, 0) > 0;
 ALTER TABLE patient_medicine_issue_item ALTER COLUMN batch_id DROP NOT NULL;
 
 

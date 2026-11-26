@@ -39,6 +39,10 @@ public class UpdateMedicineRequest {
 
     private Integer stock;
 
+    private Integer totalStock;
+
+    private Integer totalStocks;
+
     private Integer availableStock;
 
     private Integer initialStock;
