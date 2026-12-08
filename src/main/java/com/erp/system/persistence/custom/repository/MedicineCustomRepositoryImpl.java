@@ -32,6 +32,7 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
            .append("    m.category, m.brand_name AS brandName, m.manufacturer, m.description, ")
            .append("    m.unit, m.purchase_price AS purchasePrice, m.selling_price AS sellingPrice, ")
            .append("    ").append(minStock).append(" AS minimumStockLevel, ")
+           .append("    ").append(effStock).append(" AS totalQuantity, ")
            .append("    ").append(effStock).append(" AS stock, ")
            .append("    ").append(effStock).append(" AS totalStock, ")
            .append("    ").append(effStock).append(" AS totalStocks, ")
@@ -83,6 +84,7 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
                 "    m.category, m.brand_name AS brandName, m.manufacturer, m.description, " +
                 "    m.unit, m.purchase_price AS purchasePrice, m.selling_price AS sellingPrice, " +
                 "    " + minStock + " AS minimumStockLevel, " +
+                "    " + effStock + " AS totalQuantity, " +
                 "    " + effStock + " AS stock, " +
                 "    " + effStock + " AS totalStock, " +
                 "    " + effStock + " AS totalStocks, " +
@@ -118,7 +120,9 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
            .append("    m.generic_name AS genericName, ")
            .append("    m.category AS category, ")
            .append("    m.unit AS unit, ")
+           .append("    m.purchase_price AS purchasePrice, ")
            .append("    m.selling_price AS sellingPrice, ")
+           .append("    ").append(effStock).append(" AS totalQuantity, ")
            .append("    ").append(effStock).append(" AS stock, ")
            .append("    ").append(effStock).append(" AS totalStock, ")
            .append("    ").append(effStock).append(" AS totalStocks, ")

@@ -37,6 +37,10 @@ public class CreateMedicineRequest {
 
     private Integer minimumStockLevel;
 
+    private Integer totalQuantity;
+
+    private Integer quantity;
+
     private Integer stock;
 
     private Integer totalStock;

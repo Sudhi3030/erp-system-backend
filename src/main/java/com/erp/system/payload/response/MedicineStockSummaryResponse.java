@@ -18,7 +18,9 @@ public class MedicineStockSummaryResponse {
     private String genericName;
     private String category;
     private String unit;
+    private BigDecimal purchasePrice;
     private BigDecimal sellingPrice;
+    private Integer totalQuantity;
     private Integer stock;
     private Integer totalStock;
     private Integer totalStocks;

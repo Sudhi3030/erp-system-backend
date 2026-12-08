@@ -306,9 +306,11 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                     return findMed.switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.MEDICINE_NOT_FOUND)))
                             .flatMap(med -> {
                                 int qty = mr.getQuantity() != null && mr.getQuantity() > 0 ? mr.getQuantity() : 1;
+                                BigDecimal defaultMedPrice = med.getSellingPrice() != null && med.getSellingPrice().compareTo(BigDecimal.ZERO) > 0
+                                        ? med.getSellingPrice()
+                                        : (med.getPurchasePrice() != null ? med.getPurchasePrice() : BigDecimal.ZERO);
                                 BigDecimal unitPrice = mr.getPrice() != null ? mr.getPrice()
-                                        : (mr.getUnitPrice() != null ? mr.getUnitPrice()
-                                        : (med.getSellingPrice() != null ? med.getSellingPrice() : BigDecimal.ZERO));
+                                        : (mr.getUnitPrice() != null ? mr.getUnitPrice() : defaultMedPrice);
                                 BigDecimal costPrice = med.getPurchasePrice() != null ? med.getPurchasePrice() : BigDecimal.ZERO;
                                 BigDecimal itemTotal = unitPrice.multiply(BigDecimal.valueOf(qty));
                                 BigDecimal itemCogs = costPrice.multiply(BigDecimal.valueOf(qty));
@@ -317,11 +319,33 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                 Mono<Void> deductMedMono = deductMed != null ? deductMed.then() : Mono.empty();
 
                                 var batchFlux = medicineBatchRepository.findByMedicineIdAndActiveTrueAndIsDeleteFalseAndAvailableQuantityGreaterThanOrderByExpiryDateAsc(med.getUuid(), 0);
-                                Mono<UUID> batchDeductMono = (batchFlux != null ? batchFlux.next() : Mono.<MedicineBatchEntity>empty())
-                                        .flatMap(batch -> {
-                                            int take = Math.min(batch.getAvailableQuantity(), qty);
-                                            Mono<Integer> bDeduct = medicineBatchRepository.deductStock(batch.getUuid(), take);
-                                            return (bDeduct != null ? bDeduct : Mono.just(1)).thenReturn(batch.getUuid());
+                                Mono<UUID> batchDeductMono = (batchFlux != null ? batchFlux.collectList() : Mono.just(List.<MedicineBatchEntity>of()))
+                                        .flatMap(batches -> {
+                                            if (batches.isEmpty()) {
+                                                return Mono.empty();
+                                            }
+                                            int remaining = qty;
+                                            List<Mono<Integer>> deductions = new ArrayList<>();
+                                            UUID firstBatchId = null;
+                                            for (MedicineBatchEntity batch : batches) {
+                                                if (remaining <= 0) break;
+                                                int avail = batch.getAvailableQuantity() != null ? batch.getAvailableQuantity() : 0;
+                                                if (avail <= 0) continue;
+                                                int take = Math.min(avail, remaining);
+                                                if (firstBatchId == null) {
+                                                    firstBatchId = batch.getUuid();
+                                                }
+                                                Mono<Integer> bDeduct = medicineBatchRepository.deductStock(batch.getUuid(), take);
+                                                if (bDeduct != null) {
+                                                    deductions.add(bDeduct);
+                                                }
+                                                remaining -= take;
+                                            }
+                                            if (firstBatchId == null) {
+                                                return Mono.empty();
+                                            }
+                                            UUID finalFirstBatchId = firstBatchId;
+                                            return Flux.concat(deductions).then(Mono.just(finalFirstBatchId));
                                         });
 
                                 return deductMedMono.then(batchDeductMono.defaultIfEmpty(new UUID(0L, 0L)))
@@ -347,12 +371,16 @@ public class TherapyAssignmentServiceImpl implements TherapyAssignmentService {
                                             Mono<PatientMedicineIssueItemEntity> saveItem = medicineIssueItemRepository.save(issueItem);
                                             Mono<Void> saveItemMono = saveItem != null ? saveItem.then() : Mono.empty();
 
+                                            int currentMedStock = Math.max(
+                                                    med.getTotalStock() != null ? med.getTotalStock() : 0,
+                                                    med.getStock() != null ? med.getStock() : 0
+                                            );
                                             MedicineStockMovementEntity movement = new MedicineStockMovementEntity();
                                             movement.setMedicineId(med.getUuid());
                                             movement.setBatchId(actualBatchId);
                                             movement.setMovementType("PATIENT_ISSUE");
                                             movement.setQuantity(-qty);
-                                            movement.setBalanceAfter(Math.max(0, (med.getStock() != null ? med.getStock() : 0) - qty));
+                                            movement.setBalanceAfter(Math.max(0, currentMedStock - qty));
                                             movement.setUnitPrice(unitPrice);
                                             movement.setReferenceId(savedIssue.getUuid());
                                             movement.setReferenceType("THERAPY_ASSIGNMENT");

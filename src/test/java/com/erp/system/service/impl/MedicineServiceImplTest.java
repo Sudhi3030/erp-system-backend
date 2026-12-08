@@ -139,4 +139,37 @@ class MedicineServiceImplTest {
 
         assertFalse(medicineEntity.getActive());
     }
+
+    @Test
+    void testCreateMedicine_FiveFieldsOnly_SetsTotalQuantityAndDefaultsSellingPrice() {
+        CreateMedicineRequest request = CreateMedicineRequest.builder()
+                .medicineName("Triphala Syrup")
+                .unit("Bottle")
+                .purchasePrice(BigDecimal.valueOf(120.00))
+                .totalQuantity(50)
+                .minimumStockLevel(10)
+                .build();
+
+        Mockito.when(medicineRepository.existsByMedicineNameIgnoreCaseAndIsDeleteFalse("Triphala Syrup"))
+                .thenReturn(Mono.just(false));
+        Mockito.when(medicineRepository.save(any(MedicineEntity.class)))
+                .thenAnswer(invocation -> {
+                    MedicineEntity arg = invocation.getArgument(0);
+                    arg.setUuid(medicineId);
+                    assertEquals(50, arg.getStock());
+                    assertEquals(50, arg.getTotalStock());
+                    assertEquals(BigDecimal.valueOf(120.00), arg.getPurchasePrice());
+                    assertEquals(BigDecimal.valueOf(120.00), arg.getSellingPrice());
+                    assertEquals(10, arg.getMinimumStockLevel());
+                    return Mono.just(arg);
+                });
+        Mockito.when(medicineBatchRepository.save(any()))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+        StepVerifier.create(medicineService.createMedicine(request))
+                .expectNextMatches(ApiResponse::getStatus)
+                .verifyComplete();
+
+        Mockito.verify(medicineBatchRepository, Mockito.times(1)).save(any());
+    }
 }

@@ -53,7 +53,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"medicineName\": \"Ashwagandha Tablets 500mg\",\n  \"genericName\": \"Withania somnifera\",\n  \"category\": \"Ayurveda\",\n  \"brandName\": \"Himalaya\",\n  \"manufacturer\": \"Himalaya Wellness Company\",\n  \"description\": \"Rejuvenator, adaptogen and stress relief tonic\",\n  \"unit\": \"Tablet\",\n  \"purchasePrice\": 8.50,\n  \"sellingPrice\": 15.00,\n  \"minimumStockLevel\": 50\n}"
+              "raw": "{\n  \"medicineName\": \"Ashwagandha Tablets 500mg\",\n  \"unit\": \"Tablet\",\n  \"purchasePrice\": 8.50,\n  \"totalQuantity\": 100,\n  \"minimumStockLevel\": 10\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/medicines",
@@ -115,7 +115,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"medicineName\": \"Ashwagandha Forte 500mg\",\n  \"genericName\": \"Withania somnifera Extract\",\n  \"category\": \"Ayurveda\",\n  \"unit\": \"Tablet\",\n  \"purchasePrice\": 9.00,\n  \"sellingPrice\": 16.50,\n  \"minimumStockLevel\": 60,\n  \"active\": true\n}"
+              "raw": "{\n  \"medicineName\": \"Ashwagandha Forte 500mg\",\n  \"unit\": \"Tablet\",\n  \"purchasePrice\": 9.00,\n  \"totalQuantity\": 120,\n  \"minimumStockLevel\": 15,\n  \"active\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/medicines/{{medicineId}}",
@@ -201,10 +201,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/medicines/stock?page=0&size=10",
+              "raw": "{{baseUrl}}/api/v1/medicines/stock?search=&status=&page=0&size=10",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "medicines", "stock"],
               "query": [
+                { "key": "search", "value": "", "description": "Optional search by medicine/generic/category" },
+                { "key": "status", "value": "", "description": "Optional filter: IN_STOCK, LOW_STOCK, OUT_OF_STOCK" },
                 { "key": "page", "value": "0" },
                 { "key": "size", "value": "10" }
               ]

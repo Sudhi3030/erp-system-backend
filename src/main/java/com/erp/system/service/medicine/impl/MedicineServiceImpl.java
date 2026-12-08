@@ -25,6 +25,7 @@ import reactor.core.publisher.Mono;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -49,11 +50,16 @@ public class MedicineServiceImpl implements MedicineService {
                         return Mono.error(new DuplicateResourceException(MessageKeyConstants.MEDICINE_ALREADY_EXISTS));
                     }
 
-                    Integer initialStock = request.getTotalStock() != null ? request.getTotalStock()
+                    Integer initialStock = request.getTotalQuantity() != null ? request.getTotalQuantity()
+                            : (request.getQuantity() != null ? request.getQuantity()
+                            : (request.getTotalStock() != null ? request.getTotalStock()
                             : (request.getTotalStocks() != null ? request.getTotalStocks()
                             : (request.getStock() != null ? request.getStock()
                             : (request.getAvailableStock() != null ? request.getAvailableStock()
-                            : (request.getInitialStock() != null ? request.getInitialStock() : 0))));
+                            : (request.getInitialStock() != null ? request.getInitialStock() : 0))))));
+
+                    BigDecimal purchasePrice = request.getPurchasePrice() != null ? request.getPurchasePrice() : BigDecimal.ZERO;
+                    BigDecimal sellingPrice = request.getSellingPrice() != null ? request.getSellingPrice() : purchasePrice;
 
                     MedicineEntity entity = new MedicineEntity();
                     entity.setMedicineName(name);
@@ -63,8 +69,8 @@ public class MedicineServiceImpl implements MedicineService {
                     entity.setManufacturer(request.getManufacturer() != null ? request.getManufacturer().trim() : null);
                     entity.setDescription(request.getDescription());
                     entity.setUnit(request.getUnit().trim());
-                    entity.setPurchasePrice(request.getPurchasePrice() != null ? request.getPurchasePrice() : BigDecimal.ZERO);
-                    entity.setSellingPrice(request.getSellingPrice() != null ? request.getSellingPrice() : BigDecimal.ZERO);
+                    entity.setPurchasePrice(purchasePrice);
+                    entity.setSellingPrice(sellingPrice);
                     entity.setMinimumStockLevel(request.getMinimumStockLevel() != null ? request.getMinimumStockLevel() : 10);
                     entity.setStock(initialStock);
                     entity.setTotalStock(initialStock);
@@ -153,6 +159,9 @@ public class MedicineServiceImpl implements MedicineService {
                         }
                         if (request.getPurchasePrice() != null) {
                             entity.setPurchasePrice(request.getPurchasePrice());
+                            if (request.getSellingPrice() == null) {
+                                entity.setSellingPrice(request.getPurchasePrice());
+                            }
                         }
                         if (request.getSellingPrice() != null) {
                             entity.setSellingPrice(request.getSellingPrice());
@@ -160,10 +169,12 @@ public class MedicineServiceImpl implements MedicineService {
                         if (request.getMinimumStockLevel() != null) {
                             entity.setMinimumStockLevel(request.getMinimumStockLevel());
                         }
-                        Integer updatedStock = request.getTotalStock() != null ? request.getTotalStock()
+                        Integer updatedStock = request.getTotalQuantity() != null ? request.getTotalQuantity()
+                                : (request.getQuantity() != null ? request.getQuantity()
+                                : (request.getTotalStock() != null ? request.getTotalStock()
                                 : (request.getTotalStocks() != null ? request.getTotalStocks()
                                 : (request.getStock() != null ? request.getStock()
-                                : (request.getAvailableStock() != null ? request.getAvailableStock() : request.getInitialStock())));
+                                : (request.getAvailableStock() != null ? request.getAvailableStock() : request.getInitialStock())))));
                         if (updatedStock != null) {
                             entity.setStock(updatedStock);
                             entity.setTotalStock(updatedStock);
@@ -207,13 +218,30 @@ public class MedicineServiceImpl implements MedicineService {
                                                                     .mapToInt(b -> b.getAvailableQuantity() != null ? b.getAvailableQuantity() : 0)
                                                                     .sum();
                                                             int diff = updatedStock - currentTotal;
-                                                            if (diff != 0) {
+                                                            if (diff > 0) {
                                                                 MedicineBatchEntity targetBatch = batches.get(batches.size() - 1);
-                                                                int newBatchQty = Math.max(0, (targetBatch.getAvailableQuantity() != null ? targetBatch.getAvailableQuantity() : 0) + diff);
+                                                                int newBatchQty = (targetBatch.getAvailableQuantity() != null ? targetBatch.getAvailableQuantity() : 0) + diff;
                                                                 targetBatch.setAvailableQuantity(newBatchQty);
                                                                 targetBatch.setModifiedAt(LocalDateTime.now());
                                                                 Mono<MedicineBatchEntity> saveBatch = medicineBatchRepository.save(targetBatch);
                                                                 return saveBatch != null ? saveBatch.thenReturn(updated) : Mono.just(updated);
+                                                            } else if (diff < 0) {
+                                                                int remainingToDeduct = Math.abs(diff);
+                                                                List<Mono<MedicineBatchEntity>> updates = new ArrayList<>();
+                                                                for (int i = batches.size() - 1; i >= 0 && remainingToDeduct > 0; i--) {
+                                                                    MedicineBatchEntity b = batches.get(i);
+                                                                    int avail = b.getAvailableQuantity() != null ? b.getAvailableQuantity() : 0;
+                                                                    if (avail <= 0) continue;
+                                                                    int deduct = Math.min(avail, remainingToDeduct);
+                                                                    b.setAvailableQuantity(avail - deduct);
+                                                                    b.setModifiedAt(LocalDateTime.now());
+                                                                    Mono<MedicineBatchEntity> saveB = medicineBatchRepository.save(b);
+                                                                    if (saveB != null) {
+                                                                        updates.add(saveB);
+                                                                    }
+                                                                    remainingToDeduct -= deduct;
+                                                                }
+                                                                return reactor.core.publisher.Flux.concat(updates).then(Mono.just(updated));
                                                             }
                                                         }
                                                         return Mono.just(updated);

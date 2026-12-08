@@ -132,9 +132,12 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
                             return Mono.error(new BadRequestException(MessageKeyConstants.INSUFFICIENT_STOCK));
                         }
 
+                        BigDecimal batchPrice = batch.getSellingPrice() != null && batch.getSellingPrice().compareTo(BigDecimal.ZERO) > 0
+                                ? batch.getSellingPrice()
+                                : (batch.getPurchasePrice() != null ? batch.getPurchasePrice() : BigDecimal.ZERO);
                         BigDecimal unitPrice = itemReq.getUnitPrice() != null && itemReq.getUnitPrice().compareTo(BigDecimal.ZERO) > 0
                                 ? itemReq.getUnitPrice()
-                                : (batch.getSellingPrice() != null ? batch.getSellingPrice() : BigDecimal.ZERO);
+                                : batchPrice;
 
                         AllocatedItem alloc = new AllocatedItem();
                         alloc.medicineId = itemReq.getMedicineId();
@@ -152,28 +155,43 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
                     .filter(b -> b.getExpiryDate() == null || !b.getExpiryDate().isBefore(issueDate))
                     .collectList()
                     .flatMap(batches -> {
-                        if (batches.isEmpty()) {
+                        int existingBatchAvail = batches.stream()
+                                .mapToInt(b -> b.getAvailableQuantity() != null ? b.getAvailableQuantity() : 0)
+                                .sum();
+                        if (existingBatchAvail < itemReq.getQuantity()) {
                             Mono<MedicineEntity> medMono = medicineRepository.findByUuidAndIsDeleteFalse(itemReq.getMedicineId());
                             if (medMono != null) {
                                 return medMono.flatMap(med -> {
-                                    int medStock = med.getTotalStock() != null && med.getTotalStock() > 0 ? med.getTotalStock()
-                                            : (med.getStock() != null ? med.getStock() : 0);
-                                    if (medStock >= itemReq.getQuantity()) {
+                                    int medStock = Math.max(
+                                            med.getTotalStock() != null ? med.getTotalStock() : 0,
+                                            med.getStock() != null ? med.getStock() : 0
+                                    );
+                                    if (medStock >= itemReq.getQuantity() && medStock > existingBatchAvail) {
+                                        int missingQty = medStock - existingBatchAvail;
+                                        BigDecimal purchasePrice = med.getPurchasePrice() != null ? med.getPurchasePrice() : BigDecimal.ZERO;
+                                        BigDecimal sellingPrice = med.getSellingPrice() != null && med.getSellingPrice().compareTo(BigDecimal.ZERO) > 0
+                                                ? med.getSellingPrice()
+                                                : purchasePrice;
+
                                         MedicineBatchEntity autoBatch = new MedicineBatchEntity();
                                         autoBatch.setMedicineId(med.getUuid());
                                         autoBatch.setBatchNumber("BATCH-AUTO-" + med.getUuid().toString().substring(0, 8).toUpperCase());
                                         autoBatch.setExpiryDate(LocalDate.now().plusYears(2));
                                         autoBatch.setManufacturingDate(LocalDate.now());
-                                        autoBatch.setPurchasePrice(med.getPurchasePrice() != null ? med.getPurchasePrice() : BigDecimal.ZERO);
-                                        autoBatch.setSellingPrice(med.getSellingPrice() != null ? med.getSellingPrice() : BigDecimal.ZERO);
-                                        autoBatch.setInitialQuantity(medStock);
-                                        autoBatch.setAvailableQuantity(medStock);
+                                        autoBatch.setPurchasePrice(purchasePrice);
+                                        autoBatch.setSellingPrice(sellingPrice);
+                                        autoBatch.setInitialQuantity(missingQty);
+                                        autoBatch.setAvailableQuantity(missingQty);
                                         autoBatch.setPurchaseReference("AUTO_BATCH_FROM_STOCK");
                                         autoBatch.setActive(true);
                                         autoBatch.setIsDelete(false);
                                         autoBatch.setCreatedAt(LocalDateTime.now());
                                         autoBatch.setModifiedAt(LocalDateTime.now());
-                                        return batchRepository.save(autoBatch).map(List::of);
+                                        return batchRepository.save(autoBatch).map(savedBatch -> {
+                                            List<MedicineBatchEntity> combined = new ArrayList<>(batches);
+                                            combined.add(savedBatch);
+                                            return combined;
+                                        });
                                     }
                                     return Mono.just(batches);
                                 }).defaultIfEmpty(batches);
@@ -194,9 +212,12 @@ public class MedicineIssueServiceImpl implements MedicineIssueService {
                             if (remainingToFulfill <= 0) break;
 
                             int take = Math.min(batch.getAvailableQuantity(), remainingToFulfill);
+                            BigDecimal batchPrice = batch.getSellingPrice() != null && batch.getSellingPrice().compareTo(BigDecimal.ZERO) > 0
+                                    ? batch.getSellingPrice()
+                                    : (batch.getPurchasePrice() != null ? batch.getPurchasePrice() : BigDecimal.ZERO);
                             BigDecimal unitPrice = itemReq.getUnitPrice() != null && itemReq.getUnitPrice().compareTo(BigDecimal.ZERO) > 0
                                     ? itemReq.getUnitPrice()
-                                    : (batch.getSellingPrice() != null ? batch.getSellingPrice() : BigDecimal.ZERO);
+                                    : batchPrice;
 
                             AllocatedItem alloc = new AllocatedItem();
                             alloc.medicineId = itemReq.getMedicineId();

@@ -194,5 +194,59 @@ class MedicineIssueServiceImplTest {
                 .expectNextMatches(ApiResponse::getStatus)
                 .verifyComplete();
     }
+
+    @Test
+    void testIssueMedicine_ReducesMedicineTotalQuantityAndBatchStock() {
+        MedicineEntity med = new MedicineEntity();
+        med.setUuid(medicineId);
+        med.setMedicineName("Triphala Syrup");
+        med.setPurchasePrice(BigDecimal.valueOf(120.00));
+        med.setSellingPrice(BigDecimal.valueOf(120.00));
+        med.setTotalStock(30);
+        med.setStock(30);
+
+        MedicineBatchEntity autoBatch = new MedicineBatchEntity();
+        autoBatch.setUuid(batchId);
+        autoBatch.setMedicineId(medicineId);
+        autoBatch.setAvailableQuantity(30);
+        autoBatch.setPurchasePrice(BigDecimal.valueOf(120.00));
+        autoBatch.setSellingPrice(BigDecimal.valueOf(120.00));
+        autoBatch.setExpiryDate(LocalDate.now().plusYears(2));
+
+        MedicineIssueItemRequest item = MedicineIssueItemRequest.builder()
+                .medicineId(medicineId)
+                .quantity(6)
+                .build();
+
+        CreateMedicineIssueRequest request = CreateMedicineIssueRequest.builder()
+                .patientId(patientId)
+                .items(List.of(item))
+                .createInvoice(false)
+                .build();
+
+        PatientMedicineIssueEntity savedIssue = new PatientMedicineIssueEntity();
+        savedIssue.setUuid(UUID.randomUUID());
+        savedIssue.setIssueNumber("ISS-SELL-001");
+        savedIssue.setIssueDate(LocalDate.now());
+
+        Mockito.when(patientRepository.findById(patientId)).thenReturn(Mono.just(patientEntity));
+        Mockito.when(batchRepository.findByMedicineIdAndActiveTrueAndIsDeleteFalseAndAvailableQuantityGreaterThanOrderByExpiryDateAsc(eq(medicineId), eq(0)))
+                .thenReturn(Flux.empty());
+        Mockito.when(medicineRepository.findByUuidAndIsDeleteFalse(medicineId)).thenReturn(Mono.just(med));
+        Mockito.when(batchRepository.save(any(MedicineBatchEntity.class))).thenReturn(Mono.just(autoBatch));
+        Mockito.when(issueRepository.save(any(PatientMedicineIssueEntity.class))).thenReturn(Mono.just(savedIssue));
+        Mockito.when(batchRepository.deductStock(eq(batchId), eq(6))).thenReturn(Mono.just(1));
+        Mockito.when(batchRepository.findByUuidAndIsDeleteFalse(batchId)).thenReturn(Mono.just(autoBatch));
+        Mockito.when(issueItemRepository.save(any(PatientMedicineIssueItemEntity.class))).thenReturn(Mono.just(new PatientMedicineIssueItemEntity()));
+        Mockito.when(movementRepository.save(any(MedicineStockMovementEntity.class))).thenReturn(Mono.just(new MedicineStockMovementEntity()));
+        Mockito.when(medicineRepository.deductMedicineStock(eq(medicineId), eq(6))).thenReturn(Mono.just(1));
+
+        StepVerifier.create(issueService.issueMedicine(request))
+                .expectNextMatches(ApiResponse::getStatus)
+                .verifyComplete();
+
+        Mockito.verify(batchRepository, Mockito.times(1)).deductStock(eq(batchId), eq(6));
+        Mockito.verify(medicineRepository, Mockito.times(1)).deductMedicineStock(eq(medicineId), eq(6));
+    }
 }
 
