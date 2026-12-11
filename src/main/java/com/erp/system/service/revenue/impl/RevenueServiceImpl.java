@@ -69,4 +69,14 @@ public class RevenueServiceImpl implements RevenueService {
                     return response;
                 });
     }
+
+    @Override
+    public Mono<ApiGetResponse> getOverallRevenueSummary() {
+        return revenueCustomRepository.getOverallRevenueSummary()
+                .map(summary -> {
+                    ApiGetResponse response = new ApiGetResponse();
+                    response.setResult(summary);
+                    return response;
+                });
+    }
 }

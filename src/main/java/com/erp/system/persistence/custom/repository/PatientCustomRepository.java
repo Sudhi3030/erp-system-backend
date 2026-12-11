@@ -74,8 +74,8 @@ public class PatientCustomRepository {
         boolean isPagination = baseRequest.getPageSize() > 0;
         Pageable pageable = isPagination ? PageRequest.of(baseRequest.getPageNo(), baseRequest.getPageSize()) : Pageable.unpaged();
 
-        return Flux.just(cb.customQueryBuilder())
-                .doOnNext(customQuery -> customQuery.select(cb.multiSelect(
+        CustomQuery listQuery = cb.customQueryBuilder()
+                .select(cb.multiSelect(
                         patientEntityRoot.get(EntityConstants.UUID, "uuid"),
                         patientEntityRoot.get(EntityConstants.PATIENT_ID, "patientId"),
                         patientEntityRoot.get(EntityConstants.ID_NUMBER, "idNumber"),
@@ -97,27 +97,34 @@ public class PatientCustomRepository {
                         patientEntityRoot.get(EntityConstants.REASONS, "reasons"),
                         patientEntityRoot.get(EntityConstants.NUMBER_OF_SESSIONS, "numberOfSessions"),
                         patientEntityRoot.get(EntityConstants.FOLLOW_UP_INTERVAL, "followUpInterval")
-                )))
-                .doOnNext(customQuery -> customQuery.where(cb.and(predicates.toArray(Predicate[]::new))))
-                .doOnNext(customQuery -> customQuery.orderBy(
+                ))
+                .where(cb.and(predicates.toArray(Predicate[]::new)))
+                .orderBy(
                         cb.desc(patientEntityRoot.get(EntityConstants.CREATED_AT)),
                         cb.desc(patientEntityRoot.get(EntityConstants.ID_NUMBER))
-                ))
-                .doOnNext(customQuery -> {
-                    if (isPagination) customQuery.limit(pageable.getPageSize()).offset(pageable.getOffset());
-                }).map(CustomQuery::getQuery)
-                .doOnNext(log::info)
-                .map(databaseClient::sql)
-                .flatMap(genericExecuteSpec -> genericExecuteSpec.mapProperties(PatientResponse.class).all())
-                .collectList()
-                .flatMap(tasks -> Mono.just(cb.customQueryBuilder()
-                                .select(cb.count(patientEntityRoot.get(EntityConstants.UUID)))
-                                .distinct(true))
-                        .doOnNext(customQuery -> customQuery.where(cb.and(predicates.toArray(Predicate[]::new))))
-                        .map(CustomQuery::getQuery)
-                        .map(databaseClient::sql)
-                        .flatMap(genericExecuteSpec -> genericExecuteSpec.map((row, metadata) -> row.get(0, Long.class)).one())
-                        .defaultIfEmpty(0L)
-                        .map(count -> new PageImpl<>(tasks, pageable, count)));
+                );
+        if (isPagination) {
+            listQuery.limit(pageable.getPageSize()).offset(pageable.getOffset());
+        }
+        String listSql = listQuery.getQuery();
+
+        String countSql = cb.customQueryBuilder()
+                .select(cb.count(patientEntityRoot.get(EntityConstants.UUID)))
+                .distinct(true)
+                .where(cb.and(predicates.toArray(Predicate[]::new)))
+                .getQuery();
+
+        Mono<List<PatientResponse>> listMono = databaseClient.sql(listSql)
+                .mapProperties(PatientResponse.class)
+                .all()
+                .collectList();
+
+        Mono<Long> countMono = databaseClient.sql(countSql)
+                .map((row, metadata) -> row.get(0, Long.class))
+                .one()
+                .defaultIfEmpty(0L);
+
+        return Mono.zip(listMono, countMono)
+                .map(tuple -> new PageImpl<>(tuple.getT1(), pageable, tuple.getT2()));
     }
 }

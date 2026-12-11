@@ -43,11 +43,14 @@ public class DBConfig {
                 .build());
 
         ConnectionPoolConfiguration configuration = ConnectionPoolConfiguration.builder(rawConnectionFactory)
-                .initialSize(0)
-                .maxSize(5)
-                .maxIdleTime(Duration.ofMinutes(10))
-                .maxCreateConnectionTime(Duration.ofSeconds(20))
-                .maxAcquireTime(Duration.ofSeconds(30))
+                .initialSize(2)
+                .maxSize(15)
+                .maxIdleTime(Duration.ofMinutes(5))
+                .maxLifeTime(Duration.ofMinutes(30))
+                .backgroundEvictionInterval(Duration.ofMinutes(1))
+                .validationQuery("SELECT 1")
+                .maxCreateConnectionTime(Duration.ofSeconds(10))
+                .maxAcquireTime(Duration.ofSeconds(15))
                 .build();
 
         return new ConnectionPool(configuration);

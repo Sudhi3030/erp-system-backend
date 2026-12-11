@@ -14,6 +14,8 @@ public interface WebsiteAppointmentEnquiryService {
 
     Mono<ApiGetResponse> getAllEnquiries(int page, int size, String status, String search);
 
+    Mono<ApiGetResponse> getEnquirySummary();
+
     Mono<ApiGetResponse> getEnquiryById(UUID id);
 
     Mono<ApiGetResponse> updateEnquiryStatus(UUID id, UpdateEnquiryStatusRequest request);

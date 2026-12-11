@@ -12,4 +12,6 @@ public interface RevenueService {
     Mono<ApiGetResponse> getRevenueComparison(String period);
 
     Mono<ApiGetResponse> getOverallRevenue(String period);
+
+    Mono<ApiGetResponse> getOverallRevenueSummary();
 }

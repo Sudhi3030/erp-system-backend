@@ -325,6 +325,21 @@ UPDATE medicine SET total_stock = COALESCE(stock, 0) WHERE total_stock = 0 AND C
 UPDATE medicine SET stock = COALESCE(total_stock, 0) WHERE stock = 0 AND COALESCE(total_stock, 0) > 0;
 ALTER TABLE patient_medicine_issue_item ALTER COLUMN batch_id DROP NOT NULL;
 
+-- ============================================================================
+-- PERFORMANCE INDEXES FOR FAST DASHBOARD, LIST, AND REVENUE QUERIES
+-- ============================================================================
+CREATE INDEX IF NOT EXISTS idx_patient_created_at ON patient(created_at DESC) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_patient_assigned_doctor ON patient(assigned_doctor) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_appointment_doctor_date ON appointment(doctor_id, appointment_date) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_consultation_patient ON consultation(patient_id, created_at DESC) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_consultation_doctor ON consultation(doctor_id, created_at DESC) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_invoices_patient_date ON invoices(patient_id, issue_date DESC) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_invoices_issue_date ON invoices(issue_date) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_payments_invoice_date ON payments(invoice_id, payment_date) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_follow_ups_due_date ON follow_ups(due_date ASC) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_therapy_session_patient ON therapy_session(patient_id, session_date DESC) WHERE is_delete = false;
+CREATE INDEX IF NOT EXISTS idx_therapy_assignment_patient ON therapy_assignment(patient_id, assigned_date DESC) WHERE is_delete = false;
+
 
 
 

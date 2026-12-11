@@ -268,6 +268,68 @@ public class RevenueCustomRepository {
                 .defaultIfEmpty(BigDecimal.ZERO);
     }
 
+    public Mono<java.util.Map<String, BigDecimal>> getOverallRevenueSummary() {
+        LocalDate today = LocalDate.now();
+        LocalDate weekStart = today.with(DayOfWeek.MONDAY);
+        LocalDate weekEnd = today.with(DayOfWeek.SUNDAY);
+        LocalDate monthStart = today.withDayOfMonth(1);
+        LocalDate monthEnd = today.withDayOfMonth(today.lengthOfMonth());
+
+        String sql = String.format(
+                "WITH app_rev AS (" +
+                "    SELECT " +
+                "        COALESCE(SUM(COALESCE(d.fees, 0.00)), 0.00) AS all_rev, " +
+                "        COALESCE(SUM(COALESCE(d.fees, 0.00)) FILTER (WHERE a.appointment_date = '%1$s'), 0.00) AS today_rev, " +
+                "        COALESCE(SUM(COALESCE(d.fees, 0.00)) FILTER (WHERE a.appointment_date BETWEEN '%2$s' AND '%3$s'), 0.00) AS week_rev, " +
+                "        COALESCE(SUM(COALESCE(d.fees, 0.00)) FILTER (WHERE a.appointment_date BETWEEN '%4$s' AND '%5$s'), 0.00) AS month_rev " +
+                "    FROM appointment a " +
+                "    JOIN doctor d ON (a.doctor_id = d.uuid OR a.doctor_id = d.user_id) " +
+                "    WHERE a.is_delete = false AND d.is_delete = false AND LOWER(a.status) = 'completed'" +
+                "), inv_rev AS (" +
+                "    SELECT " +
+                "        COALESCE(SUM(i.amount_paid), 0.00) AS all_rev, " +
+                "        COALESCE(SUM(i.amount_paid) FILTER (WHERE i.issue_date = '%1$s' OR DATE(i.created_at) = '%1$s'), 0.00) AS today_rev, " +
+                "        COALESCE(SUM(i.amount_paid) FILTER (WHERE i.issue_date BETWEEN '%2$s' AND '%3$s' OR DATE(i.created_at) BETWEEN '%2$s' AND '%3$s'), 0.00) AS week_rev, " +
+                "        COALESCE(SUM(i.amount_paid) FILTER (WHERE i.issue_date BETWEEN '%4$s' AND '%5$s' OR DATE(i.created_at) BETWEEN '%4$s' AND '%5$s'), 0.00) AS month_rev, " +
+                "        COALESCE(SUM(GREATEST(COALESCE(i.total_amount, 0.00) - COALESCE(i.amount_paid, 0.00), 0.00)), 0.00) AS pending_amt " +
+                "    FROM invoices i " +
+                "    WHERE i.is_delete = false" +
+                ") " +
+                "SELECT " +
+                "    (app_rev.all_rev + inv_rev.all_rev) AS all_time, " +
+                "    (app_rev.today_rev + inv_rev.today_rev) AS today_rev, " +
+                "    (app_rev.week_rev + inv_rev.week_rev) AS week_rev, " +
+                "    (app_rev.month_rev + inv_rev.month_rev) AS month_rev, " +
+                "    inv_rev.pending_amt AS pending_payments " +
+                "FROM app_rev, inv_rev",
+                today, weekStart, weekEnd, monthStart, monthEnd
+        );
+
+        return databaseClient.sql(sql)
+                .map((row, metadata) -> {
+                    java.util.Map<String, BigDecimal> map = new java.util.HashMap<>();
+                    BigDecimal allTime = row.get("all_time", BigDecimal.class);
+                    BigDecimal todayRev = row.get("today_rev", BigDecimal.class);
+                    BigDecimal weekRev = row.get("week_rev", BigDecimal.class);
+                    BigDecimal monthRev = row.get("month_rev", BigDecimal.class);
+                    BigDecimal pendingPayments = row.get("pending_payments", BigDecimal.class);
+                    map.put("allTime", allTime != null ? allTime : BigDecimal.ZERO);
+                    map.put("today", todayRev != null ? todayRev : BigDecimal.ZERO);
+                    map.put("week", weekRev != null ? weekRev : BigDecimal.ZERO);
+                    map.put("month", monthRev != null ? monthRev : BigDecimal.ZERO);
+                    map.put("pendingPayments", pendingPayments != null ? pendingPayments : BigDecimal.ZERO);
+                    return map;
+                })
+                .one()
+                .defaultIfEmpty(java.util.Map.of(
+                        "allTime", BigDecimal.ZERO,
+                        "today", BigDecimal.ZERO,
+                        "week", BigDecimal.ZERO,
+                        "month", BigDecimal.ZERO,
+                        "pendingPayments", BigDecimal.ZERO
+                ));
+    }
+
     private void applyPeriodFilter(CriteriaBuilder cb, Root<AppointmentEntity> appointmentRoot, List<Predicate> predicates, String period) {
         LocalDate[] range = getDateRangeForPeriod(period);
         if (range[0] != null && range[1] != null) {

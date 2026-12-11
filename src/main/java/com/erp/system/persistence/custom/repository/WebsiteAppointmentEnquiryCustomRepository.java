@@ -66,7 +66,7 @@ public class WebsiteAppointmentEnquiryCustomRepository {
         }
         final DatabaseClient.GenericExecuteSpec finalCountSpec = countSpec;
 
-        return dataSpec.map((row, metadata) -> WebsiteAppointmentEnquiryResponse.builder()
+        Mono<java.util.List<WebsiteAppointmentEnquiryResponse>> itemsMono = dataSpec.map((row, metadata) -> WebsiteAppointmentEnquiryResponse.builder()
                         .id(row.get("id", UUID.class))
                         .name(row.get("name", String.class))
                         .phoneNumber(row.get("phone_number", String.class))
@@ -81,10 +81,38 @@ public class WebsiteAppointmentEnquiryCustomRepository {
                         .updatedAt(row.get("updated_at", LocalDateTime.class))
                         .build())
                 .all()
-                .collectList()
-                .flatMap(items -> finalCountSpec.map((row, metadata) -> row.get(0, Long.class))
-                        .one()
-                        .defaultIfEmpty(0L)
-                        .map(count -> new PageImpl<>(items, pageable, count)));
+                .collectList();
+
+        Mono<Long> countMono = finalCountSpec.map((row, metadata) -> row.get(0, Long.class))
+                .one()
+                .defaultIfEmpty(0L);
+
+        return Mono.zip(itemsMono, countMono)
+                .map(tuple -> new PageImpl<>(tuple.getT1(), pageable, tuple.getT2()));
+    }
+
+    public Mono<Map<String, Long>> getEnquirySummary() {
+        String sql = "SELECT " +
+                "COUNT(*) AS total, " +
+                "COUNT(*) FILTER (WHERE UPPER(status) = 'NEW') AS new_count, " +
+                "COUNT(*) FILTER (WHERE UPPER(status) = 'CONTACTED') AS contacted_count, " +
+                "COUNT(*) FILTER (WHERE UPPER(status) = 'CONFIRMED') AS confirmed_count " +
+                "FROM website_appointment_enquiries";
+
+        return databaseClient.sql(sql)
+                .map((row, metadata) -> {
+                    Map<String, Long> summary = new HashMap<>();
+                    Long total = row.get("total", Long.class);
+                    Long newCount = row.get("new_count", Long.class);
+                    Long contactedCount = row.get("contacted_count", Long.class);
+                    Long confirmedCount = row.get("confirmed_count", Long.class);
+                    summary.put("total", total != null ? total : 0L);
+                    summary.put("newCount", newCount != null ? newCount : 0L);
+                    summary.put("contactedCount", contactedCount != null ? contactedCount : 0L);
+                    summary.put("confirmedCount", confirmedCount != null ? confirmedCount : 0L);
+                    return summary;
+                })
+                .one()
+                .defaultIfEmpty(Map.of("total", 0L, "newCount", 0L, "contactedCount", 0L, "confirmedCount", 0L));
     }
 }

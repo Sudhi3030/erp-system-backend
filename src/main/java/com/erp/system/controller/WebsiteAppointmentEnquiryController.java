@@ -55,6 +55,17 @@ public class WebsiteAppointmentEnquiryController {
     }
 
     /**
+     * API 2b: Get Enquiry Summary Counts in a single query (Protected - ERP authenticated users only)
+     */
+    @GetMapping("/summary")
+    public Mono<ResponseEntity<ApiGetResponse>> getEnquirySummary() {
+        return checkAuthentication()
+                .then(Mono.defer(enquiryService::getEnquirySummary))
+                .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
+                .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
+    }
+
+    /**
      * API 3: Get Enquiry by ID (Protected - ERP authenticated users only)
      */
     @GetMapping("/{id}")

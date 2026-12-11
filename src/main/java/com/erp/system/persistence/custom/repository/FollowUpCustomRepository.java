@@ -53,8 +53,8 @@ public class FollowUpCustomRepository {
         boolean isPagination = size > 0;
         Pageable pageable = isPagination ? PageRequest.of(page, size) : Pageable.unpaged();
 
-        return Flux.just(cb.customQueryBuilder())
-                .doOnNext(customQuery -> customQuery.select(cb.multiSelect(
+        CustomQuery listQuery = cb.customQueryBuilder()
+                .select(cb.multiSelect(
                         followUpEntityRoot.get(EntityConstants.UUID, "uuid"),
                         followUpEntityRoot.get(EntityConstants.DUE_DATE, "dueDate"),
                         followUpEntityRoot.get(EntityConstants.PATIENT_ID, "patientId"),
@@ -67,26 +67,30 @@ public class FollowUpCustomRepository {
                         followUpEntityRoot.get(EntityConstants.DESCRIPTION, "description"),
                         followUpEntityRoot.get(EntityConstants.CREATED_AT, "createdAt"),
                         followUpEntityRoot.get(EntityConstants.MODIFIED_AT, "modifiedAt")
-                )))
-                .doOnNext(customQuery -> customQuery.where(cb.and(predicates.toArray(Predicate[]::new))))
-                .doOnNext(customQuery -> customQuery.orderBy(
-                        cb.asc(followUpEntityRoot.get(EntityConstants.DUE_DATE))
                 ))
-                .doOnNext(customQuery -> {
-                    if (isPagination) customQuery.limit(pageable.getPageSize()).offset(pageable.getOffset());
-                }).map(CustomQuery::getQuery)
-                .doOnNext(log::info)
-                .map(databaseClient::sql)
-                .flatMap(genericExecuteSpec -> genericExecuteSpec.mapProperties(FollowUpResponse.class).all())
-                .collectList()
-                .flatMap(tasks -> Mono.just(cb.customQueryBuilder()
-                                .select(cb.count(followUpEntityRoot.get(EntityConstants.UUID)))
-                                .distinct(true))
-                        .doOnNext(customQuery -> customQuery.where(cb.and(predicates.toArray(Predicate[]::new))))
-                        .map(CustomQuery::getQuery)
-                        .map(databaseClient::sql)
-                        .flatMap(genericExecuteSpec -> genericExecuteSpec.map((row, metadata) -> row.get(0, Long.class)).one())
-                        .defaultIfEmpty(0L)
-                        .map(count -> new PageImpl<>(tasks, pageable, count)));
+                .where(cb.and(predicates.toArray(Predicate[]::new)))
+                .orderBy(cb.asc(followUpEntityRoot.get(EntityConstants.DUE_DATE)));
+        if (isPagination) {
+            listQuery.limit(pageable.getPageSize()).offset(pageable.getOffset());
+        }
+
+        String countSql = cb.customQueryBuilder()
+                .select(cb.count(followUpEntityRoot.get(EntityConstants.UUID)))
+                .distinct(true)
+                .where(cb.and(predicates.toArray(Predicate[]::new)))
+                .getQuery();
+
+        Mono<List<FollowUpResponse>> listMono = databaseClient.sql(listQuery.getQuery())
+                .mapProperties(FollowUpResponse.class)
+                .all()
+                .collectList();
+
+        Mono<Long> countMono = databaseClient.sql(countSql)
+                .map((row, metadata) -> row.get(0, Long.class))
+                .one()
+                .defaultIfEmpty(0L);
+
+        return Mono.zip(listMono, countMono)
+                .map(tuple -> new PageImpl<>(tuple.getT1(), pageable, tuple.getT2()));
     }
 }

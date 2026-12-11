@@ -85,6 +85,16 @@ public class WebsiteAppointmentEnquiryServiceImpl implements WebsiteAppointmentE
     }
 
     @Override
+    public Mono<ApiGetResponse> getEnquirySummary() {
+        return enquiryCustomRepository.getEnquirySummary()
+                .map(summary -> {
+                    ApiGetResponse apiGetResponse = new ApiGetResponse();
+                    apiGetResponse.setResult(summary);
+                    return apiGetResponse;
+                });
+    }
+
+    @Override
     public Mono<ApiGetResponse> getEnquiryById(UUID id) {
         return enquiryRepository.findById(id)
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(MessageKeyConstants.WEBSITE_ENQUIRY_NOT_FOUND)))

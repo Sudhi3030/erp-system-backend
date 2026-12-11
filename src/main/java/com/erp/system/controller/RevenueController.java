@@ -37,4 +37,10 @@ public class RevenueController {
         return revenueService.getOverallRevenue(period)
                 .map(ResponseEntity::ok);
     }
+
+    @GetMapping("/overall/summary")
+    public Mono<ResponseEntity<ApiGetResponse>> getOverallRevenueSummary() {
+        return revenueService.getOverallRevenueSummary()
+                .map(ResponseEntity::ok);
+    }
 }
