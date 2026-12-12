@@ -6,6 +6,7 @@ import io.r2dbc.pool.ConnectionPoolConfiguration;
 import io.r2dbc.spi.ConnectionFactories;
 import io.r2dbc.spi.ConnectionFactory;
 import io.r2dbc.spi.ConnectionFactoryOptions;
+import io.r2dbc.spi.ValidationDepth;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -40,15 +41,16 @@ public class DBConfig {
                 .from(ConnectionFactoryOptions.parse(r2dbcUrl))
                 .option(ConnectionFactoryOptions.USER, username)
                 .option(ConnectionFactoryOptions.PASSWORD, password)
+                .option(ConnectionFactoryOptions.CONNECT_TIMEOUT, Duration.ofSeconds(10))
                 .build());
 
         ConnectionPoolConfiguration configuration = ConnectionPoolConfiguration.builder(rawConnectionFactory)
-                .initialSize(2)
-                .maxSize(15)
-                .maxIdleTime(Duration.ofMinutes(5))
-                .maxLifeTime(Duration.ofMinutes(30))
-                .backgroundEvictionInterval(Duration.ofMinutes(1))
-                .validationQuery("SELECT 1")
+                .initialSize(0)
+                .maxSize(10)
+                .maxIdleTime(Duration.ofMinutes(2))
+                .maxLifeTime(Duration.ofMinutes(10))
+                .backgroundEvictionInterval(Duration.ofSeconds(30))
+                .validationDepth(ValidationDepth.LOCAL)
                 .maxCreateConnectionTime(Duration.ofSeconds(10))
                 .maxAcquireTime(Duration.ofSeconds(15))
                 .build();
@@ -60,17 +62,21 @@ public class DBConfig {
     public ConnectionFactoryInitializer initializer(ConnectionFactory connectionFactory) {
         ConnectionFactoryInitializer initializer = new ConnectionFactoryInitializer();
         initializer.setConnectionFactory(connectionFactory);
-        ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
 
-        if (databaseConfig.equalsIgnoreCase(ErpConstants.CREATE)) {
+        if (ErpConstants.CREATE.equalsIgnoreCase(databaseConfig)) {
+            ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
             populator.addScript(new ClassPathResource("DropTables/DropTable.sql"));
             populator.addScript(new ClassPathResource("Tables/Create.sql"));
             populator.addScript(new ClassPathResource("Tables/MasterDatas/MasterData.sql"));
-        } else if (databaseConfig.equalsIgnoreCase(ErpConstants.UPDATE)) {
+            initializer.setDatabasePopulator(populator);
+        } else if (ErpConstants.UPDATE.equalsIgnoreCase(databaseConfig)) {
+            ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
             populator.addScript(new ClassPathResource("UpdateTables/UpdateTable.sql"));
+            initializer.setDatabasePopulator(populator);
+        } else {
+            initializer.setEnabled(false);
         }
 
-        initializer.setDatabasePopulator(populator);
         return initializer;
     }
 }
