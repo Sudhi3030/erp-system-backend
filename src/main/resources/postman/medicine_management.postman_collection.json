@@ -53,7 +53,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"medicineName\": \"Ashwagandha Tablets 500mg\",\n  \"unit\": \"Tablet\",\n  \"purchasePrice\": 8.50,\n  \"totalQuantity\": 100,\n  \"minimumStockLevel\": 10\n}"
+              "raw": "{\n  \"medicineName\": \"Ashwagandha Tablets 500mg\",\n  \"maxStock\": 100,\n  \"minStock\": 10,\n  \"price\": 15.00,\n  \"unit\": \"Tablet\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/medicines",
@@ -115,7 +115,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"medicineName\": \"Ashwagandha Forte 500mg\",\n  \"unit\": \"Tablet\",\n  \"purchasePrice\": 9.00,\n  \"totalQuantity\": 120,\n  \"minimumStockLevel\": 15,\n  \"active\": true\n}"
+              "raw": "{\n  \"medicineName\": \"Ashwagandha Forte 500mg\",\n  \"maxStock\": 120,\n  \"minStock\": 15,\n  \"price\": 16.50,\n  \"unit\": \"Tablet\",\n  \"active\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/medicines/{{medicineId}}",
@@ -214,14 +214,18 @@
           }
         },
         {
-          "name": "Get Low Stock Alerts",
+          "name": "Get Out of Stock Medicines (Min Stock Reached)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/medicines/stock/low",
+              "raw": "{{baseUrl}}/api/v1/medicines/stock/out-of-stock?page=0&size=10",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "medicines", "stock", "low"]
+              "path": ["api", "v1", "medicines", "stock", "out-of-stock"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
             }
           }
         },

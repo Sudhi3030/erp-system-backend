@@ -18,13 +18,16 @@ public class MedicineStockSummaryResponse {
     private String genericName;
     private String category;
     private String unit;
+    private BigDecimal price;
     private BigDecimal purchasePrice;
     private BigDecimal sellingPrice;
+    private Integer maxStock;
     private Integer totalQuantity;
     private Integer stock;
     private Integer totalStock;
     private Integer totalStocks;
     private Integer availableStock;
+    private Integer minStock;
     private Integer minimumStockLevel;
     private Integer activeBatchesCount;
     private String stockStatus; // IN_STOCK, LOW_STOCK, OUT_OF_STOCK

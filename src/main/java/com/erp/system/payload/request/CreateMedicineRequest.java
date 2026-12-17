@@ -31,11 +31,17 @@ public class CreateMedicineRequest {
     @NotBlank(message = "medicine.unit.is.required")
     private String unit;
 
+    private BigDecimal price;
+
     private BigDecimal purchasePrice;
 
     private BigDecimal sellingPrice;
 
+    private Integer minStock;
+
     private Integer minimumStockLevel;
+
+    private Integer maxStock;
 
     private Integer totalQuantity;
 

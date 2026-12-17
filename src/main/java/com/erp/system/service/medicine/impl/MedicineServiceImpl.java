@@ -50,16 +50,24 @@ public class MedicineServiceImpl implements MedicineService {
                         return Mono.error(new DuplicateResourceException(MessageKeyConstants.MEDICINE_ALREADY_EXISTS));
                     }
 
-                    Integer initialStock = request.getTotalQuantity() != null ? request.getTotalQuantity()
+                    Integer explicitStock = request.getTotalQuantity() != null ? request.getTotalQuantity()
                             : (request.getQuantity() != null ? request.getQuantity()
                             : (request.getTotalStock() != null ? request.getTotalStock()
                             : (request.getTotalStocks() != null ? request.getTotalStocks()
                             : (request.getStock() != null ? request.getStock()
                             : (request.getAvailableStock() != null ? request.getAvailableStock()
-                            : (request.getInitialStock() != null ? request.getInitialStock() : 0))))));
+                            : request.getInitialStock())))));
+                    Integer maxStock = request.getMaxStock() != null ? request.getMaxStock()
+                            : (explicitStock != null ? explicitStock : 0);
+                    Integer initialStock = explicitStock != null ? explicitStock : maxStock;
 
-                    BigDecimal purchasePrice = request.getPurchasePrice() != null ? request.getPurchasePrice() : BigDecimal.ZERO;
-                    BigDecimal sellingPrice = request.getSellingPrice() != null ? request.getSellingPrice() : purchasePrice;
+                    BigDecimal basePrice = request.getPrice() != null ? request.getPrice()
+                            : (request.getSellingPrice() != null ? request.getSellingPrice()
+                            : (request.getPurchasePrice() != null ? request.getPurchasePrice() : BigDecimal.ZERO));
+                    BigDecimal purchasePrice = request.getPurchasePrice() != null ? request.getPurchasePrice() : basePrice;
+                    BigDecimal sellingPrice = request.getSellingPrice() != null ? request.getSellingPrice() : basePrice;
+                    Integer minStock = request.getMinStock() != null ? request.getMinStock()
+                            : (request.getMinimumStockLevel() != null ? request.getMinimumStockLevel() : 10);
 
                     MedicineEntity entity = new MedicineEntity();
                     entity.setMedicineName(name);
@@ -71,7 +79,8 @@ public class MedicineServiceImpl implements MedicineService {
                     entity.setUnit(request.getUnit().trim());
                     entity.setPurchasePrice(purchasePrice);
                     entity.setSellingPrice(sellingPrice);
-                    entity.setMinimumStockLevel(request.getMinimumStockLevel() != null ? request.getMinimumStockLevel() : 10);
+                    entity.setMinimumStockLevel(minStock);
+                    entity.setMaxStock(maxStock);
                     entity.setStock(initialStock);
                     entity.setTotalStock(initialStock);
                     entity.setActive(true);
@@ -157,24 +166,36 @@ public class MedicineServiceImpl implements MedicineService {
                         if (request.getUnit() != null && !request.getUnit().trim().isEmpty()) {
                             entity.setUnit(request.getUnit().trim());
                         }
-                        if (request.getPurchasePrice() != null) {
-                            entity.setPurchasePrice(request.getPurchasePrice());
-                            if (request.getSellingPrice() == null) {
-                                entity.setSellingPrice(request.getPurchasePrice());
+                        if (request.getPrice() != null) {
+                            entity.setPurchasePrice(request.getPurchasePrice() != null ? request.getPurchasePrice() : request.getPrice());
+                            entity.setSellingPrice(request.getSellingPrice() != null ? request.getSellingPrice() : request.getPrice());
+                        } else {
+                            if (request.getPurchasePrice() != null) {
+                                entity.setPurchasePrice(request.getPurchasePrice());
+                                if (request.getSellingPrice() == null) {
+                                    entity.setSellingPrice(request.getPurchasePrice());
+                                }
+                            }
+                            if (request.getSellingPrice() != null) {
+                                entity.setSellingPrice(request.getSellingPrice());
                             }
                         }
-                        if (request.getSellingPrice() != null) {
-                            entity.setSellingPrice(request.getSellingPrice());
+                        Integer updatedMinStock = request.getMinStock() != null ? request.getMinStock() : request.getMinimumStockLevel();
+                        if (updatedMinStock != null) {
+                            entity.setMinimumStockLevel(updatedMinStock);
                         }
-                        if (request.getMinimumStockLevel() != null) {
-                            entity.setMinimumStockLevel(request.getMinimumStockLevel());
-                        }
-                        Integer updatedStock = request.getTotalQuantity() != null ? request.getTotalQuantity()
+                        Integer explicitUpdatedStock = request.getTotalQuantity() != null ? request.getTotalQuantity()
                                 : (request.getQuantity() != null ? request.getQuantity()
                                 : (request.getTotalStock() != null ? request.getTotalStock()
                                 : (request.getTotalStocks() != null ? request.getTotalStocks()
                                 : (request.getStock() != null ? request.getStock()
                                 : (request.getAvailableStock() != null ? request.getAvailableStock() : request.getInitialStock())))));
+                        if (request.getMaxStock() != null) {
+                            entity.setMaxStock(request.getMaxStock());
+                        } else if (explicitUpdatedStock != null && (entity.getMaxStock() == null || entity.getMaxStock() == 0)) {
+                            entity.setMaxStock(explicitUpdatedStock);
+                        }
+                        Integer updatedStock = explicitUpdatedStock != null ? explicitUpdatedStock : request.getMaxStock();
                         if (updatedStock != null) {
                             entity.setStock(updatedStock);
                             entity.setTotalStock(updatedStock);

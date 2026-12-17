@@ -172,4 +172,38 @@ class MedicineServiceImplTest {
 
         Mockito.verify(medicineBatchRepository, Mockito.times(1)).save(any());
     }
+
+    @Test
+    void testCreateMedicine_WithMaxStockMinStockPrice_SetsInitialStockFromMaxStock() {
+        CreateMedicineRequest request = CreateMedicineRequest.builder()
+                .medicineName("Acidity Tablet")
+                .maxStock(100)
+                .minStock(10)
+                .price(BigDecimal.valueOf(155.00))
+                .unit("Tablet")
+                .build();
+
+        Mockito.when(medicineRepository.existsByMedicineNameIgnoreCaseAndIsDeleteFalse("Acidity Tablet"))
+                .thenReturn(Mono.just(false));
+        Mockito.when(medicineRepository.save(any(MedicineEntity.class)))
+                .thenAnswer(invocation -> {
+                    MedicineEntity arg = invocation.getArgument(0);
+                    arg.setUuid(medicineId);
+                    assertEquals(100, arg.getMaxStock());
+                    assertEquals(100, arg.getStock());
+                    assertEquals(100, arg.getTotalStock());
+                    assertEquals(10, arg.getMinimumStockLevel());
+                    assertEquals(BigDecimal.valueOf(155.00), arg.getPurchasePrice());
+                    assertEquals(BigDecimal.valueOf(155.00), arg.getSellingPrice());
+                    return Mono.just(arg);
+                });
+        Mockito.when(medicineBatchRepository.save(any()))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+        StepVerifier.create(medicineService.createMedicine(request))
+                .expectNextMatches(ApiResponse::getStatus)
+                .verifyComplete();
+
+        Mockito.verify(medicineBatchRepository, Mockito.times(1)).save(any());
+    }
 }

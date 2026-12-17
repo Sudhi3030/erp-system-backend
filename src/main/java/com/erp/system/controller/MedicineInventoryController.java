@@ -44,6 +44,16 @@ public class MedicineInventoryController {
                 .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
     }
 
+    @GetMapping("/api/v1/medicines/stock/out-of-stock")
+    public Mono<ResponseEntity<ApiGetResponse>> getOutOfStockMedicines(
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return inventoryService.getOutOfStockMedicines(search, page, size)
+                .flatMap(response -> Mono.just(CommonUtils.buildSuccessResponse(MessageKeyConstants.SUCCESS, messageSource, HttpStatus.OK, response)))
+                .map(response -> ResponseEntity.status(HttpStatus.OK).body(response));
+    }
+
     @GetMapping("/api/v1/medicines/stock/expiry")
     public Mono<ResponseEntity<ApiGetResponse>> getExpiringBatches(
             @RequestParam(required = false, defaultValue = "90") Integer days,

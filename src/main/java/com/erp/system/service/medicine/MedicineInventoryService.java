@@ -13,6 +13,8 @@ public interface MedicineInventoryService {
 
     Mono<ApiGetResponse> getLowStockMedicines(String search, int page, int size);
 
+    Mono<ApiGetResponse> getOutOfStockMedicines(String search, int page, int size);
+
     Mono<ApiGetResponse> getExpiringBatches(Integer daysThreshold, int page, int size);
 
     Mono<ApiGetResponse> getBatchesByMedicine(UUID medicineId);

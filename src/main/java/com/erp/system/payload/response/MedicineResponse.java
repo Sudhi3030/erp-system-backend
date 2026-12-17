@@ -22,9 +22,12 @@ public class MedicineResponse {
     private String manufacturer;
     private String description;
     private String unit;
+    private BigDecimal price;
     private BigDecimal purchasePrice;
     private BigDecimal sellingPrice;
+    private Integer minStock;
     private Integer minimumStockLevel;
+    private Integer maxStock;
     private Integer totalQuantity;
     private Integer stock;
     private Integer totalStock;

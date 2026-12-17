@@ -524,6 +524,7 @@ CREATE TABLE IF NOT EXISTS medicine (
     purchase_price DECIMAL(12, 2) DEFAULT 0.00,
     selling_price DECIMAL(12, 2) DEFAULT 0.00,
     minimum_stock_level INTEGER DEFAULT 10,
+    max_stock INTEGER DEFAULT 0,
     stock INTEGER DEFAULT 0,
     total_stock INTEGER DEFAULT 0,
     active BOOLEAN DEFAULT TRUE,

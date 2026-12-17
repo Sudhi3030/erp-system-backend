@@ -53,7 +53,12 @@ public class MedicineInventoryServiceImpl implements MedicineInventoryService {
 
     @Override
     public Mono<ApiGetResponse> getLowStockMedicines(String search, int page, int size) {
-        return getStockSummaries(search, "LOW_STOCK", page, size);
+        return getStockSummaries(search, "OUT_OF_STOCK", page, size);
+    }
+
+    @Override
+    public Mono<ApiGetResponse> getOutOfStockMedicines(String search, int page, int size) {
+        return getStockSummaries(search, "OUT_OF_STOCK", page, size);
     }
 
     @Override

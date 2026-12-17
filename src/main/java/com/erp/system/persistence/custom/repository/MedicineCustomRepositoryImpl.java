@@ -26,20 +26,25 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
     public Flux<MedicineResponse> getMedicinesWithStock(String search, Boolean active, int limit, long offset) {
         String effStock = "(CASE WHEN COALESCE(b_agg.avail_stock, 0) > 0 THEN b_agg.avail_stock ELSE GREATEST(COALESCE(m.total_stock, 0), COALESCE(m.stock, 0)) END)";
         String minStock = "COALESCE(m.minimum_stock_level, 10)";
+        String maxStock = "COALESCE(NULLIF(m.max_stock, 0), " + effStock + ")";
+        String effPrice = "COALESCE(NULLIF(m.selling_price, 0), m.purchase_price, 0.00)";
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT ")
            .append("    m.uuid, m.medicine_name AS medicineName, m.generic_name AS genericName, ")
            .append("    m.category, m.brand_name AS brandName, m.manufacturer, m.description, ")
-           .append("    m.unit, m.purchase_price AS purchasePrice, m.selling_price AS sellingPrice, ")
+           .append("    m.unit, ")
+           .append("    ").append(effPrice).append(" AS price, ")
+           .append("    m.purchase_price AS purchasePrice, m.selling_price AS sellingPrice, ")
+           .append("    ").append(minStock).append(" AS minStock, ")
            .append("    ").append(minStock).append(" AS minimumStockLevel, ")
+           .append("    ").append(maxStock).append(" AS maxStock, ")
            .append("    ").append(effStock).append(" AS totalQuantity, ")
            .append("    ").append(effStock).append(" AS stock, ")
            .append("    ").append(effStock).append(" AS totalStock, ")
            .append("    ").append(effStock).append(" AS totalStocks, ")
            .append("    ").append(effStock).append(" AS availableStock, ")
            .append("    CASE ")
-           .append("        WHEN ").append(effStock).append(" <= 0 THEN 'OUT_OF_STOCK' ")
-           .append("        WHEN ").append(effStock).append(" <= ").append(minStock).append(" THEN 'LOW_STOCK' ")
+           .append("        WHEN ").append(effStock).append(" <= ").append(minStock).append(" THEN 'OUT_OF_STOCK' ")
            .append("        ELSE 'IN_STOCK' ")
            .append("    END AS stockStatus, ")
            .append("    m.active, m.created_at AS createdAt, m.modified_at AS modifiedAt ")
@@ -79,19 +84,24 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
     public Mono<MedicineResponse> getMedicineByIdWithStock(UUID id) {
         String effStock = "(CASE WHEN COALESCE(b_agg.avail_stock, 0) > 0 THEN b_agg.avail_stock ELSE GREATEST(COALESCE(m.total_stock, 0), COALESCE(m.stock, 0)) END)";
         String minStock = "COALESCE(m.minimum_stock_level, 10)";
+        String maxStock = "COALESCE(NULLIF(m.max_stock, 0), " + effStock + ")";
+        String effPrice = "COALESCE(NULLIF(m.selling_price, 0), m.purchase_price, 0.00)";
         String sql = "SELECT " +
                 "    m.uuid, m.medicine_name AS medicineName, m.generic_name AS genericName, " +
                 "    m.category, m.brand_name AS brandName, m.manufacturer, m.description, " +
-                "    m.unit, m.purchase_price AS purchasePrice, m.selling_price AS sellingPrice, " +
+                "    m.unit, " +
+                "    " + effPrice + " AS price, " +
+                "    m.purchase_price AS purchasePrice, m.selling_price AS sellingPrice, " +
+                "    " + minStock + " AS minStock, " +
                 "    " + minStock + " AS minimumStockLevel, " +
+                "    " + maxStock + " AS maxStock, " +
                 "    " + effStock + " AS totalQuantity, " +
                 "    " + effStock + " AS stock, " +
                 "    " + effStock + " AS totalStock, " +
                 "    " + effStock + " AS totalStocks, " +
                 "    " + effStock + " AS availableStock, " +
                 "    CASE " +
-                "        WHEN " + effStock + " <= 0 THEN 'OUT_OF_STOCK' " +
-                "        WHEN " + effStock + " <= " + minStock + " THEN 'LOW_STOCK' " +
+                "        WHEN " + effStock + " <= " + minStock + " THEN 'OUT_OF_STOCK' " +
                 "        ELSE 'IN_STOCK' " +
                 "    END AS stockStatus, " +
                 "    m.active, m.created_at AS createdAt, m.modified_at AS modifiedAt " +
@@ -113,6 +123,8 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
     public Flux<MedicineStockSummaryResponse> getStockSummaries(String search, String status, int limit, long offset) {
         String effStock = "(CASE WHEN COALESCE(b_agg.total_avail, 0) > 0 THEN b_agg.total_avail ELSE GREATEST(COALESCE(m.total_stock, 0), COALESCE(m.stock, 0)) END)";
         String minStock = "COALESCE(m.minimum_stock_level, 10)";
+        String maxStock = "COALESCE(NULLIF(m.max_stock, 0), " + effStock + ")";
+        String effPrice = "COALESCE(NULLIF(m.selling_price, 0), m.purchase_price, 0.00)";
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT ")
            .append("    m.uuid AS medicineId, ")
@@ -120,18 +132,20 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
            .append("    m.generic_name AS genericName, ")
            .append("    m.category AS category, ")
            .append("    m.unit AS unit, ")
+           .append("    ").append(effPrice).append(" AS price, ")
            .append("    m.purchase_price AS purchasePrice, ")
            .append("    m.selling_price AS sellingPrice, ")
+           .append("    ").append(maxStock).append(" AS maxStock, ")
            .append("    ").append(effStock).append(" AS totalQuantity, ")
            .append("    ").append(effStock).append(" AS stock, ")
            .append("    ").append(effStock).append(" AS totalStock, ")
            .append("    ").append(effStock).append(" AS totalStocks, ")
            .append("    ").append(effStock).append(" AS availableStock, ")
+           .append("    ").append(minStock).append(" AS minStock, ")
            .append("    ").append(minStock).append(" AS minimumStockLevel, ")
            .append("    COALESCE(b_agg.batch_count, 0) AS activeBatchesCount, ")
            .append("    CASE ")
-           .append("        WHEN ").append(effStock).append(" <= 0 THEN 'OUT_OF_STOCK' ")
-           .append("        WHEN ").append(effStock).append(" <= ").append(minStock).append(" THEN 'LOW_STOCK' ")
+           .append("        WHEN ").append(effStock).append(" <= ").append(minStock).append(" THEN 'OUT_OF_STOCK' ")
            .append("        ELSE 'IN_STOCK' ")
            .append("    END AS stockStatus ")
            .append("FROM medicine m ")
@@ -153,10 +167,8 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
                .append("OR LOWER(m.category) LIKE '%").append(s).append("%') ");
         }
 
-        if ("OUT_OF_STOCK".equalsIgnoreCase(status)) {
-            sql.append("AND ").append(effStock).append(" <= 0 ");
-        } else if ("LOW_STOCK".equalsIgnoreCase(status)) {
-            sql.append("AND ").append(effStock).append(" > 0 AND ").append(effStock).append(" <= ").append(minStock).append(" ");
+        if ("OUT_OF_STOCK".equalsIgnoreCase(status) || "LOW_STOCK".equalsIgnoreCase(status)) {
+            sql.append("AND ").append(effStock).append(" <= ").append(minStock).append(" ");
         } else if ("IN_STOCK".equalsIgnoreCase(status)) {
             sql.append("AND ").append(effStock).append(" > ").append(minStock).append(" ");
         }
@@ -191,10 +203,8 @@ public class MedicineCustomRepositoryImpl implements MedicineCustomRepository {
                .append("OR LOWER(m.category) LIKE '%").append(s).append("%') ");
         }
 
-        if ("OUT_OF_STOCK".equalsIgnoreCase(status)) {
-            sql.append("AND ").append(effStock).append(" <= 0 ");
-        } else if ("LOW_STOCK".equalsIgnoreCase(status)) {
-            sql.append("AND ").append(effStock).append(" > 0 AND ").append(effStock).append(" <= ").append(minStock).append(" ");
+        if ("OUT_OF_STOCK".equalsIgnoreCase(status) || "LOW_STOCK".equalsIgnoreCase(status)) {
+            sql.append("AND ").append(effStock).append(" <= ").append(minStock).append(" ");
         } else if ("IN_STOCK".equalsIgnoreCase(status)) {
             sql.append("AND ").append(effStock).append(" > ").append(minStock).append(" ");
         }
